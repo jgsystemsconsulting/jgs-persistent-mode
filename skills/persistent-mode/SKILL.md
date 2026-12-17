@@ -22,12 +22,12 @@ Use when the user asks for persistent mode, `/persistent-mode`, or wants a multi
 
 ## Stage Skills (7-Stage Circle)
 
-1. `persistent-elicit`: lock scoped acceptance criteria, constraints, and non-goals into `elicit.md`.
+1. `persistent-elicit`: lock scoped acceptance criteria numbered AC-1, AC-2, ..., plus constraints and non-goals, into `elicit.md`.
 2. `persistent-research`: gather verified codebase and external facts plus `retro.md` constraints into `research.md`.
-3. `persistent-plan`: define numbered requirements, verification matrix, and ordered tasks in `plan.md`.
+3. `persistent-plan`: define numbered requirements, a verification matrix with AC Ref, Level, and a pre-declared Oracle / Assertion per requirement, and ordered tasks in `plan.md`.
 4. `persistent-execute`: implement `plan.md` tasks and routed fixes in `execution.md`.
-5. `persistent-verify`: run real checks and record raw pass/fail evidence in `verification.md`.
-6. `persistent-review`: run independent adversarial critique, assign stable `F-n` IDs, classify severities and root causes, and update `review-log.md`.
+5. `persistent-verify`: run real checks and record raw pass/fail evidence with AC Ref and Level carried from the plan in `verification.md`.
+6. `persistent-review`: run independent adversarial critique with bidirectional trace, level coverage, and oracle honor checks, assign stable `F-n` IDs, classify severities and root causes, and update `review-log.md`.
 7. `persistent-retro`: capture round lessons and updated assumptions into `retro.md` feeding Stage 1/2, and offer `/persistent-feedback` when a pack defect blocks progress.
 
 Each stage can run standalone, or `persistent-mode` drives the full outer loop. Never edit global installed skills without explicit user consent.
@@ -164,6 +164,6 @@ Evaluate Stage 6 (`review-log.md` current `## Round <N> Summary`) and Stage 7 (`
 
 When `status == DONE`, report in chat:
 - Objective, total rounds run (including confirmation pass), `execution_mode` (plus `execution_mode_note` when non-`none`), and `review_mode` (`independent` or user-accepted fallback).
-- Requirement verification table (`Req ID | Status | Evidence`).
+- Requirement verification table (`Req ID | AC Ref | Level | Status | Evidence`).
 - Any accepted open `CRITICAL`/`MAJOR` findings (when finished via `Accept known issues`) plus remaining `MINOR` or `INFO` findings from final `review-log.md`.
 - Paths to `.persistent-mode/<slug>/review-log.md` and `.persistent-mode/<slug>/retro.md`.

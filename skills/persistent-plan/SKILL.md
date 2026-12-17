@@ -36,10 +36,15 @@ Use as Stage 3 of `persistent-mode`, or standalone when a task needs numbered re
    - Reject speculative abstractions or unrequested scope.
 4. **Author Tasks and Check Matrix:**
    - Break work into small, ordered tasks (`Task 1`, `Task 2`, ...) naming exact target files and expected behavior.
-   - Attach a **Verification Matrix** mapping every `REQ-n` to either a runnable check command or an explicitly declared inspection check (naming target file, selector, or visual artifact).
+   - Attach a **Verification Matrix** mapping every `REQ-n` to either a runnable check command or an explicitly declared inspection check (naming target file, selector, or visual artifact). Matrix columns: `Req ID | AC Ref | Level | Oracle / Assertion | Check`. `Check` keeps its current meaning: a runnable command or declared inspection naming a target file, selector, or visual artifact.
+   - `AC Ref`: one `AC-n` from `elicit.md`, or the literal `Constraint` for a requirement sourced from the Constraints section. Every `REQ-n` has exactly one `AC Ref`. A `REQ-n` with no `AC Ref` fails the Stage 3 exit gate.
+   - `Level`: exactly one of `Unit`, `Integration`, `System`, or `Acceptance`. Level names the depth of the check, not the tool. `Unit` means a single function or module in isolation. `Integration` means two or more real components wired together. `System` means the whole product surface end to end. `Acceptance` means a check run against `AC-n` wording as a user or client would observe it.
+   - `Oracle / Assertion`: the expected result declared at Stage 3 before any test exists. Form: an input plus expected output assertion, or a named invariant that must hold. Example forms: given input X, output equals Y; file F contains line L; exit code 0 and stdout contains S; invariant: no row lacks an `AC Ref`. Vague values such as works, passes, or looks right fail the exit gate.
+   - **Cross-boundary level rule:** when the plan touches more than one module, component, process, or published interface per `research.md`, the matrix must contain at least one real `Integration` or `Acceptance` row. Real means the check exercises the actual boundary rather than mocking the far side alone. Single-module plans may stay `Unit` only.
+   - **Interface boundary contract rule:** when the plan touches a boundary, the matrix must include an explicit contract check for that boundary: schema fields, CLI flags and exit codes, API payload keys and status codes, or file format structure, as applicable. Each contract check names the expected shape in its `Oracle / Assertion` cell.
    - For multi-file complex plans, you may delegate plan authoring to a planning subagent if supported; if subagent dispatch is unavailable or stalls, author `plan.md` directly.
 5. **Write `plan.md`** with Objective, Requirements, Architecture/Approach, Ordered Tasks, and Verification Matrix.
 
 ## Exit Gate
 
-`plan.md` exists, every `REQ-n` has a concrete verification method, all open `plan_flaw` and upstream `elicit_gap`/`research_gap`/`verify_gap` items are reflected in tasks or matrix rows, and all referenced file paths match `research.md`.
+`plan.md` exists, every `REQ-n` has a concrete verification method, all open `plan_flaw` and upstream `elicit_gap`/`research_gap`/`verify_gap` items are reflected in tasks or matrix rows, and all referenced file paths match `research.md`. Every `REQ-n` has an `AC Ref`, a `Level`, a concrete `Oracle / Assertion`, and a `Check`; cross-boundary plans satisfy the cross-boundary level rule and the interface boundary contract rule.

@@ -7,6 +7,16 @@ All notable changes to jgs-persistent-mode will be documented here. The format f
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.4] - 2026-12-17
+
+### Added
+- AC-n numbering: Stage 1 acceptance criteria now carry stable AC-1, AC-2, ... IDs, never renumbered.
+- AC Ref, Level, and Oracle / Assertion columns in the Stage 3 Verification Matrix (Req ID, AC Ref, Level, Oracle / Assertion, Check), declared before any test exists.
+- Cross-boundary level rule: cross-boundary plans require at least one real Integration or Acceptance row.
+- Boundary contract rule: boundary-touching plans require an explicit contract check naming the expected shape in its Oracle / Assertion cell.
+- Expanded Stage 5 verification table (Req ID, AC Ref, Level, Check, Status, Evidence) with oracle-matched PASS.
+- Stage 6 trace checks: bidirectional AC-n to REQ-n trace, level coverage, and oracle honor, reusing existing root causes.
+
 ## [0.2.3] - 2026-12-17
 
 ### Added

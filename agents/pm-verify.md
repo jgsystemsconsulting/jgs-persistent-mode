@@ -11,3 +11,4 @@ Load and follow the `persistent-verify` skill (`SKILL.md`).
 - Run every declared check in `plan.md` freshly on the current worktree; never claim `PASS` without observed exit codes/evidence.
 - Save outputs longer than 50 lines to `.persistent-mode/<slug>/verify-round-<N>.log` and reference the path.
 - Write `.persistent-mode/<slug>/verification.md` and return at most 15 summary lines.
+- Verification table columns Req ID, AC Ref, Level, Check, Status, Evidence; copy AC Ref and Level verbatim from the plan.md matrix and require observed results to match the Stage 3 Oracle / Assertion for PASS.

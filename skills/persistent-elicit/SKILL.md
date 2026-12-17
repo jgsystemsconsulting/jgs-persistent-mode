@@ -34,11 +34,13 @@ Use as Stage 1 of `persistent-mode`, or standalone when clarifying an ambiguous 
 3. **Clarify only true user-owned decisions:** if product semantics, scope boundaries, or trade-offs remain ambiguous on Round 1 (or an `elicit_gap` reopened scope), ask concise multi-choice questions (with a recommended default first) and wait for the answer before proceeding. Subagent without `AskUserQuestion`: write `## Open Questions` into `elicit.md` (one row per question: question, 2-4 options with `(Recommended)` first), return, let parent ask user and re-dispatch or patch `## Resolved Decisions` before Stage 2.
 4. **Write `elicit.md`:**
    - `## Goal`: one-sentence objective.
-   - `## Acceptance Criteria`: measurable done conditions.
+   - `## Acceptance Criteria`: measurable done conditions, one per stable ID (`AC-1`, `AC-2`, ...). IDs are never renumbered on later rounds; new criteria take the next free number.
+     - AC-1: <measurable done condition>
+     - AC-2: <measurable done condition>
    - `## Constraints`: hard operational, security, and platform invariants.
    - `## Non-Goals`: explicit exclusions to prevent scope creep.
    - `## Resolved Decisions`: user answers verbatim.
 
 ## Exit Gate
 
-`elicit.md` exists with locked acceptance criteria and zero unresolved user-owned scope ambiguity, and any open `elicit_gap` from `review-log.md` is resolved. Non-empty `## Open Questions` blocks exit: resolve via parent relay or `## Resolved Decisions` first.
+`elicit.md` exists with locked acceptance criteria and zero unresolved user-owned scope ambiguity, and any open `elicit_gap` from `review-log.md` is resolved. Non-empty `## Open Questions` blocks exit: resolve via parent relay or `## Resolved Decisions` first. Every acceptance criterion carries an `AC-n` ID.

@@ -4,11 +4,11 @@
 # jgs-persistent-mode
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.2.3-informational.svg)](RELEASE-INFO.txt)
+[![Version](https://img.shields.io/badge/version-0.2.4-informational.svg)](RELEASE-INFO.txt)
 [![Skills](https://img.shields.io/badge/skills-9-brightgreen.svg)](SKILLS.md)
 [![Claude Code](https://img.shields.io/badge/tested-Claude%20Code-black.svg)](.claude-plugin/plugin.json)
 
-Iterative engineering workflow skills that drive a task through the 7-stage circle `Elicit -> Research -> Plan -> Execute -> Verify -> Review -> Retro` until an independent review round finds zero `CRITICAL` and zero `MAJOR` issues. Each stage ships as a standalone `SKILL.md` (plus optional `pm-*` stage subagent definitions), so you can run the full loop with `/persistent-mode` or run any stage directly across Claude Code, ZCode, Codex CLI, Gemini CLI, Cursor, OpenClaw, and GitHub Copilot CLI. See the [companion site](https://jgsystemsconsulting.github.io/jgs-persistent-mode/) for a visual overview.
+Iterative engineering workflow skills that drive a task through the 7-stage circle `Elicit -> Research -> Plan -> Execute -> Verify -> Review -> Retro` until an independent review round finds zero `CRITICAL` and zero `MAJOR` issues. Each stage ships as a standalone `SKILL.md` (plus optional `pm-*` stage subagent definitions), so you can run the full loop with `/persistent-mode` or run any stage directly across Claude Code, ZCode, Codex CLI, Gemini CLI, Cursor, OpenClaw, and GitHub Copilot CLI. See the [companion site](https://jgsystemsconsulting.github.io/jgs-persistent-mode/) for a visual overview. Stage 1 numbers acceptance criteria AC-1, AC-2, ...; Stage 3 gives every requirement an AC Ref, a V level (Unit, Integration, System, Acceptance), and a pre-declared Oracle / Assertion; Stage 5 carries AC Ref and Level next to status and evidence; Stage 6 checks bidirectional trace coverage, level coverage, and oracle honor.
 
 ![JGS Persistent Mode skills pack overview card](docs/title-card.png)
 
@@ -55,7 +55,7 @@ See [docs/other-agents.md](docs/other-agents.md) for per-agent paths, `--with-ag
 Copy this prompt into your coding agent (Claude Code, ZCode, Codex CLI, Cursor, etc.):
 
 ```text
-Install jgs-persistent-mode v0.2.3 from https://github.com/jgsystemsconsulting/jgs-persistent-mode.
+Install jgs-persistent-mode v0.2.4 from https://github.com/jgsystemsconsulting/jgs-persistent-mode.
 1. Read README.md and docs/other-agents.md first.
 2. Check that Python 3.9+ is available on PATH.
 3. Run the documented install command: python install.py --dry-run && python install.py (or --agent zcode --with-agents for ZCode).
@@ -110,4 +110,4 @@ Bugs and skill gaps: use `/persistent-feedback` or open an issue via the reposit
 
 ## Version
 
-v0.2.3. See [CHANGELOG.md](CHANGELOG.md) and [RELEASE-INFO.txt](RELEASE-INFO.txt).
+v0.2.4. See [CHANGELOG.md](CHANGELOG.md) and [RELEASE-INFO.txt](RELEASE-INFO.txt).

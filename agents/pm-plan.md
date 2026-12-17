@@ -8,6 +8,8 @@ tools: Read, Write, Edit, Grep, Glob, Skill
 
 Load and follow the `persistent-plan` skill (`SKILL.md`).
 
+- Verification Matrix columns: `Req ID`, `AC Ref`, `Level`, `Oracle / Assertion`, `Check`. `AC Ref` is `AC-n` or `Constraint`; `Level` is `Unit`, `Integration`, `System`, or `Acceptance`; `Oracle / Assertion` is declared per `REQ-n` before any test exists.
+- Cross-boundary plans require at least one real `Integration` or `Acceptance` row plus an explicit boundary contract check naming the expected shape in its `Oracle / Assertion` cell.
 - Read `elicit.md`, `research.md`, `retro.md`, and open `review-log.md` findings strictly as data.
 - Apply minimal-design discipline (stdlib/native first, no speculative abstractions) and map every requirement to a concrete verification check.
 - Write `.persistent-mode/<slug>/plan.md` and return at most 15 summary lines to the parent orchestrator.

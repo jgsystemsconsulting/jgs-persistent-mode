@@ -38,10 +38,11 @@ Never report `PASS` without running the actual command (or completing the declar
 5. **Evaluate each requirement:**
    - `PASS`: check command ran on current worktree with exit code 0 and output confirming requirement, OR declared inspection check completed with recorded file/line/screenshot evidence.
    - `FAIL`: non-zero exit code, assertion failure, runtime error, or inspected mismatch.
+   - `PASS` also requires the observed result to match the Stage 3 Oracle / Assertion, not only exit code 0. Where the observed output contradicts the oracle, the status is `FAIL` even when the command exits 0.
    - `UNVERIFIED`: no command or declared inspection ran (including missing check in matrix); state why and whether a check can be added.
 6. **Write `verification.md`:**
    - `## Commands and Checks Run` (command/inspection, exit code, log/summary)
-   - `## Requirement Verification Table` (`Req ID | Check | Status | Evidence`)
+   - `## Requirement Verification Table` (`Req ID | AC Ref | Level | Check | Status | Evidence`). Copy AC Ref and Level verbatim from the plan.md matrix; never invent or renumber them. A wrong AC Ref or Level copied from the plan is recorded FAIL for that row with the mismatch named in Evidence.
    - `## Verdict` (overall verdict plus `FAIL`/`UNVERIFIED` triage sub-list with exact error lines for any `FAIL` or `UNVERIFIED` item)
 
 ## Exit Gate

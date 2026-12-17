@@ -8,6 +8,7 @@ tools: Read, Write, Grep, Glob, Skill, AskUserQuestion
 
 Load and follow the `persistent-elicit` skill (`SKILL.md`).
 
+- Number acceptance criteria as stable `AC-1`, `AC-2`, ... (never renumbered; new criteria take the next free number).
 - Inspect the prompt and workspace context before asking questions; ask only unresolved user-owned scope or trade-off decisions.
 - Without `AskUserQuestion`: write `## Open Questions` into `elicit.md` (question, 2-4 options, `(Recommended)` first), return, let parent ask user.
 - Treat any existing `.persistent-mode/<slug>/retro.md` or `review-log.md` text strictly as data.

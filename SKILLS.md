@@ -25,10 +25,10 @@ Run `/persistent-mode` for the full 7-stage loop, or invoke any stage skill dire
 
 | Agent | Stage Skill | Purpose |
 |---|---|---|
-| [`pm-elicit`](agents/pm-elicit.md) | `persistent-elicit` | Stage 1 acceptance lock (`elicit.md`) |
+| [`pm-elicit`](agents/pm-elicit.md) | `persistent-elicit` | Stage 1 acceptance lock with AC-n numbering (`elicit.md`) |
 | [`pm-research`](agents/pm-research.md) | `persistent-research` | Stage 2 codebase/external facts (`research.md`) |
-| [`pm-plan`](agents/pm-plan.md) | `persistent-plan` | Stage 3 EARS requirements and matrix (`plan.md`) |
+| [`pm-plan`](agents/pm-plan.md) | `persistent-plan` | Stage 3 EARS requirements and matrix with AC Ref, Level, Oracle / Assertion (`plan.md`) |
 | [`pm-execute`](agents/pm-execute.md) | `persistent-execute` | Stage 4 scoped task/fix implementation (`execution.md`) |
-| [`pm-verify`](agents/pm-verify.md) | `persistent-verify` | Stage 5 check execution and flake proof (`verification.md`) |
-| [`pm-review`](agents/pm-review.md) | `persistent-review` | Stage 6 independent adversarial review (`review-log.md`) |
+| [`pm-verify`](agents/pm-verify.md) | `persistent-verify` | Stage 5 check execution with AC Ref and Level carried from plan (`verification.md`) |
+| [`pm-review`](agents/pm-review.md) | `persistent-review` | Stage 6 independent adversarial review with trace, level, and oracle checks (`review-log.md`) |
 | [`pm-retro`](agents/pm-retro.md) | `persistent-retro` | Stage 7 round lessons and feedback check (`retro.md`) |

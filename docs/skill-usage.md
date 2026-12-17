@@ -19,12 +19,12 @@
 
 ## Loop Flow (7-Stage Circle)
 
-1. **Elicit (`persistent-elicit`)** locks goal, acceptance criteria, constraints, and non-goals into `.persistent-mode/<slug>/elicit.md` (fast-skips user prompts on Round > 1 unless `elicit_gap` or scope drift occurred).
+1. **Elicit (`persistent-elicit`)** locks goal, acceptance criteria numbered AC-1, AC-2, ..., constraints, and non-goals into `.persistent-mode/<slug>/elicit.md` (fast-skips user prompts on Round > 1 unless `elicit_gap` or scope drift occurred).
 2. **Research (`persistent-research`)** writes verified codebase facts, exact file references, external doc findings, and `retro.md` carry-forward constraints into `.persistent-mode/<slug>/research.md`.
-3. **Plan (`persistent-plan`)** writes an objective, numbered requirements (EARS form if more than 3), ordered tasks, and a verification matrix into `.persistent-mode/<slug>/plan.md`.
+3. **Plan (`persistent-plan`)** writes objective, numbered requirements (EARS form 3), ordered tasks, and a verification matrix with AC Ref (AC-n or Constraint), Level (Unit, Integration, System, Acceptance), and a pre-declared Oracle / Assertion per requirement into `.persistent-mode/<slug>/plan.md`. Cross-boundary plans require at least one real Integration or Acceptance row plus an explicit boundary contract check.
 4. **Execute (`persistent-execute`)** implements planned tasks and routed `CRITICAL`/`MAJOR` fixes within scope, adds runnable checks, and logs all touched files (including external paths) in `.persistent-mode/<slug>/execution.md`.
-5. **Verify (`persistent-verify`)** runs every declared check in the verification matrix freshly on the current worktree (never skipped by delta continuation, including on confirmation passes) and records exit codes and raw evidence in `.persistent-mode/<slug>/verification.md`.
-6. **Review (`persistent-review`)** dispatches independent lenses on the worktree and `verification.md`, tags every `CRITICAL` or `MAJOR` finding with its root cause (`elicit_gap`, `research_gap`, `plan_flaw`, `impl_bug`, or `verify_gap`), and updates `.persistent-mode/<slug>/review-log.md`.
+5. **Verify (`persistent-verify`)** runs every declared check in the verification matrix freshly on the current worktree (never skipped by delta continuation, including on confirmation passes) and records exit codes and raw evidence in `.persistent-mode/<slug>/verification.md`. The verification table carries AC Ref and Level copied verbatim from the plan (Req ID, AC Ref, Level, Check, Status, Evidence), and PASS requires the observed result to match the Stage 3 Oracle / Assertion.
+6. **Review (`persistent-review`)** dispatches independent lenses on the worktree and `verification.md`, tags every `CRITICAL` or `MAJOR` finding with its root cause (`elicit_gap`, `research_gap`, `plan_flaw`, `impl_bug`, or `verify_gap`), and updates `.persistent-mode/<slug>/review-log.md`. Review also runs bidirectional AC-n to REQ-n trace checks, level coverage checks, and oracle honor checks, flagging orphans and mocked-only cross-boundary verification with the existing root causes.
 7. **Retro (`persistent-retro`)** captures verified lessons and updated assumptions into `.persistent-mode/<slug>/retro.md` feeding Stage 1/2 on the next round, and flags pack defects for optional `/persistent-feedback`.
 
 ## Re-entry, Confirmation Pass, and Caps
