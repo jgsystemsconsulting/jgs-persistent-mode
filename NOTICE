@@ -1,0 +1,10 @@
+jgs-persistent-mode
+Copyright (c) 2026 JG Systems Consulting Ltd.
+
+This product ships markdown skills and Python standard-library scripts with no vendored third-party code dependencies.
+
+Landing-page self-hosted typography (docs/fonts/) includes:
+- Inter (SIL Open Font License 1.1)
+- JetBrains Mono (SIL Open Font License 1.1)
+
+No runtime third-party packages are distributed with the skills pack.

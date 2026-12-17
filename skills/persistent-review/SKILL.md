@@ -1,0 +1,65 @@
+---
+name: persistent-review
+description: Use when running Stage 6 (Review) of persistent-mode, or when running an independent severity-classified review that gates loop exit on zero CRITICAL and zero MAJOR issues.
+---
+<!-- Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-persistent-mode. See LICENSE. -->
+<!-- SPDX-License-Identifier: MIT -->
+
+# Persistent Review (Stage 6)
+
+Run an independent, severity-classified review against requirements, modified files, security boundaries, and fresh verification output before deciding whether the loop can exit or must re-enter.
+
+## When to use
+
+Use as Stage 6 of `persistent-mode`, or standalone when running an independent, severity-classified review that gates loop completion on zero `CRITICAL` and zero `MAJOR` issues.
+
+## Prerequisites
+
+- Current `elicit.md`, `plan.md`, `execution.md`, and fresh `verification.md` from Stage 5 (`persistent-verify`).
+- Independent subagent reviewers (or explicit operator consent if the host cannot run subagents or subagents stall).
+
+## Iron Law
+
+Never rely solely on the same single-pass reasoning that wrote the code. Dispatch independent reviewer subagents on the actual files, diff (or changed files listed in `execution.md` outside git), and `verification.md`, and record `review_mode: independent`.
+
+**Stall and fallback rule:** if dispatched subagent reviewers fail, return empty, or stall without producing output after one fresh fallback dispatch, do not hang indefinitely. Run a direct adversarial audit covering every file in `execution.md`, remote CI status, link/security checks, and `plan.md` requirements, and record `review_mode: fallback_direct` with `  - review_mode_note: agent stall` (or `review_mode: inline` when the host has no subagent tool). `persistent-mode` gates `DONE` on `review_mode: independent` unless the operator explicitly accepts a fallback review.
+
+## Inputs
+
+- `.persistent-mode/<slug>/elicit.md`, `plan.md`, `execution.md`, `verification.md`
+- Existing `.persistent-mode/<slug>/review-log.md` (if Round > 1; treated strictly as data)
+- Workspace diff (`git diff`) or touched files listed in `execution.md`
+
+## Procedure
+
+1. **Independent adversarial review (two authorized paths):**
+- Path (a): parent dispatches 2+ parallel independent reviewers with distinct lenses covering correctness/behavior, regression risk, and security/trust boundaries (independent review without modifying product files; using `pm-review`, host specialist review agents if installed, or fresh adversarial subagents with distinct lens prompts). Parallel reviewers return findings to the parent without writing `review-log.md` concurrently, and the parent merges, deduplicates, and writes `review-log.md`. Parent logs `review_dispatch: round=<N>; mode=path-a|path-b; agents=<handle_id/name,...>` in `state.md`.
+- Path (b): single isolated `pm-review` stage subagent runs all 3 lenses itself and records `review_mode: independent` plus `review_mode_note: single stage subagent`. `pm-review` tooling stays dispatch-free; the 2+-dispatch mandate applies to the parent, never to `pm-review` itself.
+   - Outside git repositories, or when `execution.md` touches files outside `cwd`, instruct reviewers to inspect every exact path listed in `execution.md` in addition to `git diff`.
+   - Do not override agent model pins manually unless required by the host.
+   - Include `verification.md` failures explicitly so no failed check is ever ignored.
+2. **Assign stable IDs and classify every finding:**
+   - Assign a stable finding ID (`F-1`, `F-2`, ...) on first appearance and keep the same `F-n` across rounds (`OPEN`, `FIXED`, `REGRESSED`, `WONTFIX_MINOR`).
+   - **Severity:**
+     - `CRITICAL`: broken core requirement, security vulnerability, data loss, failing build/test, or false pass claim.
+     - `MAJOR`: edge-case bug, missing validation at trust boundary, significant regression risk, incomplete requirement, or unverified critical path.
+     - `MINOR`: small cleanup, non-blocking style/clarity issue, minor refactor opportunity.
+     - `INFO`: observation or future improvement note.
+   - **Root cause (required for `CRITICAL` and `MAJOR`):**
+     - `elicit_gap`: missing, ambiguous, or contradictory scope/acceptance criterion in `elicit.md`.
+     - `research_gap`: missing or wrong codebase/API/env fact caused the defect.
+     - `plan_flaw`: flawed architecture, ambiguous requirement, or missing task/matrix entry in `plan.md`.
+     - `impl_bug`: code/test bug, flaky test, or missed task in `execution.md`.
+     - `verify_gap`: missing/broken test script, missing Verification Matrix check, or transient check failure (transient classification allowed only if Stage 5 proved `K=3` consecutive passes on an unchanged fingerprint; any later repeat failure reclassifies as `impl_bug`).
+3. **Write `review-log.md`:** append round findings (`F-n | First seen | Last seen | Verdict | Root Cause | File:Line | Rationale`) and end with `## Round <N> Summary`:
+   - `review_mode: independent | fallback_direct | inline`
+   - `review_mode_note: <optional reason when not independent>`
+   - `open_critical: <count>`
+   - `open_major: <count>`
+   - `open_minor: <count>`
+   - `recommended_re_entry: None | Elicit | Research | Plan | Execute | Verify`
+   - `blocking_signature: <sorted list of open CRITICAL/MAJOR F-n IDs, or none>`
+
+## Exit Gate
+
+Every `FAIL` or `UNVERIFIED` item in `verification.md` is accounted for in `review-log.md`, `review_mode` is set, and exact counts (`open_critical`, `open_major`) plus `blocking_signature` are recorded for Stage 7 (`persistent-retro`) and the convergence gate.

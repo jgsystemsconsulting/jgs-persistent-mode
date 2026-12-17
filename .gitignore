@@ -1,0 +1,18 @@
+# Persistent Mode Skills Pack
+.persistent-mode/
+.playwright-mcp/
+.zcode/
+.superpowers/
+docs/superpowers/
+brainstorms/
+.env*
+!.env.example
+!.env.sample
+release-notes.generated.md
+site.config.json
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+scripts/add_headers.py
+scripts/configure_repo.sh

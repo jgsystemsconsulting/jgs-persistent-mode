@@ -1,0 +1,16 @@
+{
+  "name": "jgs-persistent-mode",
+  "owner": {
+    "name": "JG Systems Consulting Ltd"
+  },
+  "metadata": {
+    "description": "Iterative 7-stage Elicit, Research, Plan, Execute, Verify, Review, and Retro loop skills until zero CRITICAL or MAJOR issues remain."
+  },
+  "plugins": [
+    {
+      "name": "jgs-persistent-mode",
+      "source": ".",
+      "description": "Iterative 7-stage Elicit, Research, Plan, Execute, Verify, Review, and Retro loop skills until zero CRITICAL or MAJOR issues remain."
+    }
+  ]
+}

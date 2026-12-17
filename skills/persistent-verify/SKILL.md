@@ -1,0 +1,49 @@
+---
+name: persistent-verify
+description: Use when running Stage 5 of persistent-mode, or when proving implementation meets plan.md requirements by running real tests, builds, and checks into verification.md.
+---
+<!-- Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-persistent-mode. See LICENSE. -->
+<!-- SPDX-License-Identifier: MIT -->
+
+# Persistent Verify (Stage 5)
+
+Prove whether the current worktree satisfies every requirement in `plan.md` using fresh command execution and observed output.
+
+## When to use
+
+Use as Stage 5 of `persistent-mode`, or standalone when proving that the current implementation passes all checks in `plan.md` and recording raw evidence in `verification.md`.
+
+## Prerequisites
+
+- `plan.md` with a Verification Matrix and `execution.md` covering the current worktree (plus any touched paths outside `cwd`).
+- Shell or test runner access to execute verification commands directly.
+
+## Iron Law
+
+Never report `PASS` without running the actual command (or completing the declared inspection check) on the current worktree and reading its output.
+
+## Inputs
+
+- `.persistent-mode/<slug>/plan.md` (Requirements + Verification Matrix)
+- `.persistent-mode/<slug>/execution.md`
+- When resumed via continuation/`SendMessage`, re-read `retro.md`, open `F-n` IDs, and every upstream artifact rewritten earlier in the current round (always including `plan.md` when Stage 3 ran). Delta reuse never reduces checks: re-run every Verification Matrix check freshly, including on confirmation rounds.
+- Target output path: `.persistent-mode/<slug>/verification.md`
+
+## Procedure
+
+1. **Discover and run checks:** execute every command in `plan.md`'s Verification Matrix freshly (unit/integration tests, build, typecheck, linter, CLI smoke test, or Playwright browser check for web UI). Never skip matrix checks on confirmation rounds. For explicitly declared inspection checks in `plan.md`, inspect the target file/line/screenshot and record concrete evidence.
+2. **Remote CI and link gates (when applicable):** if the task pushed commits to a remote repository with CI workflows, filter runs to `HEAD` (`gh run list` filtered by `HEAD` commit), wait (`gh run watch`) if still `in_progress` or `queued`, and treat any missing, timed-out, or failed CI job as `FAIL`. If the repo ships docs/links or follows a release standard, run its link-integrity audit mode too.
+3. **Flake proof for transient failures:** if a previously failing command is re-run as a suspected transient failure, require `K=3` consecutive passes on an unchanged workspace fingerprint and log all 3 runs in `verification.md`; any failure across those 3 runs stays `FAIL`.
+4. **Record raw evidence:** capture exact command/inspection, exit code or inspected locator, and concise output summary (save outputs over 50 lines to `.persistent-mode/<slug>/verify-round-<N>.log` and link the path).
+5. **Evaluate each requirement:**
+   - `PASS`: check command ran on current worktree with exit code 0 and output confirming requirement, OR declared inspection check completed with recorded file/line/screenshot evidence.
+   - `FAIL`: non-zero exit code, assertion failure, runtime error, or inspected mismatch.
+   - `UNVERIFIED`: no command or declared inspection ran (including missing check in matrix); state why and whether a check can be added.
+6. **Write `verification.md`:**
+   - `## Commands and Checks Run` (command/inspection, exit code, log/summary)
+   - `## Requirement Verification Table` (`Req ID | Check | Status | Evidence`)
+   - `## Verdict` (overall verdict plus `FAIL`/`UNVERIFIED` triage sub-list with exact error lines for any `FAIL` or `UNVERIFIED` item)
+
+## Exit Gate
+
+`verification.md` reflects the current worktree with zero stale results. Every `FAIL` or `UNVERIFIED` critical requirement is surfaced for Stage 6 (`persistent-review`) to classify as `CRITICAL` or `MAJOR`.

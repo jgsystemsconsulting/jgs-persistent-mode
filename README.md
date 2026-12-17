@@ -1,0 +1,113 @@
+<!-- Copyright (c) 2026 JG Systems Consulting Ltd. See LICENSE. -->
+<!-- SPDX-License-Identifier: MIT -->
+
+# jgs-persistent-mode
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-0.2.3-informational.svg)](RELEASE-INFO.txt)
+[![Skills](https://img.shields.io/badge/skills-9-brightgreen.svg)](SKILLS.md)
+[![Claude Code](https://img.shields.io/badge/tested-Claude%20Code-black.svg)](.claude-plugin/plugin.json)
+
+Iterative engineering workflow skills that drive a task through the 7-stage circle `Elicit -> Research -> Plan -> Execute -> Verify -> Review -> Retro` until an independent review round finds zero `CRITICAL` and zero `MAJOR` issues. Each stage ships as a standalone `SKILL.md` (plus optional `pm-*` stage subagent definitions), so you can run the full loop with `/persistent-mode` or run any stage directly across Claude Code, ZCode, Codex CLI, Gemini CLI, Cursor, OpenClaw, and GitHub Copilot CLI. See the [companion site](https://jgsystemsconsulting.github.io/jgs-persistent-mode/) for a visual overview.
+
+![JGS Persistent Mode skills pack overview card](docs/title-card.png)
+
+## Install
+
+Requires Python 3.9+ for the cross-platform installer (`install.py`).
+
+### Claude Code (default)
+
+```bash
+git clone https://github.com/jgsystemsconsulting/jgs-persistent-mode.git
+cd jgs-persistent-mode
+python install.py
+```
+
+Native skills install under `~/.claude/skills/jgs-persistent-mode/<skill>/SKILL.md` (honours `$CLAUDE_CONFIG_DIR`). Add `--with-agents` to also install the 7 optional stage subagents (`pm-elicit` through `pm-retro`) under `~/.claude/agents/`. For a flat install into `~/.claude/skills/`, pass `--target ~/.claude/skills` (and pass `--target ~/.claude/skills --uninstall` to remove a flat install). Preview any install without writing files using `--dry-run`.
+
+### Plugin marketplaces & extensions
+
+- **Claude Code:** `/plugin marketplace add jgsystemsconsulting/jgs-persistent-mode` then `/plugin install jgs-persistent-mode@jgs-persistent-mode` (`.claude-plugin/`).
+- **Cursor (2.5+):** add this repository as a plugin via `.cursor-plugin/` or run `python install.py --agent cursor` inside a project for `.cursor/rules/`.
+- **OpenAI Codex CLI:** open `/plugins` against a local clone using `.agents/plugins/marketplace.json`, or run `python install.py --agent codex` to install native skills under `~/.agents/skills/`.
+- **Gemini CLI:** install as an extension directly via `gemini extensions install https://github.com/jgsystemsconsulting/jgs-persistent-mode` (`gemini-extension.json`), or render TOML commands via `python install.py --agent gemini`.
+
+### For other agents
+
+The installer supports native `SKILL.md` directories for ZCode, OpenClaw, GitHub Copilot CLI, and OpenAI Codex CLI, and rendered command/rule transforms for Gemini CLI and Cursor:
+
+```bash
+python install.py --list-agents
+python install.py --agent zcode --with-agents
+python install.py --agent codex
+python install.py --agent gemini
+python install.py --agent cursor
+python install.py --agent all
+```
+
+See [docs/other-agents.md](docs/other-agents.md) for per-agent paths, `--with-agents`, invocation syntax, and `--uninstall` flags.
+
+![One pack installed across seven coding-agent hosts via install.py](docs/images/multi-host-adapters.png)
+
+### Install with your AI agent
+
+Copy this prompt into your coding agent (Claude Code, ZCode, Codex CLI, Cursor, etc.):
+
+```text
+Install jgs-persistent-mode v0.2.3 from https://github.com/jgsystemsconsulting/jgs-persistent-mode.
+1. Read README.md and docs/other-agents.md first.
+2. Check that Python 3.9+ is available on PATH.
+3. Run the documented install command: python install.py --dry-run && python install.py (or --agent zcode --with-agents for ZCode).
+4. Verify the install by checking the target SKILL.md files exist under your host skill directory.
+5. Note the MIT licence terms in LICENSE before use.
+Flag any step you cannot perform (e.g. restarting the host application) so I can do it manually.
+```
+
+## Usage
+
+![Seven-stage engineering circle with plan-circle re-entry and zero-edit confirmation gate](docs/images/persistent-loop-diagram.png)
+
+```mermaid
+flowchart LR
+  El[1. Elicit] --> R[2. Research] --> P[3. Plan] --> E[4. Execute] --> V[5. Verify] --> Rev[6. Review] --> Ret[7. Retro]
+  Rev -->|CRITICAL or MAJOR| Route{Root cause}
+  Route -->|elicit_gap| El
+  Route -->|research_gap| R
+  Route -->|plan_flaw| P
+  Route -->|impl_bug| E
+  Route -->|verify_gap re-run| V
+  Ret -->|Carried lessons| El
+  Rev -->|0 CRIT/MAJOR + edits| Confirm[Zero-edit Verify -> Review -> Retro]
+  Confirm -->|0 CRIT/MAJOR + clean| Done([DONE])
+```
+
+Start the full loop in an agent session (choose `subagent` or `inline` execution mode at startup, or pass it directly):
+
+```text
+/persistent-mode Implement rate limiting on webhook handler
+```
+
+Or pass flags for mode, strict restarts, or custom round budgets:
+
+```text
+/persistent-mode subagent strict-full max-rounds=3 Migrate session store to SQLite
+```
+
+The pack prints live `[Round R/M | Stage S/7 | ...]` progress banners, flushes `.persistent-mode/<slug>/` checkpoints for context-compaction survival, re-enters failing rounds through `Plan` by default (`plan-circle`, routing upstream only on `elicit_gap` or `research_gap`), reuses active Stage 1-5 and 7 subagents with rewritten-artifact continuation updates while keeping Stage 6 reviewers fresh, and runs a zero-edit confirmation pass plus Stage 7 `Retro` improvement gate before `DONE`. See [docs/skill-usage.md](docs/skill-usage.md) for full workflow, stage contracts, and stall handling, and [SKILLS.md](SKILLS.md) for the skill and agent index.
+
+If any shipped `persistent-*` skill blocks an outcome on a repository, run `/persistent-feedback` to draft a sanitized, consent-gated GitHub issue.
+
+## Licence
+
+Copyright (c) 2026 JG Systems Consulting Ltd. See [LICENSE](LICENSE).
+
+To request a commercial or academic licence, or if you are unsure which licence you need, see https://labs.jgsystemsconsulting.com/licensing.html.
+
+## Support
+
+Bugs and skill gaps: use `/persistent-feedback` or open an issue via the repository templates. Security: see [SECURITY.md](SECURITY.md).
+
+## Version
+
+v0.2.3. See [CHANGELOG.md](CHANGELOG.md) and [RELEASE-INFO.txt](RELEASE-INFO.txt).

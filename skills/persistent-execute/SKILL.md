@@ -1,0 +1,42 @@
+---
+name: persistent-execute
+description: Use when running Stage 4 of persistent-mode, or when implementing tasks from plan.md and recording exact file changes in execution.md.
+---
+<!-- Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-persistent-mode. See LICENSE. -->
+<!-- SPDX-License-Identifier: MIT -->
+
+# Persistent Execute (Stage 4)
+
+Implement planned changes or fix open `CRITICAL`/`MAJOR` findings strictly within `plan.md` scope, leaving clean, minimal code and tests.
+
+## When to use
+
+Use as Stage 4 of `persistent-mode`, or standalone when implementing tasks from `plan.md` and logging exact file changes in `execution.md`.
+
+## Prerequisites
+
+- Current `plan.md` from Stage 3 (`persistent-plan`), updated for any Round > 1 re-entry.
+- Open `CRITICAL`/`MAJOR` findings from `review-log.md` on loop re-entry.
+
+## Inputs
+
+- `.persistent-mode/<slug>/plan.md`
+- Open `CRITICAL`/`MAJOR` findings in `.persistent-mode/<slug>/review-log.md` (on Round > 1).
+- When resumed via continuation/`SendMessage`, re-read `retro.md`, open `F-n` IDs, and every upstream artifact rewritten earlier in the current round (always including `plan.md` when Stage 3 ran); skip only artifacts confirmed unchanged since your previous run.
+- Target output path: `.persistent-mode/<slug>/execution.md` (or user-specified path when run standalone).
+
+## Procedure
+
+1. **Scope check:** work only on tasks in `plan.md` and open `CRITICAL`/`MAJOR` findings routed to `Execute` (including fixes derived from upstream `elicit_gap`, `research_gap`, `plan_flaw`, or missing-test `verify_gap` items once `plan.md` reflects them). If an implementation attempt reveals an unresolved missing requirement or broken assumption in `elicit.md`, `plan.md`, or `research.md`, stop editing, never run destructive git commands (`git checkout`, `git restore`, `git reset --hard`, `git clean`, `git clean -x`/`-X`, `git switch -f`/`--discard-changes`, `git stash`) on any file listed in `baseline_dirty` or gitignored file (revert only Stage 4's own newly introduced edits against `baseline-<8-char sha256 of canonical root path>.patch` (one per touched root) and `execution.md`, or leave edits logged with touched paths in `execution.md`), and write `abort_reentry: elicit_gap`, `abort_reentry: plan_flaw`, or `abort_reentry: research_gap` so `persistent-mode` short-circuits immediately.
+2. **Delegate or edit directly:**
+   - For multi-task or multi-module plans, delegate independent tasks to isolated executor subagents if supported by the host; if subagent dispatch is unavailable or stalls, execute tasks directly in sequence.
+   - For small single-file or localized fixes, edit directly using file edit/write tools.
+3. **Add runnable checks:** non-trivial new logic must include one runnable test or assert-based check matching `plan.md`.
+4. **Write `execution.md`:** append or update the current round entry with:
+   - Tasks completed and finding IDs (`F-n`) addressed.
+   - Exact files created or modified (`file_path`, including absolute paths outside `cwd` so multi-root confirmation fingerprinting covers every touched file/repository).
+   - Any deviations from `plan.md` and why (or `abort_reentry` reason if aborted early).
+
+## Exit Gate
+
+All planned tasks and routed `F-n` fixes are implemented on disk and logged in `execution.md` (or `abort_reentry` is recorded). Do not claim verification or completion here; Stage 5 (`persistent-verify`) owns checks.

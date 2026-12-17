@@ -1,0 +1,51 @@
+<!-- Copyright (c) 2026 JG Systems Consulting Ltd. See LICENSE. -->
+<!-- SPDX-License-Identifier: MIT -->
+
+# Usage Guide: jgs-persistent-mode
+
+`jgs-persistent-mode` drives non-trivial engineering work through a 7-stage full circle until an independent review round finds zero `CRITICAL` and zero `MAJOR` issues.
+
+## Prerequisites
+
+- An agentskills.io-compatible coding agent (Claude Code, ZCode, Codex CLI, OpenClaw, Copilot CLI, Gemini CLI, or Cursor).
+- Python 3.9+ for `install.py` and `scripts/check_release.py`.
+- Installed skills under your agent's skill directory (`python install.py`, optionally adding `--with-agents` for Claude Code or `--agent zcode --with-agents` for ZCode stage subagents).
+
+## Startup Mode and Compaction Checkpoints
+
+- **Execution mode (`[subagent | inline]`):** at startup, `persistent-mode` asks whether to run each stage via a dedicated stage subagent (`subagent`, recommended to isolate per-stage work from parent context) or inside the current session (`inline`). Stages 1-5 and 7 reuse active stage handles across rounds (`stage_agents` in `state.md`) with static-first prompts and continuation updates carrying `retro.md`, open `F-n` IDs, and every rewritten round artifact (always `plan.md` when Stage 3 ran, while self-edits to pack skills/agents invalidate affected handles), and apply bounded tier escalation (`escalated_tiers`, max 1 step per stage). Stage 6 (`persistent-review`) always spawns fresh independent reviewers (2+ parallel lenses merged by the parent, or an isolated `pm-review` subagent running all 3 lenses with `review_mode_note: single stage subagent`).
+- **Live progress banners:** every stage transition prints `[Round R/M | Stage S/7 (<Name>) | Mode: <subagent|inline> | Open: C crit / M maj | Next: <next>]`.
+- **Context-compaction discipline:** `state.md` and stage markdown files flush to `.persistent-mode/<slug>/` before and after every stage, subagents return at most 15 summary lines instead of raw logs, and resumed runs re-read `state.md`, `elicit.md`, `research.md`, `plan.md`, `execution.md`, `verification.md`, `review-log.md`, and `retro.md` strictly as data before acting.
+
+## Loop Flow (7-Stage Circle)
+
+1. **Elicit (`persistent-elicit`)** locks goal, acceptance criteria, constraints, and non-goals into `.persistent-mode/<slug>/elicit.md` (fast-skips user prompts on Round > 1 unless `elicit_gap` or scope drift occurred).
+2. **Research (`persistent-research`)** writes verified codebase facts, exact file references, external doc findings, and `retro.md` carry-forward constraints into `.persistent-mode/<slug>/research.md`.
+3. **Plan (`persistent-plan`)** writes an objective, numbered requirements (EARS form if more than 3), ordered tasks, and a verification matrix into `.persistent-mode/<slug>/plan.md`.
+4. **Execute (`persistent-execute`)** implements planned tasks and routed `CRITICAL`/`MAJOR` fixes within scope, adds runnable checks, and logs all touched files (including external paths) in `.persistent-mode/<slug>/execution.md`.
+5. **Verify (`persistent-verify`)** runs every declared check in the verification matrix freshly on the current worktree (never skipped by delta continuation, including on confirmation passes) and records exit codes and raw evidence in `.persistent-mode/<slug>/verification.md`.
+6. **Review (`persistent-review`)** dispatches independent lenses on the worktree and `verification.md`, tags every `CRITICAL` or `MAJOR` finding with its root cause (`elicit_gap`, `research_gap`, `plan_flaw`, `impl_bug`, or `verify_gap`), and updates `.persistent-mode/<slug>/review-log.md`.
+7. **Retro (`persistent-retro`)** captures verified lessons and updated assumptions into `.persistent-mode/<slug>/retro.md` feeding Stage 1/2 on the next round, and flags pack defects for optional `/persistent-feedback`.
+
+## Re-entry, Confirmation Pass, and Caps
+
+- **Plan-circle re-entry (default):** when `CRITICAL` or `MAJOR` issues exist, the next round re-enters at `Plan` feeding current output plus `retro.md` back into `persistent-plan` (`elicit_gap -> Elicit`, `research_gap -> Research`, everything else -> `Plan`; legacy `triage-routed` accepted as an alias).
+- **Strict full mode (`strict-full`):** restarts every failing round at Stage 1 (`Elicit`).
+- **Confirmation pass & Retro improvement gate:** once a round reports zero `CRITICAL` and zero `MAJOR` findings from an independent review (verified via both parent `review_dispatch` in `state.md` and `review-log.md`), the orchestrator computes a multi-root content-hashed `confirmation_fingerprint` and runs one read-only confirmation round (`Verify -> Review -> Retro`) with zero edits allowed. On clean confirmation, `improve=N` reads `improvement_status` from the current `## Round <N> Retro` block (failing closed to `BLOCKED` if missing or malformed) and checks the `round >= max_rounds` cap gate first before starting another `Plan -> Retro` improvement circle (`active`), asking to finish `DONE` vs continue, or marking `status: DONE` (`saturated`).
+- **Cap and stall gate:** default `max_rounds = 5` (override with `max-rounds=N`). If the cap is reached or the same blocking finding signature repeats twice after initial detection, status flips to `BLOCKED` and the user decides whether to extend, accept known issues, or abort.
+
+## Running Stages Standalone
+
+Each stage skill works on its own when you only need one step:
+
+- `/persistent-elicit <task>`
+- `/persistent-research <topic>`
+- `/persistent-plan <topic>`
+- `/persistent-execute <plan path>`
+- `/persistent-verify <plan path>`
+- `/persistent-review <target>`
+- `/persistent-retro <slug>`
+
+## Reporting Pack Gaps
+
+If a `persistent-*` skill itself blocks an outcome across repositories, run `/persistent-feedback` to draft a sanitized issue with an explicit user confirmation step before anything is posted.

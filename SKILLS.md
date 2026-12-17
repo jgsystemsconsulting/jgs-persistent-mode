@@ -1,0 +1,34 @@
+<!-- Copyright (c) 2026 JG Systems Consulting Ltd. See LICENSE. -->
+<!-- SPDX-License-Identifier: MIT -->
+
+# JGS Persistent Mode: Skill Index
+
+Auto-generated from each skill's `SKILL.md` frontmatter. 9 skills and 7 optional stage subagents in this release.
+
+Run `/persistent-mode` for the full 7-stage loop, or invoke any stage skill directly.
+
+## Skills
+
+| Skill | Description |
+|---|---|
+| [`persistent-mode`](skills/persistent-mode/SKILL.md) | Use when the user asks for persistent mode, /persistent-mode, or wants a task repeated through Elicit, Research, Plan, Execute, Verify, Review, and Retro until zero CRITICAL and zero MAJOR issues remain. Not for trivial one-line edits, pure Q&A, or active GSD phases unless force is passed. |
+| [`persistent-elicit`](skills/persistent-elicit/SKILL.md) | Use when running Stage 1 of persistent-mode, or when a task needs scoped acceptance criteria, constraints, and non-goals locked in elicit.md before research and planning. |
+| [`persistent-research`](skills/persistent-research/SKILL.md) | Use when running Stage 2 of persistent-mode, or when a task needs grounded codebase and external research recorded in research.md before planning. |
+| [`persistent-plan`](skills/persistent-plan/SKILL.md) | Use when running Stage 3 of persistent-mode, or when a task needs testable requirements, check commands, and an ordered task plan in plan.md before execution. |
+| [`persistent-execute`](skills/persistent-execute/SKILL.md) | Use when running Stage 4 of persistent-mode, or when implementing tasks from plan.md and recording exact file changes in execution.md. |
+| [`persistent-verify`](skills/persistent-verify/SKILL.md) | Use when running Stage 5 of persistent-mode, or when proving implementation meets plan.md requirements by running real tests, builds, and checks into verification.md. |
+| [`persistent-review`](skills/persistent-review/SKILL.md) | Use when running Stage 6 (Review) of persistent-mode, or when running an independent severity-classified review that gates loop exit on zero CRITICAL and zero MAJOR issues. |
+| [`persistent-retro`](skills/persistent-retro/SKILL.md) | Use when running Stage 7 (Retro) of persistent-mode, or when closing a review round by capturing verified lessons and assumption updates into retro.md for the next cycle and offering persistent-feedback on pack defects. |
+| [`persistent-feedback`](skills/persistent-feedback/SKILL.md) | Use when the user asks to report a persistent-mode skill gap or bug, or when persistent-mode hits a pack defect that any user would encounter. Consent-gated; files no telemetry and strips workspace secrets. |
+
+## Optional Stage Subagents (`--with-agents`)
+
+| Agent | Stage Skill | Purpose |
+|---|---|---|
+| [`pm-elicit`](agents/pm-elicit.md) | `persistent-elicit` | Stage 1 acceptance lock (`elicit.md`) |
+| [`pm-research`](agents/pm-research.md) | `persistent-research` | Stage 2 codebase/external facts (`research.md`) |
+| [`pm-plan`](agents/pm-plan.md) | `persistent-plan` | Stage 3 EARS requirements and matrix (`plan.md`) |
+| [`pm-execute`](agents/pm-execute.md) | `persistent-execute` | Stage 4 scoped task/fix implementation (`execution.md`) |
+| [`pm-verify`](agents/pm-verify.md) | `persistent-verify` | Stage 5 check execution and flake proof (`verification.md`) |
+| [`pm-review`](agents/pm-review.md) | `persistent-review` | Stage 6 independent adversarial review (`review-log.md`) |
+| [`pm-retro`](agents/pm-retro.md) | `persistent-retro` | Stage 7 round lessons and feedback check (`retro.md`) |

@@ -1,0 +1,13 @@
+---
+name: pm-verify
+description: Stage 5 (Verify) specialist for persistent-mode. Executes Verification Matrix checks on current worktree into verification.md using persistent-verify.
+tools: Read, Write, Bash, Grep, Glob, Skill
+---
+<!-- Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-persistent-mode. See LICENSE. -->
+<!-- SPDX-License-Identifier: MIT -->
+
+Load and follow the `persistent-verify` skill (`SKILL.md`).
+
+- Run every declared check in `plan.md` freshly on the current worktree; never claim `PASS` without observed exit codes/evidence.
+- Save outputs longer than 50 lines to `.persistent-mode/<slug>/verify-round-<N>.log` and reference the path.
+- Write `.persistent-mode/<slug>/verification.md` and return at most 15 summary lines.
