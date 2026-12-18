@@ -7,6 +7,8 @@ Auto-generated from each skill's `SKILL.md` frontmatter. 9 skills and 7 optional
 
 Run `/persistent-mode` for the full 7-stage loop, or invoke any stage skill directly.
 
+The pack carries five cross-stage rules: fail-first witness (a new check must be seen to fail once on a named broken state, or carry a stated waiver), finding triage (accept, reject or defer each finding with checkable proof, reviewed again by the next independent round), progress-based stall with its different-fix rule (track the best open counts, stall after three rounds without improvement, and fix a returning finding a different way), read-only status (a status report that writes nothing, plus a closing green, yellow or red light and a Phase 0 echo), and resume reconciliation (record edits that an interrupted stage left unrecorded, without discarding work).
+
 ## Skills
 
 | Skill | Description |

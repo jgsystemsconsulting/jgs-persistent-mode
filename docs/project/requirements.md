@@ -34,4 +34,16 @@ Stage 6 review shall check bidirectional AC-n <-> REQ-n traceability, Level cove
 status: accepted
 source: 2026-12-17-v-model-traceability-levels
 
-Skill, agent, doc, and manifest edits shall preserve the exact 9-skill and 7-agent set, zero literal U+2014 in skills/*/SKILL.md, zero machine-local drive paths, and version 0.2.4 parity across all gate-checked files.
+Skill, agent, doc, and manifest edits shall preserve the exact 9-skill and 7-agent set, zero literal U+2014 in skills/*/SKILL.md, zero machine-local drive paths, and version 0.2.5 parity across all gate-checked files.
+
+## req-7
+status: accepted
+source: 2026-12-18-100x-mechanisms-v0-2-5
+
+A check that is added during a run shall be seen to fail once on a broken state named at plan time before a pass counts (fail-first witness), and each open finding shall carry one triage line (accept, reject or defer) with checkable proof (finding triage), where a reject stays open until the next independent review round drops it.
+
+## req-8
+status: accepted
+source: 2026-12-18-100x-mechanisms-v0-2-5
+
+The loop shall stall after three rounds without an improvement on the best open pair seen so far (progress-based stall, including the different-fix rule for returning findings), shall offer a read-only status report that writes nothing with a closing green, yellow or red light and a Phase 0 echo (read-only status), and shall record unrecorded edits on resume without discarding work (resume reconciliation).

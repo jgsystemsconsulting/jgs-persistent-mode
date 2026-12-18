@@ -4,7 +4,7 @@
 # jgs-persistent-mode
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.2.4-informational.svg)](RELEASE-INFO.txt)
+[![Version](https://img.shields.io/badge/version-0.2.5-informational.svg)](RELEASE-INFO.txt)
 [![Skills](https://img.shields.io/badge/skills-9-brightgreen.svg)](SKILLS.md)
 [![Claude Code](https://img.shields.io/badge/tested-Claude%20Code-black.svg)](.claude-plugin/plugin.json)
 
@@ -55,7 +55,7 @@ See [docs/other-agents.md](docs/other-agents.md) for per-agent paths, `--with-ag
 Copy this prompt into your coding agent (Claude Code, ZCode, Codex CLI, Cursor, etc.):
 
 ```text
-Install jgs-persistent-mode v0.2.4 from https://github.com/jgsystemsconsulting/jgs-persistent-mode.
+Install jgs-persistent-mode v0.2.5 from https://github.com/jgsystemsconsulting/jgs-persistent-mode.
 1. Read README.md and docs/other-agents.md first.
 2. Check that Python 3.9+ is available on PATH.
 3. Run the documented install command: python install.py --dry-run && python install.py (or --agent zcode --with-agents for ZCode).
@@ -96,6 +96,8 @@ Or pass flags for mode, strict restarts, or custom round budgets:
 
 The pack prints live `[Round R/M | Stage S/7 | ...]` progress banners, flushes `.persistent-mode/<slug>/` checkpoints for context-compaction survival, re-enters failing rounds through `Plan` by default (`plan-circle`, routing upstream only on `elicit_gap` or `research_gap`), reuses active Stage 1-5 and 7 subagents with rewritten-artifact continuation updates while keeping Stage 6 reviewers fresh, and runs a zero-edit confirmation pass plus Stage 7 `Retro` improvement gate before `DONE`. See [docs/skill-usage.md](docs/skill-usage.md) for full workflow, stage contracts, and stall handling, and [SKILLS.md](SKILLS.md) for the skill and agent index.
 
+Five rules keep the loop honest. The fail-first witness rule makes a new check fail once on a named broken state before a pass counts, or carry a stated waiver. The finding triage rule makes Stage 4 accept, reject or defer each finding with checkable proof, and lets the next independent review round decide the rejects. The progress-based stall rule tracks the best open counts seen so far and stops the loop after three rounds with no improvement, and its different-fix rule makes a returning finding get reproduced and then fixed another way. The read-only status rule adds a short status report that writes nothing, a closing green, yellow or red light on the final report, and a Phase 0 echo of the parsed arguments. The resume reconciliation rule logs edits that an interrupted stage left unrecorded, without discarding any work.
+
 If any shipped `persistent-*` skill blocks an outcome on a repository, run `/persistent-feedback` to draft a sanitized, consent-gated GitHub issue.
 
 ## Licence
@@ -110,4 +112,4 @@ Bugs and skill gaps: use `/persistent-feedback` or open an issue via the reposit
 
 ## Version
 
-v0.2.4. See [CHANGELOG.md](CHANGELOG.md) and [RELEASE-INFO.txt](RELEASE-INFO.txt).
+v0.2.5. See [CHANGELOG.md](CHANGELOG.md) and [RELEASE-INFO.txt](RELEASE-INFO.txt).

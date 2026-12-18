@@ -7,6 +7,15 @@ All notable changes to jgs-persistent-mode will be documented here. The format f
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.5] - 2026-12-18
+
+### Added
+- Fail-first witness: a check that is added during a run must name the broken state that makes it fail at plan time, and Stage 5 counts a pass only after one observed fail on that state, or a stated waiver. Stage 6 files a missing witness as an oracle-honor finding.
+- Finding triage: Stage 4 records one triage line per open finding (accept, reject or defer) with checkable proof. A CRITICAL or MAJOR finding cannot be deferred, a rejected finding stays open and counted until the next independent review round drops it, and a round in which more than half of the open CRITICAL and MAJOR findings are rejected gets a second look at the root causes.
+- Progress-based stall: state.md records the best open pair seen so far and the rounds since that pair last improved, and the stall gate fires after three rounds without an improvement. The different-fix rule makes Stage 4 reproduce the reviewer evidence for a regressed or repeated finding and then fix it a different way.
+- Read-only status: a status report that writes nothing and starts no run, a closing green, yellow or red light on the final report (covering DONE, BLOCKED and aborted exits), and one capped echo of the parsed arguments and defaults at startup.
+- Resume reconciliation: a resumed run compares the worktree with the recorded baseline and execution log, lists unrecorded edits, requires a fresh confirmation pass, and discards nothing.
+
 ## [0.2.4] - 2026-12-17
 
 ### Added

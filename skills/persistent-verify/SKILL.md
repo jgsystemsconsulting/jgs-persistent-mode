@@ -39,6 +39,7 @@ Never report `PASS` without running the actual command (or completing the declar
    - `PASS`: check command ran on current worktree with exit code 0 and output confirming requirement, OR declared inspection check completed with recorded file/line/screenshot evidence.
    - `FAIL`: non-zero exit code, assertion failure, runtime error, or inspected mismatch.
    - `PASS` also requires the observed result to match the Stage 3 Oracle / Assertion, not only exit code 0. Where the observed output contradicts the oracle, the status is `FAIL` even when the command exits 0.
+   - A check that was added during the run counts as `PASS` only after one observed FAIL on the broken state that the plan named for it. The Evidence cell records `witness: FAIL observed <command or log path>` for the broken state and then the passing run, and it cites the runs themselves where runs exist. Where no broken state can be produced, the cell records `witness: waived <reason>` with the reason stated in full. On a confirmation round the broken state is produced in a temporary copy outside the fingerprint roots and the copy is removed after the run, so the zero-edit rule still holds.
    - `UNVERIFIED`: no command or declared inspection ran (including missing check in matrix); state why and whether a check can be added.
 6. **Write `verification.md`:**
    - `## Commands and Checks Run` (command/inspection, exit code, log/summary)

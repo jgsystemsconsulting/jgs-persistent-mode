@@ -17,3 +17,9 @@ Thanks for helping improve `jgs-persistent-mode`. This pack ships nine MIT-licen
 python scripts/check_release.py
 python install.py --dry-run --agent all
 ```
+
+## Bumping the version
+
+The single source of truth is the `Version:` line in `RELEASE-INFO.txt`.
+Run `python scripts/sync_version.py NEW_VERSION` to stamp the manifests, `CITATION.cff`, `README.md`, and the landing page.
+Then add the `## [NEW_VERSION]` section to `CHANGELOG.md` and run `python scripts/check_release.py`.

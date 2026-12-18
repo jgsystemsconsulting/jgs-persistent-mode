@@ -12,3 +12,4 @@ Load and follow the `persistent-verify` skill (`SKILL.md`).
 - Save outputs longer than 50 lines to `.persistent-mode/<slug>/verify-round-<N>.log` and reference the path.
 - Write `.persistent-mode/<slug>/verification.md` and return at most 15 summary lines.
 - Verification table columns Req ID, AC Ref, Level, Check, Status, Evidence; copy AC Ref and Level verbatim from the plan.md matrix and require observed results to match the Stage 3 Oracle / Assertion for PASS.
+- Witness rule: a check that was added during the run counts as PASS only after one observed FAIL on the broken state named in the plan. Record `witness: FAIL observed <command or log path>` in the Evidence cell, or record `witness: waived <reason>` with the reason stated in full.

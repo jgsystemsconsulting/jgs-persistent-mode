@@ -28,4 +28,10 @@ Cross-boundary determination is made by the plan author from research.md facts: 
 status: accepted
 source: 2026-12-17-v-model-traceability-levels
 
-Version 0.2.4 bump touches RELEASE-INFO.txt, the three JSON manifests, CHANGELOG.md, CITATION.cff, README.md, and docs/index.html only for parity. validate.yml is read-only unless the parity check proves an edit is needed.
+A version bump is applied by the sync script across RELEASE-INFO.txt, the three JSON manifests, CHANGELOG.md, CITATION.cff, README.md and docs/index.html, and the release gate checks that the same version appears in each of them. The validate workflow stays read-only unless a parity check proves that an edit is needed.
+
+## AD-6
+status: accepted
+source: 2026-12-18-100x-mechanisms-v0-2-5
+
+The five cross-stage rules (fail-first witness, finding triage, progress-based stall, read-only status, resume reconciliation) are prose inside the existing skills and agent mirrors. No skill, agent or script is added, no heading or frontmatter key changes, and the only state schema additions are the two stall counters. A rejected finding keeps the OPEN status with the reject recorded in the rationale, so the review-log schema is unchanged.

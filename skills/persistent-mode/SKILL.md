@@ -1,7 +1,7 @@
 ---
 name: persistent-mode
 description: Use when the user asks for persistent mode, /persistent-mode, or wants a task repeated through Elicit, Research, Plan, Execute, Verify, Review, and Retro until zero CRITICAL and zero MAJOR issues remain. Not for trivial one-line edits, pure Q&A, or active GSD phases unless force is passed.
-argument-hint: "[subagent|inline] [plan-circle|strict-full] [improve=N] [max-rounds=N] [force] <task>"
+argument-hint: "status [slug|all] | [subagent|inline] [plan-circle|strict-full] [improve=N] [max-rounds=N] [force] <task>"
 ---
 <!-- Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-persistent-mode. See LICENSE. -->
 <!-- SPDX-License-Identifier: MIT -->
@@ -43,6 +43,8 @@ Each stage can run standalone, or `persistent-mode` drives the full outer loop. 
 
 ## Phase 0: Guardrails, Startup Mode, and State Setup
 
+**Read-only status (before Phase 0):** when the first argument token is `status`, run the read-only status path `/persistent-mode status [slug|all]` and stop. The path reads `state.md` (and, for `all`, every `state.md` under `.persistent-mode/`) strictly as data and prints at most six lines per run covering Stage, Done, Next, Open risks and Waiting on user. It writes nothing, creates no state directory and starts no run. The word `status` never enters Phase 0 steps 3 to 6, because the branch ends before step 1 of this section. A `status` word that appears later in the task text is part of the task and does not trigger the branch. Hosts pick up the new argument hint in a new session.
+
 1. **Trivial skip:** if the ask is a pure question or a one-line edit with no design choice, stop and answer or edit directly.
 2. **GSD conflict check:** if `.planning/ROADMAP.md` exists with an open `- [ ]` Phase and `force` is not passed, stop and ask the user whether to use the existing project workflow (Recommended) or `force`.
 3. **State directory:** derive a kebab-case `<slug>` matching `^[a-z0-9][a-z0-9-]{0,39}$` (if a reserved Windows device name like `con`/`prn`/`aux`/`nul`/`com1`-`com9`/`lpt1`-`lpt9`, non-Latin, or empty after scrubbing, use `task-<8-char sha256>`). Store all loop artifacts in `.persistent-mode/<slug>/`:
@@ -60,10 +62,15 @@ Each stage can run standalone, or `persistent-mode` drives the full outer loop. 
    - If `task:` does not match the current request, pick a distinct `<slug>` (e.g. `<slug>-2`) instead of overwriting.
    - If `status == DONE` and `task:` matches, ask the user whether to report the completed run or archive old artifacts and start a fresh Round 1.
    - If `status == BLOCKED`, do not resume directly; re-present the cap/stall gate first.
-   - Otherwise (`status == IN_PROGRESS`), resume at `next_stage` and `round` keeping recorded `execution_mode`.
+   - Otherwise (`status == IN_PROGRESS`), run resume reconciliation before resuming. Compare the paths reported by `git status --porcelain` in each baselined root with the paths recorded in `baseline_dirty` and the paths recorded in `execution.md`. Compare paths only, ignoring the two status characters that the porcelain form prefixes, because `baseline_dirty` records paths without a status code. Outside git, compare against the sha256 manifest captured under the Confirmation Fingerprint Rule instead.
+   - Append every path that appears in neither list to `execution.md`, in a section whose heading text reads `unrecorded edits found on resume`, with one line per path and the round that was running when the run stopped. Set `needs_confirmation_pass = true`, because edits now exist that no stage has yet verified.
+   - Write one `resume` line into `state.md` that states the stage resumed at, the round, and the evidence that was trusted, in the form `- resume: round <N>, stage <Stage>, trusted <files and git | state.md only>`.
+   - Resume keeping the recorded `execution_mode`, but let the files on disk and git take precedence over a stale `next_stage`. Where a stage artifact is newer than the stage that `next_stage` names, resume at the stage that the artifacts support, and say so on the `resume` line.
+   - Reconciliation records what it finds. It changes nothing in the worktree, and the destructive-command ban that Stage 4 states applies in full to every step above, so no discarding command of any kind is a permitted resume step.
 6. **Startup execution mode & defaults:**
    - Parse `[subagent|inline]` if explicitly passed; otherwise ask once at startup via multi-choice prompt: (1) `Subagent per stage (Recommended)`: dispatches each stage to a subagent prescribed with that stage's `SKILL.md` (`pm-*` agent if installed, else host subagent), saving parent context; (2) `Inline orchestrator`: runs Stages 1-5 and 7 in the current agent (Stage 6 still dispatches independent reviewers). Persist `execution_mode: subagent | inline` in `state.md`. If `execution_mode` is `subagent` but the host lacks a dispatch tool (or dispatch errors), run Stages 1-5 and 7 inline and record `execution_mode_note: host fallback inline` in `state.md`; the Stage 6 independence rule remains unchanged.
    - `max_rounds = 5` (if `max-rounds=N` is passed, require integer `N >= 1`, else ask or reject); `re_entry_mode = plan-circle` (re-enter failing rounds at `Plan` using current output plus `retro.md`; override `strict-full` restarts Stage 1 every round; legacy `triage-routed` accepted as an alias); `improve = 0` (if `improve=N` is passed, require integer `N >= 0`, else ask or reject).
+   - **Phase 0 echo:** before the first stage runs, print one capped echo block of at most six lines that restates the parsed arguments and the defaults. The block names the task, the derived slug, `execution_mode`, `re_entry_mode`, `max_rounds`, `improve`, and whether `force` was passed, and it marks each value as passed or defaulted. The echo is a report only. A wrong value is corrected by re-running with the value passed, not by editing the echo.
 
 ### State File Schema (`state.md`)
 
@@ -92,9 +99,12 @@ Each stage can run standalone, or `persistent-mode` drives the full outer loop. 
 - baseline_snapshot: none (map `root=hash` per root when baselined)
 - last_blocking_signature: none
 - repeat_count: 0
+- best_open: none | <critical>/<major>
+- rounds_since_improvement: 0
 ```
 
 Update `state.md` after every stage transition so work survives context compaction.
+`best_open` records the lowest open pair seen so far in the run, comparing critical first and then major, so `0/2` is an improvement on `1/0` and `0/1` is an improvement on `0/2`. A `state.md` without `best_open` or `rounds_since_improvement` is an older file from before the progress-based stall rule, and it is read as `best_open: none` with `rounds_since_improvement: 0`. The two fields are written on the next state update, and no older field is removed.
 
 ## Outer Loop Execution
 
@@ -145,7 +155,10 @@ Evaluate Stage 6 (`review-log.md` current `## Round <N> Summary`) and Stage 7 (`
 1. Set `needs_confirmation_pass = true` (fixes will be applied next round).
 2. Read `blocking_signature`: sorted list of stable `F-n` IDs for all open `CRITICAL` and `MAJOR` findings in `review-log.md`.
    - If `blocking_signature == last_blocking_signature`, increment `repeat_count`; else reset `repeat_count = 0` and update `last_blocking_signature`.
-3. **Cap and stall gate:** if `round >= max_rounds` OR `repeat_count >= 2` (same blocking finding IDs repeated twice after initial detection):
+   - **Finding triage second look:** read the triage lines in `execution.md`. If more than half of the open CRITICAL and MAJOR findings in this round carry `reject`, take a second look at the root causes before re-entry. Re-read the evidence on each `reject` line, move any finding whose evidence points upstream to the root cause that the evidence supports, and record the outcome in `execution.md`. A rejected finding stays inside `blocking_signature` until the next independent review round drops it.
+3. **Cap and stall gate:** if `round >= max_rounds` OR `repeat_count >= 2` OR `rounds_since_improvement >= 3` (same blocking finding IDs repeated twice after initial detection):
+   - **Progress-based stall bookkeeping:** at the end of every round, compare the open pair (`open_critical`, `open_major`) with `best_open`, comparing critical first and then major. If the open pair is lower than `best_open`, or `best_open` is `none`, set `best_open` to the open pair and reset `rounds_since_improvement = 0`. Otherwise increment `rounds_since_improvement` by one. The gate above then fires on no improvement for three rounds, even where the blocking signature changed from round to round so that `repeat_count` never rose.
+   - The user prompt at this gate is unchanged: Continue, Accept or Abort. Choosing `Continue +3 rounds` also resets `rounds_since_improvement = 0` alongside `repeat_count`, and it keeps `best_open`, so the run still has to beat the best pair that it has already reached.
    - Set `status = BLOCKED` in `state.md`.
    - Ask the user via 3 options:
      1. `Continue +3 rounds (Recommended)`: set `status = IN_PROGRESS`, raise `max_rounds` by 3, reset `repeat_count = 0`, set `escalate = true`, and continue Steps 4-5 (do not increment `round` here).
@@ -162,8 +175,9 @@ Evaluate Stage 6 (`review-log.md` current `## Round <N> Summary`) and Stage 7 (`
 
 ## Completion Report
 
-When `status == DONE`, report in chat:
+Report in chat whenever the loop stops, whether `status == DONE`, the run is `BLOCKED`, or the user aborts the loop:
 - Objective, total rounds run (including confirmation pass), `execution_mode` (plus `execution_mode_note` when non-`none`), and `review_mode` (`independent` or user-accepted fallback).
 - Requirement verification table (`Req ID | AC Ref | Level | Status | Evidence`).
 - Any accepted open `CRITICAL`/`MAJOR` findings (when finished via `Accept known issues`) plus remaining `MINOR` or `INFO` findings from final `review-log.md`.
 - Paths to `.persistent-mode/<slug>/review-log.md` and `.persistent-mode/<slug>/retro.md`.
+- The closing light, as the final line of the report, in the form `persistent-mode: <rounds>; <execution_mode>; review <independent|fallback>.` followed by one word. Green means an independent review closed the run with zero open CRITICAL and zero open MAJOR findings. Yellow means the run closed on a fallback review or on accepted known issues. Red means the run ended BLOCKED or the user aborted the loop. The word is read from `state.md` and the final round summary, never chosen to make the run look better than it was.
