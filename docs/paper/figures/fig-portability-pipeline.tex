@@ -1,0 +1,34 @@
+% Copyright (c) 2026 JG Systems Consulting Ltd. See LICENSE.
+% SPDX-License-Identifier: MIT
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  src/.style={rectangle, rounded corners=3pt, draw=black!80, fill=blue!6, thick, minimum width=3.55cm, minimum height=1.65cm, align=center, font=\footnotesize},
+  gate/.style={rectangle, rounded corners=3pt, draw=black!80, fill=yellow!10, thick, minimum width=3.65cm, minimum height=1.65cm, align=center, font=\footnotesize},
+  inst/.style={rectangle, rounded corners=3pt, draw=black!80, fill=orange!10, thick, minimum width=3.2cm, minimum height=1.65cm, align=center, font=\footnotesize},
+  t1/.style={rectangle, rounded corners=3pt, draw=green!55!black, fill=green!8, thick, minimum width=4.6cm, minimum height=0.82cm, align=center, font=\scriptsize},
+  t2/.style={rectangle, rounded corners=3pt, draw=orange!70!black, fill=orange!8, thick, minimum width=4.6cm, minimum height=0.92cm, align=center, font=\scriptsize},
+  arr/.style={->, >=Latex, thick, black!80}
+]
+
+\node[src] (repo) at (-7.0, 0) {\textbf{Canonical Skill Pack}\\ 9 \texttt{/persistent-*} skills\\ 7 \texttt{pm-*} stage subagents\\ Plugin \& marketplace JSON};
+
+\node[gate] (chk) at (-2.4, 0) {\textbf{Deterministic Release Gate}\\ \texttt{scripts/check\_release.py}\\ Cardinality, headings, SPDX,\\ zero em dashes/local paths,\\ 8-target version parity (\texttt{AD-5})};
+
+\node[inst] (ins) at (2.1, 0) {\textbf{Cross-Platform Installer}\\ \texttt{install.py} + manifests\\ Symlink-safe copy/render\\ (\texttt{--with-agents} for Tier~1)};
+
+\node[t1] (h1) at (7.8, 0.65) {\textbf{Tier 1: Subagent-Isolated Hosts (2)}\\ Claude Code, ZCode\\ Native \texttt{SKILL.md} + \texttt{pm-*} stage subagents};
+\node[t2] (h2) at (7.8, -0.65) {\textbf{Tier 2: Skill-Only / Rendered Hosts (5)}\\ Codex CLI, OpenClaw, Copilot CLI (\texttt{SKILL.md})\\ Gemini CLI (TOML), Cursor (\texttt{.mdc}) $\rightarrow$ \texttt{inline} fallback};
+
+\draw[arr] (repo.east) -- (chk.west);
+\draw[arr] (chk.east) -- (ins.west);
+\draw[arr] (ins.east) -- (h1.west);
+\draw[arr] (ins.east) -- (h2.west);
+
+\end{tikzpicture}%
+}
+\caption{Two-tier host packaging and release-gate pipeline. Packaging invariants pass \texttt{scripts/check\_release.py} deterministically before \texttt{install.py} deploys \texttt{pm-*} subagents on two Tier~1 hosts and skill-only or rendered adapters on five Tier~2 hosts.}
+\label{fig:portability-pipeline}
+\end{figure*}

@@ -1,0 +1,70 @@
+% Copyright (c) 2026 JG Systems Consulting Ltd. See LICENSE.
+% SPDX-License-Identifier: MIT
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.75cm and 0.85cm,
+  box/.style={rectangle, rounded corners=3pt, draw=black!80, fill=blue!5, thick, minimum width=2.7cm, minimum height=0.9cm, align=center, font=\scriptsize},
+  leftleg/.style={rectangle, rounded corners=3pt, draw=black!80, fill=blue!10, thick, minimum width=2.85cm, minimum height=0.9cm, align=center, font=\scriptsize},
+  gate/.style={diamond, aspect=2.15, draw=black!80, fill=yellow!10, thick, inner sep=1.2pt, align=center, font=\scriptsize},
+  term/.style={rectangle, rounded corners=8pt, draw=green!55!black, fill=green!10, thick, minimum width=2.5cm, minimum height=0.8cm, align=center, font=\scriptsize},
+  warn/.style={rectangle, rounded corners=3pt, draw=orange!70!black, fill=orange!10, thick, minimum width=2.6cm, minimum height=0.8cm, align=center, font=\scriptsize},
+  block/.style={rectangle, rounded corners=8pt, draw=red!70!black, fill=red!8, thick, minimum width=2.85cm, minimum height=0.85cm, align=center, font=\scriptsize},
+  arr/.style={->, >=Latex, thick}
+]
+
+% Top execution & post-execution chain
+\node[leftleg] (leg) at (-7.8, 3.55) {\textbf{Left-Leg Entry}\\ \texttt{/persistent-elicit},\\ \texttt{-research}, or \texttt{-plan}};
+\node[box] (exec) at (-3.7, 3.55) {\textbf{Stage 4: Execute}\\ Scoped edits + \texttt{triage:}};
+\node[box] (ver) at (0.3, 3.55) {\textbf{Stage 5: Verify}\\ Fresh run + witness + oracle};
+\node[box] (rev) at (4.3, 3.55) {\textbf{Stage 6: Review}\\ Lenses + trace + \texttt{F-n}};
+\node[box] (ret) at (8.4, 3.55) {\textbf{Stage 7: Retro}\\ \texttt{retro.md} + \texttt{improvement\_status}};
+
+% Case decision below Stage 7
+\node[gate] (critgate) at (8.4, 0.9) {Open CRIT/MAJ\\$> 0$?};
+
+% Case A (0/0) moving left across y = 0.9
+\node[gate] (indep) at (4.3, 0.9) {\texttt{review\_mode}\\$==$ \texttt{independent}?};
+\node[warn] (indepfail) at (4.3, 2.40) {Retry Review once;\\ else \texttt{BLOCKED} / \texttt{Yellow} accept};
+\node[gate] (confflag) at (0.3, 0.9) {\texttt{needs\_conf}\\$==$ \texttt{true}?};
+\node[box] (fp) at (-3.7, 0.9) {\textbf{Compute Fingerprint}\\ Multi-root SHA-256};
+
+% Case A confirmation checks below y = 0.9
+\node[gate] (fpcheck) at (0.3, -0.75) {Fingerprint\\ equal?};
+\node[gate] (impr) at (0.3, -2.35) {\texttt{improvement\_status}\\$==$ \texttt{saturated}?};
+\node[term] (done) at (4.3, -2.35) {\textbf{DONE [Green]}\\ (or \texttt{active} $\rightarrow$ Plan)};
+
+% Case B (CRIT/MAJ > 0) below critgate
+\node[gate] (stall) at (8.4, -1.2) {\texttt{round $\ge$ max}, \texttt{repeat $\ge$ 2},\\or \texttt{no\_improve $\ge$ 3}?};
+\node[block] (blocked) at (12.8, -1.2) {\textbf{BLOCKED [Red]}\\ Continue $+3$ / Accept\\ \texttt{[Yellow]} / Abort \texttt{[Red]}};
+
+% Primary flow
+\draw[arr] (leg) -- (exec);
+\draw[arr] (exec) -- (ver);
+\draw[arr] (ver) -- (rev);
+\draw[arr] (rev) -- (ret);
+\draw[arr] (ret) -- (critgate);
+
+% Case A edges
+\draw[arr] (critgate) -- node[above, font=\scriptsize] {No ($0/0$)} (indep);
+\draw[arr] (indep) -- node[midway, left, xshift=-1pt, font=\scriptsize] {No} (indepfail);
+\draw[arr] (indep) -- node[above, font=\scriptsize] {Yes} (confflag);
+\draw[arr] (confflag) -- node[above, font=\scriptsize] {Yes} (fp);
+\draw[arr] (fp.north) -- (-3.7, 2.10) -- node[above, font=\scriptsize] {Zero-edit pass} (0.3, 2.10) -- (ver.south);
+\draw[arr] (confflag) -- node[right, font=\scriptsize] {No} (fpcheck);
+\draw[arr] (fpcheck.west) -- node[midway, below, font=\scriptsize] {Drift: reset flag} (-5.7, -0.75) -- (-5.7, 2.68) -| (exec.south);
+\draw[arr] (fpcheck) -- node[pos=0.55, right, xshift=1pt, font=\scriptsize] {Yes} (impr);
+\draw[arr] (impr) -- node[above, font=\scriptsize] {Yes} (done);
+
+% Case B edges
+\draw[arr] (critgate) -- node[right, font=\scriptsize] {Yes} (stall);
+\draw[arr] (stall) -- node[above, font=\scriptsize] {Yes} (blocked);
+\draw[arr] (stall.south) -- (8.4, -3.35) -| node[pos=0.25, below, font=\scriptsize] {No: \texttt{plan-circle} root-cause re-entry (Elicit / Research / Plan)} (leg.south);
+
+\end{tikzpicture}%
+}
+\caption{The \texttt{/persistent-mode} (v0.2.5) convergence and re-entry state machine. Stage~6 routes through Stage~7 (\emph{Retro}) prior to Case~A and Case~B evaluation; Case~A checks \texttt{review\_mode} independence before SHA-256 fingerprint confirmation; Case~B applies both \texttt{repeat\_count} and \texttt{rounds\_since\_improvement} stall gates before re-entering the left leg.}
+\label{fig:state-machine}
+\end{figure*}

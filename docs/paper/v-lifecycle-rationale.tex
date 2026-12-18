@@ -1,0 +1,442 @@
+% Copyright (c) 2026 JG Systems Consulting Ltd. See LICENSE.
+% SPDX-License-Identifier: MIT
+% Track: Technical Rationale Whitepaper | Register: proceedings academic | Dialect: uk | Version: v0.2.5
+
+\documentclass[journal]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds,calc}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+\title{V-Lifecycle Governance for Agentic Software Engineering in \texttt{jgs-persistent-mode}}
+
+\author{Jason D. Gower\thanks{J. D. Gower is with JG Systems Consulting Ltd, United Kingdom, \url{https://github.com/jgsystemsconsulting/jgs-persistent-mode} (release tag \texttt{v0.2.5}, MIT Licence).}}
+
+\markboth{Architectural Rationale, jgs-persistent-mode v0.2.5}{Gower, V-Lifecycle Governance for Agentic Software Engineering}
+
+\maketitle
+
+\begin{abstract}
+Large language model (LLM) coding agents generate local edits quickly, yet multi-file software engineering breaks down without external process structure.
+Agents guess unverified paths, add unrequested code, write circular tests after seeing their own implementation, mock across integration boundaries, and drop early constraints as context grows.
+This paper states the architectural rationale for \texttt{jgs-persistent-mode} (v0.2.5), a portable seven-stage skill pack that organises agentic coding around an iterative ISO~15288 V-lifecycle.
+Stage~1 (\emph{Elicit}), Stage~2 (\emph{Research}), and Stage~3 (\emph{Plan}) decompose user intent on the left leg, while Stage~4 (\emph{Execute}) implements edits at the vertex.
+Stage~5 (\emph{Verify}) and Stage~6 (\emph{Review}) execute tests and independent inspections on the right leg, and Stage~7 (\emph{Retro}) routes defects or closes the run.
+Four prompt-level mechanisms govern the loop, namely immutable \texttt{AC-n} acceptance identifiers linked to EARS requirements (\texttt{REQ-n}) and pre-declared assertion oracles with fail-first witnesses.
+Stage~6 adds uncached multi-lens inspection with persistent triage, paired with a SHA-256 zero-edit confirmation pass and a progress-based stall gate.
+This rationale builds no controlled benchmark; it establishes structural correspondence with systems engineering standards and states explicit limits on prompt adherence, shared model weights, dispatch cost, and two-tier host isolation.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Agentic software engineering, V-model lifecycle, ISO~15288, requirements traceability, test oracle problem, multi-agent code review, AI coding workflows.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Autonomous coding agents built on large language models (LLMs) resolve isolated programming tasks rapidly, yet benchmark evaluations on real repositories show high failure rates on multi-file changes~\cite{jimenez2024swebench,yang2024sweagent}.
+When an agent edits across module boundaries, failures shift from syntax mistakes to process breakdowns.
+Unguided agents guess unverified file paths, invent API behaviour, expand scope with unrequested refactors, author unit tests after reading their own code so tests ratify existing bugs, and lose early constraints as conversation history compacts~\cite{liu2024lost}.
+
+Two empirical findings compound this risk.
+First, LLMs fail to self-correct reasoning reliably without external execution signals~\cite{huang2024selfcorrect}.
+Second, LLM judges favour outputs generated from the same model family and context~\cite{zheng2023judge}.
+Asking one continuous agent session to specify requirements, write code, author tests, and certify completion collapses specification, implementation, and verification into a single correlated trace.
+Confidence substitutes for proof.
+
+Systems and software engineering faced matching breakdown modes long before LLMs.
+Forsberg and Mooz~\cite{forsberg1992relationship} separated left-leg progressive decomposition from right-leg integration, verification, and validation in the V-model, a structure standardised in ISO~15288~\cite{iso15288_2023}, ISO~29148~\cite{iso29148_2018}, the INCOSE Systems Engineering Handbook~\cite{walden2023incose}, and IEEE Std 1012~\cite{ieee1012_2024}.
+Horizontal links across the V bind stakeholder acceptance criteria and architectural requirements directly to verification methods before coding begins.
+Boehm's spiral model~\cite{boehm1988spiral}, Fagan's formal inspections~\cite{fagan1976inspections}, and Parnas and Weiss's active design reviews~\cite{parnas1987active} add risk-driven re-entry and role-separated defect hunting.
+
+This paper sets out the architectural rationale for \texttt{jgs-persistent-mode} (release tag \texttt{v0.2.5}).
+Its central claim is that structuring an LLM coding agent inside a disk-persisted, iterative V-lifecycle turns single-pass generation into an inspectable, falsifiable process governed by traceable artefacts and external checks.
+The orchestrator skill \texttt{/persistent-mode} drives seven stages (\emph{Elicit} through \emph{Retro}) until fresh command runs match pre-declared oracles and an uncached Stage~6 inspection finds zero \texttt{CRITICAL} and zero \texttt{MAJOR} defects.
+Exit also requires a stable zero-edit workspace fingerprint and a saturated \emph{Retro} check.
+Deterministic release-gate scripts (\texttt{scripts/check\_release.py}) validate pack integrity at release time, whereas runtime compliance inside the loop depends on stochastic LLM prompt adherence.
+
+Four contributions follow from this design.
+First, Section~III maps all seven skills onto the ISO~15288 V-lifecycle and marks clearly where automated verification stops short of human operational validation.
+Second, Section~IV details the v0.2.4 traceability controls and v0.2.5 cross-stage rules (fail-first witnesses, persistent triage, progress-based stall gating, status lights, and resume reconciliation) alongside their bypass vectors.
+Third, Section~V separates portable plain-text conventions (\texttt{AD-1} to \texttt{AD-4}, \texttt{AD-6}) from repository packaging (\texttt{AD-5}, \texttt{install.py}, \texttt{scripts/check\_release.py}) and classifies all seven host adapters by subagent capability.
+Fourth, Section~VI states the dispatch cost floor, structured validity threats, and an empirical pilot protocol.
+
+\section{Lifecycle Foundations and Prior Agentic Systems}
+
+\subsection{V-Lifecycle and Systems Engineering Standards}
+
+Forsberg and Mooz~\cite{forsberg1992relationship} introduced the V-model to replace linear waterfall handoffs with paired decomposition and integration.
+Down the left leg, engineers refine stakeholder needs into system requirements, architecture, and component specifications; at the base vertex, teams build components; up the right leg, teams integrate modules, verify specifications, and validate operational use.
+Verification criteria must be defined on the left leg before implementation starts.
+
+ISO~15288~\cite{iso15288_2023}, ISO~29148~\cite{iso29148_2018}, and the INCOSE Systems Engineering Handbook~\cite{walden2023incose} formalise those activities across Technical Processes (Section~6.4) and Technical Management Processes (Section~6.3).
+Stakeholder Needs and Requirements Definition (6.4.2) captures acceptance expectations, and System Requirements Definition (6.4.3) turns them into verifiable statements.
+Architecture Definition (6.4.4) and Design Definition (6.4.5) bound interfaces, while Implementation (6.4.7) builds elements and Integration (6.4.8) connects boundaries.
+Verification (6.4.9) checks objective fulfilment of requirements, and Validation (6.4.11) confirms operational fitness with stakeholders.
+IEEE Std 1012~\cite{ieee1012_2024} adds integrity levels and defines independent verification and validation (IV\&V) along three axes, namely technical, managerial, and financial independence.
+Boehm's spiral model~\cite{boehm1988spiral} demonstrates that complex software rarely converges on one pass and needs risk-driven iteration guided by observed evidence.
+
+\subsection{Traceability, EARS, Contracts, Oracles, and Inspections}
+
+Five software engineering primitives form the conceptual basis of \texttt{jgs-persistent-mode}.
+Gotel and Finkelstein~\cite{gotel1994traceability} separated pre-requirements specification traceability (linking requirements back to stakeholder origins) from post-requirements traceability (linking requirements forward to design, code, and tests).
+Ramesh and Jarke~\cite{ramesh2001traceability} showed that trace links decay unless tied explicitly to stable identifiers and rationale.
+
+Unconstrained natural-language requirements written by humans or LLMs frequently hide ambiguity and untestable clauses.
+Mavin et al.~\cite{mavin2009ears} constrained syntax through five Easy Approach to Requirements Syntax (EARS) patterns.
+Those patterns cover \emph{Ubiquitous} (\emph{The system shall \textless response\textgreater}) for continuous invariants, \emph{Event-driven} (\emph{When \textless trigger\textgreater}), \emph{State-driven} (\emph{While \textless state\textgreater}), \emph{Unwanted behaviour} (\emph{If \textless trigger\textgreater, then}), and \emph{Optional feature} (\emph{Where \textless feature\textgreater}).
+
+Meyer~\cite{meyer1992dbc} formalised executable preconditions, postconditions, and class invariants under Design by Contract to pin down module boundaries.
+Barr et al.~\cite{barr2015oracle} surveyed the \emph{test oracle problem} and showed that running test inputs proves little if pass criteria are weak or derived post hoc from the implementation under test.
+Jia and Harman~\cite{jia2011mutation} surveyed mutation testing, where automated syntactic faults across source ASTs measure whether test assertions distinguish faulty mutants from valid code.
+
+Fagan~\cite{fagan1976inspections} proved that formal $I_0$/$I_1$ inspections of designs and code before testing catch defects earlier than downstream test runs.
+Parnas and Weiss~\cite{parnas1987active} refined inspection practice through active design reviews in which distinct reviewers examine targeted properties using focused questions prior to implementation.
+
+\subsection{Agentic Engineering Baselines and Deterministic Tooling}
+
+Current LLM software engineering tools fall into four groups alongside deterministic continuous-integration (CI) baselines.
+Yang et al.~\cite{yang2024sweagent} improved reactive issue repair with tailored Agent-Computer Interfaces (ACIs) in SWE-agent, raising resolution on SWE-bench~\cite{jimenez2024swebench} from 1.96\% for baseline models to 12.5\%.
+Zhang et al.~\cite{zhang2024autocoderover} combined AST search with spectrum-based fault localisation in AutoCodeRover to reach 19.0\% on SWE-bench Lite.
+Xia et al.~\cite{xia2024agentless} used a three-phase hierarchical localisation, repair, and test-selection pipeline in Agentless to reach 27.3\% on SWE-bench Lite at lower cost.
+All three harnesses start from an existing GitHub issue and test suite; none performs stakeholder elicitation, EARS requirement decomposition, or bidirectional trace auditing.
+
+Self-feedback systems diverge on external grounding.
+Madaan et al.~\cite{madaan2023selfrefine} raised task scores roughly 20 points with single-LLM Self-Refine loops, yet Huang et al.~\cite{huang2024selfcorrect} proved that intrinsic self-correction without external feedback degrades correct reasoning.
+Shinn et al.~\cite{shinn2023reflexion} passed external unit-test tracebacks into an episodic verbal memory buffer in Reflexion to reach 91\% pass@1 on HumanEval.
+Even when external tests run, Zheng et al.~\cite{zheng2023judge} demonstrated that LLM judges retain position, verbosity, and self-enhancement biases tied to shared model-family weights.
+Qian et al.~\cite{qian2024chatdev} arranged chat personas along a linear waterfall in ChatDev, and Hong et al.~\cite{hong2024metagpt} enforced structured documents and Standardised Operating Procedures (SOPs) in MetaGPT to curb cascading hallucinations.
+Both frameworks omit bidirectional \texttt{AC-n} to \texttt{REQ-n} auditing, upfront assertion oracles with fail-first witnesses, uncached Stage~6 inspection, and SHA-256 zero-edit confirmation.
+
+Deterministic engineering tools solve local correctness without prompt compliance risk.
+Strict static types, contract assertions~\cite{meyer1992dbc}, property-based testing, mutation testing~\cite{jia2011mutation}, schema validators, and containerised CI gates enforce code-level invariants deterministically.
+Those tools still cannot detect whether code omits an unstated stakeholder criterion, adds unrequested features, or misroutes a requirements flaw back to elicitation.
+\texttt{jgs-persistent-mode} governs that upstream-to-downstream gap and complements deterministic CI rather than replacing it.
+Table~\ref{tab:comparison} compares these approaches across governance, separation, overhead, and empirical evidence.
+
+\begin{table*}[t]
+\centering
+\caption{Comparison of Agentic Development Approaches and Deterministic Baselines Across Governance, Overhead, and Evidence Maturity}
+\label{tab:comparison}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\sloppy
+\begin{tabularx}{\textwidth}{L{2.5cm} L{2.0cm} L{2.0cm} L{2.1cm} L{2.25cm} L{2.15cm} Y}
+\toprule
+\textbf{Approach / System} & \textbf{Lifecycle Topology} & \textbf{Bidirectional Traceability} & \textbf{Test Oracle \& Witness} & \textbf{Review Separation} & \textbf{Exit Gate \& Persistence} & \textbf{Evidence \& Overhead Profile} \\
+\midrule
+Reactive / Localisation Agents (SWE-agent~\cite{yang2024sweagent}, AutoCodeRover~\cite{zhang2024autocoderover}, Agentless~\cite{xia2024agentless}) & Issue-to-patch localisation, edit, test loop & None (issue $\rightarrow$ patch) & Existing repo test suite; ad-hoc regression checks & Harness pass/fail; no adversarial review & Patch passes suite; session or pipeline memory & Empirically benchmarked on SWE-bench; low-to-moderate token cost \\
+Self-Refine~\cite{madaan2023selfrefine} \& Reflexion~\cite{shinn2023reflexion} & Generate, critique/reflect, revise loop & None & None (Self-Refine) or external test signal (Reflexion) & Same model weights/context self-critique~\cite{huang2024selfcorrect} & Fixed trial cap or test pass & Empirically benchmarked (HumanEval, reasoning); low-to-moderate cost \\
+ChatDev~\cite{qian2024chatdev} \& MetaGPT~\cite{hong2024metagpt} & Waterfall chat chain or SOP assembly line & Forward PRD $\rightarrow$ design docs only & Post-design test generation & QA role in shared run pipeline & Pipeline completion; in-memory pool & Empirically benchmarked on app-gen tasks; moderate cost \\
+Deterministic CI + Mutation / Contract Tooling~\cite{meyer1992dbc,jia2011mutation} & Commit/PR static + test + mutant pipeline & None to stakeholder intent without external ALM & Deterministic contracts, property tests, AST mutants & Machine-checked pass/fail (zero LLM bias) & Mandatory CI exit code~0 & Decades of empirical SE validation; deterministic runtime cost \\
+\textbf{\texttt{jgs-persistent-\allowbreak mode}} (v0.2.5) & Iterative V-lifecycle + Stage~7 spiral & \texttt{AC-n} $\leftrightarrow$ \texttt{REQ-n} $\leftrightarrow$ Verification row & Stage~3 \texttt{Oracle / Assertion} + fail-first witness & Uncached Stage~6 lenses (2/7 hosts full subagents; 5/7 inline/manual) & Prompt-gated SHA-256 zero-edit pass + disk state & Architectural rationale only (unbenchmarked); high floor ($\ge 10$ dispatches) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Systems Engineering V-Lifecycle Mapping}
+
+Instead of adopting an enterprise ALM database, \texttt{jgs-persistent-mode} executes a seven-stage circle whose artefacts reproduce the systems engineering V-model.
+Every run creates an isolated directory under \texttt{.persistent-mode/<slug>/} holding one control file (\texttt{state.md}) and seven stage markdown files.
+Fig.~\ref{fig:v-lifecycle} shows how Stages~1 to~3 descend the left leg, Stage~4 sits at the vertex, Stages~5 and~6 ascend the right leg with horizontal trace links, and Stage~7 closes each spiral turn.
+Table~\ref{tab:stage-mapping} lists the ISO~15288 process correspondence, artefact file, and prompt-governed exit gate for every stage.
+
+\input{figures/fig-v-lifecycle}
+
+\begin{table*}[t]
+\centering
+\caption{Stage-by-Stage Correspondence Between \texttt{jgs-persistent-mode} (v0.2.5) and ISO~15288 Lifecycle Processes (Artefacts Under \texttt{.persistent-mode/<slug>/})}
+\label{tab:stage-mapping}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\sloppy
+\begin{tabularx}{\textwidth}{L{3.55cm} L{2.1cm} L{2.7cm} L{2.55cm} Y}
+\toprule
+\textbf{Stage \& Skill} & \textbf{V-Model Position} & \textbf{ISO~15288 Process Mapping (Composite)} & \textbf{Artefact File} & \textbf{Exit Gate Invariant (Prompt-Governed)} \\
+\midrule
+1. Elicit\\ (\texttt{/persistent-elicit}) & Left leg (top), Stakeholder Needs & Stakeholder Needs \& Requirements Definition (6.4.2) & \texttt{elicit.md} & Locked Goal, Non-Goals, Constraints, measurable \texttt{AC-n} IDs, empty Open Questions. \\
+2. Research\\ (\texttt{/persistent-research}) & Left leg (upper-mid), Domain Grounding & System Analysis (6.4.6) / Context Grounding & \texttt{research.md} & Exact file path and line facts, concrete check commands, \texttt{retro.md} carry-forwards, resolved \texttt{research\_gap}s. \\
+3. Plan\\ (\texttt{/persistent-plan}) & Left leg (lower), Specification & System Requirements (6.4.3), Architecture (6.4.4) \& Design Definition (6.4.5) & \texttt{plan.md} & Numbered \texttt{REQ-n} (EARS if $>3$), matrix with \texttt{AC Ref}, \texttt{Level}, \texttt{Oracle / Assertion}, \texttt{Check}, boundary rules, witness broken states. \\
+4. Execute\\ (\texttt{/persistent-execute}) & Vertex, Realisation & Implementation (6.4.7) \& pre-Integration assembly & \texttt{execution.md} & Scoped tasks and \texttt{F-n} fixes written; touched paths and \texttt{triage} proof lines logged (or \texttt{abort\_reentry}). \\
+5. Verify\\ (\texttt{/persistent-verify}) & Right leg (lower), Verification & Integration (6.4.8) \& Verification (6.4.9); \texttt{Acceptance} proxy for Validation (6.4.11) & \texttt{verification.md} & Fresh command runs on current worktree; unchanged \texttt{AC Ref} and \texttt{Level}; oracle match and witness FAIL (or waiver). \\
+6. Review\\ (\texttt{/persistent-review}) & Right leg (upper), Inspection Audit & Independent Verification Inspection (6.4.9) \& Quality Assurance (6.3.8) & \texttt{review-log.md} & Multi-lens audit; bidirectional trace, level, and oracle/witness checks; \texttt{F-n} IDs, root causes, \texttt{blocking\_signature}. \\
+7. Retro\\ (\texttt{/persistent-retro}) & Spiral Closure & Project Assessment \& Control (6.3.2) \& Knowledge Management (6.2.6) & \texttt{retro.md} & Concise ($\le 25$ lines/round) \texttt{lesson\_carry\_forward}, \texttt{improvement\_status}, and \texttt{pack\_defect\_detected}. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{The Left Descending Leg of Definition and Decomposition}
+
+Stages~1 through~3 withhold source edits until intent, repository facts, and test oracles sit on disk.
+Stage~1 (\emph{Elicit}, \texttt{/persistent-elicit}) maps to ISO~15288 Stakeholder Needs and Requirements Definition (6.4.2)~\cite{iso15288_2023}.
+The skill first checks whether codebase reads resolve open questions without troubling the operator.
+It then writes a single-sentence Goal, numbered Acceptance Criteria (\texttt{AC-1}, \texttt{AC-2}, \dots) with one measurable done condition per ID, hard Constraints, and explicit Non-Goals into \texttt{elicit.md}.
+Criteria IDs never renumber across rounds.
+New criteria take the next free integer so downstream trace matrices stay stable across spiral turns.
+
+Stage~2 (\emph{Research}, \texttt{/persistent-research}) adapts ISO~15288 System Analysis (6.4.6) to anchor planning in observed repository files and external documentation.
+Recording exact file paths, line numbers, build configurations, and verified test commands blocks planners from inventing non-existent symbols.
+On re-entry rounds, Stage~2 incorporates \texttt{retro.md} carry-forward constraints and resolves open \texttt{research\_gap} findings.
+
+Stage~3 (\emph{Plan}, \texttt{/persistent-plan}) combines ISO~15288 System Requirements Definition (6.4.3), Architecture Definition (6.4.4), and Design Definition (6.4.5) in \texttt{plan.md}.
+When a plan defines more than three requirements, \texttt{/persistent-plan} triggers EARS syntax~\cite{mavin2009ears} as a complexity heuristic; plans with three or fewer requirements may use standard imperative prose.
+Each \texttt{REQ-n} enters a five-column Verification Matrix recording \texttt{Req ID}, \texttt{AC Ref}, \texttt{Level}, \texttt{Oracle / Assertion}, and \texttt{Check}.
+Every requirement links to one \texttt{AC-n} or to \texttt{Constraint}, classifies verification depth as \texttt{Unit}, \texttt{Integration}, \texttt{System}, or \texttt{Acceptance}, and declares expected inputs, outputs, or invariants before any test file exists.
+Vague assertions such as ``works'' fail the Stage~3 exit gate.
+Any check added during the run must also name a broken state that makes the check fail, creating a falsifiable negative control before coding starts.
+
+Stage~3 departs intentionally from Fagan's pre-code $I_0$/$I_1$ inspections~\cite{fagan1976inspections} and Parnas and Weiss's pre-implementation active design reviews~\cite{parnas1987active}.
+Planning uses a self-checked exit gate and defers independent inspection to Stage~6 to avoid an extra multi-agent review pass before implementation.
+
+\subsection{The Implementation Vertex}
+
+Stage~4 (\emph{Execute}, \texttt{/persistent-execute}) implements ISO~15288 Implementation (6.4.7) at the bottom vertex of the V-model.
+The stage writes ordered tasks and routed \texttt{CRITICAL} or \texttt{MAJOR} fixes within \texttt{plan.md} scope and logs every modified path in \texttt{execution.md}.
+Links trace between \texttt{plan.md} tasks and \texttt{verification.md} checks; source code files carry no per-line \texttt{REQ-n} annotations.
+Stage~4 never certifies completion.
+When implementation exposes a broken assumption or missing requirement, Stage~4 stops editing and reverts only its own new edits from per-root baseline patches without touching \texttt{baseline\_dirty} files.
+It then writes \texttt{abort\_reentry} to jump straight back to the defective left-leg stage.
+
+Under v0.2.5 (\texttt{AD-6}), Stage~4 writes one \texttt{triage} proof line per open review finding (\texttt{accept}, \texttt{reject}, or \texttt{defer}).
+Accepting cites fixing file paths; rejecting cites reproducible commands or file lines; deferring applies solely to \texttt{MINOR} and \texttt{INFO} items.
+When a finding regresses or repeats, the v0.2.5 \emph{different-fix} rule obliges Stage~4 to reproduce the reviewer's evidence and implement a structurally distinct fix.
+
+\subsection{The Right Ascending Leg of Verification and Inspection}
+
+Stage~5 (\emph{Verify}, \texttt{/persistent-verify}) executes ISO~15288 Integration (6.4.8) and Verification (6.4.9) under an explicit Iron Law forbidding any \texttt{PASS} claim without fresh command output on the current worktree.
+Every row of the Verification Matrix runs freshly, including on confirmation rounds where delta summaries are ignored.
+The \texttt{verification.md} table preserves \texttt{AC Ref} and \texttt{Level} unchanged from \texttt{plan.md}.
+Passing requires exit code~0 (or recorded inspection evidence) plus observed output matching the Stage~3 \texttt{Oracle / Assertion}; an exit code of~0 that contradicts the pre-declared oracle counts as \texttt{FAIL}.
+Newly authored checks must record an observed \texttt{FAIL} on the Stage~3 broken state before any \texttt{PASS} counts, unless a \texttt{witness} waiver explains why no broken state can be constructed.
+During zero-edit confirmation rounds, the witness test runs in a temporary copy outside the workspace fingerprint roots and deletes the copy afterward.
+Suspected transient failures require $K=3$ consecutive passes on an unchanged workspace fingerprint before Stage~5 classifies them as \texttt{verify\_gap}.
+
+Stage~6 (\emph{Review}, \texttt{/persistent-review}) maps to ISO~15288 Verification by inspection (6.4.9) and Quality Assurance (6.3.8).
+It does not constitute ISO~15288 Validation (6.4.11) because Stage~6 inspects diffs, \texttt{verification.md}, and trace tables with zero end-user operational execution.
+Operational validation rests on Stage~5 \texttt{Acceptance} proxies and human operator sign-off at Stage~1 lock and final closeout.
+When subagents are available, the orchestrator runs Path~(a) with two or more parallel reviewers covering correctness, regression risk, and security boundaries, or Path~(b) with one isolated \texttt{pm-review} agent running all three lenses.
+Both paths set \texttt{review\_mode} to \texttt{independent}.
+Hosts lacking subagents fall back to \texttt{fallback\_direct} or \texttt{inline}, which gates completion on explicit operator consent.
+Reviewers audit bidirectional \texttt{AC-n} $\leftrightarrow$ \texttt{REQ-n} trace coverage, real cross-boundary test depth, and oracle fidelity.
+Each \texttt{CRITICAL} or \texttt{MAJOR} finding receives a stable \texttt{F-n} ID and a root cause from \texttt{elicit\_gap}, \texttt{research\_gap}, \texttt{plan\_flaw}, \texttt{impl\_bug}, or \texttt{verify\_gap}.
+
+\subsection{Spiral Closure, Progress Stall, and Zero-Edit Confirmation}
+
+Stage~7 (\emph{Retro}, \texttt{/persistent-retro}) corresponds to ISO~15288 Project Assessment and Control (6.3.2) and Knowledge Management (6.2.6).
+It always runs after Stage~6 to write verified lessons and carry-forward constraints into \texttt{retro.md} (capped at 25 lines per round).
+It also emits a bare \texttt{improvement\_status} token (\texttt{active} or \texttt{saturated}) and a \texttt{pack\_defect\_detected} flag for \texttt{/persistent-feedback}.
+
+Fig.~\ref{fig:state-machine} traces the exact post-Retro gate from \texttt{skills/persistent-mode/SKILL.md} (v0.2.5).
+When \texttt{open\_critical} or \texttt{open\_major} exceeds zero (Case~B), the orchestrator updates \texttt{repeat\_count} on the sorted \texttt{blocking\_signature} and updates \texttt{best\_open} and \texttt{rounds\_since\_improvement}.
+If more than half of open blocking findings carry \texttt{reject}, Stage~7 triggers a second-look root-cause audit before re-entry.
+Reaching \texttt{max\_rounds}, \texttt{repeat\_count >= 2}, or \texttt{rounds\_since\_improvement >= 3} flips status to \texttt{BLOCKED} (\texttt{Red} closing light).
+The gate then offers three operator choices, namely extending by 3 rounds (setting \texttt{escalate} true), accepting known issues (\texttt{Yellow} light), or aborting (\texttt{Red} light).
+Non-stalled Case~B rounds never jump straight to Stage~4 \emph{Execute}; \texttt{plan-circle} re-entry routes back to \emph{Elicit} (\texttt{elicit\_gap} or \texttt{strict-full}), \emph{Research} (\texttt{research\_gap}), or \emph{Plan} (\texttt{plan\_flaw}, \texttt{impl\_bug}, \texttt{verify\_gap}).
+
+When open \texttt{CRITICAL} and \texttt{MAJOR} counts reach zero (Case~A), the gate checks \texttt{review\_dispatch} and \texttt{review\_mode} independence first, retrying Stage~6 once or requesting \texttt{Yellow}-light fallback acceptance if non-independent.
+If left-leg specifications or workspace files changed (\texttt{needs\_confirmation\_pass} true), the orchestrator computes a multi-root SHA-256 \texttt{confirmation\_fingerprint} and schedules one read-only confirmation pass (\emph{Verify $\rightarrow$ Review $\rightarrow$ Retro}) with zero edits allowed.
+Matching fingerprints and a \texttt{saturated} status in \texttt{retro.md} close the loop as \texttt{DONE} with a \texttt{Green} light.
+On any resumed run, v0.2.5 \emph{resume reconciliation} compares the worktree against baselines and \texttt{execution.md}, lists unrecorded edits, and forces a fresh confirmation pass.
+
+\input{figures/fig-state-machine}
+
+\subsection{Illustrative End-to-End Traceability Walk-Through}
+
+To make the artefact chain concrete, we trace a \textbf{synthetic, author-constructed scenario} based on the repository example \texttt{/persistent-mode Implement rate limiting on webhook handler}.
+This walk-through illustrates mechanism flow; it reports no empirical benchmark run.
+Fig.~\ref{fig:trace-chain} maps the resulting artefacts across two rounds.
+
+\input{figures/fig-trace-chain}
+
+In Round~1, Stage~1 (\texttt{/persistent-elicit}) locks \texttt{AC-1} (requests above 60/min per client key return HTTP~429 with \texttt{Retry-After}) and \texttt{AC-2} (requests within quota preserve the HTTP~200 schema).
+Stage~1 also locks two Constraints, namely no external Redis dependency and bounded per-key memory eviction.
+Stage~2 (\texttt{/persistent-research}) logs the handler file path, middleware order, and test command in \texttt{research.md}.
+Four requirements arise from those criteria and constraints ($> 3$), so Stage~3 (\texttt{/persistent-plan}) writes four EARS requirements~\cite{mavin2009ears}.
+It links \texttt{REQ-1} to \texttt{AC-1} (\texttt{Integration}), \texttt{REQ-2} to \texttt{AC-2} (\texttt{Integration} schema contract), and \texttt{REQ-3} and \texttt{REQ-4} to \texttt{Constraint} (\texttt{Unit} ubiquitous invariants).
+The pre-declared \texttt{Oracle / Assertion} for \texttt{REQ-1} expects status~429 and integer \texttt{Retry-After} on the 61st request within 60~seconds; its broken witness state disables the rate-limit middleware and expects status~200 on the 61st request.
+
+During Round~1 execution, \texttt{/persistent-execute} builds an in-memory token bucket with bounded eviction and adds tests.
+Stage~5 (\texttt{/persistent-verify}) observes \texttt{FAIL} with middleware disabled, observes \texttt{PASS} with middleware active, and copies \texttt{AC Ref} and \texttt{Level} unchanged into \texttt{verification.md}.
+Fresh Stage~6 reviewers (\texttt{/persistent-review}) inspect the test source and find that \texttt{REQ-1} bypassed the HTTP router by calling the bucket helper directly with a mocked clock.
+Stage~6 files \texttt{F-1} as \texttt{MAJOR} with root cause \texttt{verify\_gap} under the cross-boundary level rule.
+
+Stage~7 (\texttt{/persistent-retro}) carries the missed router boundary forward in \texttt{retro.md} and triggers \texttt{plan-circle} re-entry at Stage~3.
+In Round~2, \texttt{/persistent-plan} updates \texttt{REQ-1} to drive the live HTTP test client; \texttt{/persistent-execute} updates the test and logs \texttt{accept} triage with the changed file path; \texttt{/persistent-verify} re-runs the witness and test suite cleanly.
+Fresh Stage~6 reviewers confirm bidirectional \texttt{AC-n} $\leftrightarrow$ \texttt{REQ-n} coverage, real router execution, and oracle fidelity, closing \texttt{F-1} with zero blocking issues.
+After Stage~7 marks \texttt{improvement\_status} as \texttt{saturated}, the orchestrator computes \texttt{confirmation\_fingerprint} and runs the zero-edit confirmation pass (executing the \texttt{REQ-1} witness in an isolated temporary copy).
+Matching hashes allow the run to exit \texttt{DONE} with a \texttt{Green} light.
+
+\section{Failure-Mode Mitigations and Structural Boundaries}
+
+Every control in \texttt{jgs-persistent-mode} targets a known LLM failure mode, yet runtime rules execute through prompt instructions under \texttt{AD-1} and \texttt{AD-6} instead of deterministic runtime scripts.
+Each barrier carries known bypass vectors and residual risks, summarised in Table~\ref{tab:threat-model}.
+
+\begin{table*}[t]
+\centering
+\caption{Agentic Failure Modes, Prompt-Structured Controls, and Residual Risks in \texttt{jgs-persistent-mode} (v0.2.5)}
+\label{tab:threat-model}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\sloppy
+\begin{tabularx}{\textwidth}{L{2.55cm} L{2.95cm} L{4.2cm} Y}
+\toprule
+\textbf{Failure Vector} & \textbf{Agentic Mechanism} & \textbf{Prompt-Structured Control} & \textbf{Residual Risk / Bypass Vector} \\
+\midrule
+Oracle collapse \& rubber-stamp tests & Agent authors tests after code so tests ratify bugs~\cite{barr2015oracle}. & Stage~3 pre-declared \texttt{Oracle / Assertion}; Stage~5 oracle-match + fail-first witness; Stage~6 oracle honor check. & Coarse feature-disable witness proves non-vacuity, not boundary adequacy~\cite{jia2011mutation}; \texttt{witness} waiver escape hatch and temp-copy fragility. \\
+Self-correction failure \& judge bias & Single-context LLM rationalises errors and favours own priors~\cite{huang2024selfcorrect,zheng2023judge}. & Uncached Stage~6 dispatch; Path~(a) 3 parallel lenses~\cite{parnas1987active}; persistent \texttt{triage} under \texttt{blocking\_signature}. & Same-family model weights correlate blind spots; Path~(b) collapses 3 lenses into 1 context; 5/7 hosts fall back to \texttt{inline}/\texttt{Yellow}. \\
+Mocked cross-boundary illusions & All-Unit suites mock remote boundaries, hiding contract breaks. & Research-grounded cross-boundary rule mandating real \texttt{Integration}/\texttt{Acceptance} check + boundary contract assertion. & Self-classified boundary scope (\texttt{AD-4}) can mislabel a mocked unit harness as \texttt{Integration} if Stage~6 skips code inspection. \\
+Long-context drift \& compaction loss & Constraints vanish mid-window or across compaction~\cite{liu2024lost}. & Subagent isolation (on 2/7 hosts), 15-line cap, disk-flushed \texttt{.persistent-mode/<slug>/} data-only re-reads, self-edit invalidation. & Prompt-only instruction-data boundary is not a security sandbox against indirect injection via external research or repo text. \\
+Prompt non-compliance & LLM skips markdown schema, hash, or table invariants under \texttt{AD-1}. & Deterministic release gate (\texttt{scripts/check\_release.py}) validates pack files; Stage~6 audits matrix columns by inspection. & Zero runtime parser/linter validates \texttt{.persistent-mode/} tables or computes \texttt{confirmation\_fingerprint} deterministically. \\
+Silent scope creep \& false completion & Unrequested features or unverified last-minute edits before DONE. & Closed \texttt{AC Ref} domain (\texttt{AC-n} or named \texttt{Constraint}); zero-edit SHA-256 pass; resume reconciliation. & \texttt{Constraint} lacks \texttt{CON-n} IDs; \texttt{.persistent-mode/} files excluded from hash; external env unhashed; \texttt{.venv/}/\texttt{node\_modules/} hash drift. \\
+Infinite fix \& oscillation loops & Identical or oscillating patches fail across rounds. & Stable \texttt{F-n} \texttt{repeat\_count $\ge$ 2}, v0.2.5 \texttt{best\_open} / \texttt{rounds\_since\_improvement $\ge$ 3}, \texttt{different-fix} rule, \texttt{BLOCKED} gate. & Operator fatigue at \texttt{BLOCKED} gates can induce premature \texttt{Accept known issues} (\texttt{Yellow} light). \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Oracle Collapse, Non-Vacuity Witnesses, and Flake Bounds}
+
+Generating code and tests inside one turn frequently yields circular suites that assert whatever buggy behaviour the code emitted~\cite{barr2015oracle}.
+Stage~3 separates oracle authoring from coding by specifying \texttt{Oracle / Assertion} cells before Stage~4 begins.
+Stage~5 rejects exit-code-0 sufficiency when output contradicts that oracle, and Stages~3 and~5 attach a broken-state witness to every new check.
+
+Two operational qualifications narrow this guarantee.
+A single author-selected broken state proves \emph{non-vacuity} (the test executes and catches gross feature removal) instead of exhaustive boundary adequacy against off-by-one bugs as in AST mutation testing~\cite{jia2011mutation}.
+Permitted \texttt{witness} waivers lack an objective impossibility rule, and confirmation-round temporary-copy witness runs fail when tests rely on fixed paths or external services.
+Stage~5 also mandates $K=3$ consecutive passes for suspected transient failures, yet no deterministic rule separates flakiness from timing bugs, and a 20\% intermittent race passes three runs with probability $0.8^3 = 51.2\%$.
+
+\subsection{Context Isolation and Epistemic Independence}
+
+Huang et al.~\cite{huang2024selfcorrect} showed that intrinsic self-correction fails without external signals; Zheng et al.~\cite{zheng2023judge} showed that LLM judges exhibit self-enhancement bias across shared model priors.
+Accordingly, \texttt{/persistent-mode} excludes \texttt{Review} from \texttt{stage\_agents} reuse, spawns uncached Stage~6 contexts, and holds rejected \texttt{F-n} findings inside \texttt{blocking\_signature} until a fresh review evaluates the cited \texttt{triage} proof.
+
+Context clearing is not epistemic independence.
+Under IEEE Std 1012's three IV\&V axes (technical, managerial, financial)~\cite{ieee1012_2024}, Stages~1 through~6 share three vulnerabilities when running on one host model.
+Default routing uses the same LLM weights across stages (\texttt{skills/\allowbreak persistent-review/SKILL.md} forbids manual model overrides), preserving correlated model-family blind spots~\cite{zheng2023judge}.
+Path~(b) executes all three Parnas and Weiss lenses~\cite{parnas1987active} inside one \texttt{pm-review} subagent context, weakening multi-reviewer separation relative to parallel Path~(a).
+In Path~(a), the parent orchestrator frames inputs and merges \texttt{review-log.md}, while non-subagent hosts allow \texttt{fallback\_direct} or \texttt{inline} self-review behind a \texttt{Yellow} closing light.
+
+\subsection{Cross-Boundary Coverage Checks}
+
+Unit suites commonly stay green while mocking databases, CLI subprocesses, HTTP routers, or serialised payloads.
+Grounded in \texttt{research.md} facts (\texttt{AD-4}), Stage~3 activates two rules whenever edits cross modules, processes, or published interfaces.
+The \emph{cross-boundary level rule} mandates one non-mocked \texttt{Integration} or \texttt{Acceptance} row, while the \emph{interface boundary contract rule} requires explicit shape assertions.
+Stage~6 inspects whether Stage~5 ran against real boundaries.
+Those checks remain prompt-mediated table audits, distinct from containerised test harnesses or Meyer's executable runtime contracts~\cite{meyer1992dbc}.
+
+\subsection{Long-Context Externalisation and Compaction Recovery}
+
+Liu et al.~\cite{liu2024lost} established that LLM retrieval accuracy drops for facts buried in the middle of long context windows.
+Fig.~\ref{fig:context-isolation} shows how \texttt{jgs-persistent-mode} externalises working state to counter this decay.
+Heavy stage reasoning runs inside subagents on capable hosts.
+Stage outputs flush to disk under \texttt{.persistent-mode/<slug>/} with a 15-line return cap, and logs above 50 lines move to \texttt{verify-round-<N>.log}.
+Self-edits to skill or agent files invalidate affected \texttt{stage\_agents} handles, while compacted or resumed runs re-read every stage file strictly as data.
+Prompt-level data delimiters limit accidental directive bleed, yet they do not form a security sandbox against adversarial prompt injection in fetched web docs or third-party repositories.
+
+\input{figures/fig-context-isolation}
+
+\subsection{Scope Boundaries, Confirmation Hashing, and Stall Detection}
+
+Bidirectional \texttt{AC-n} $\leftrightarrow$ \texttt{REQ-n} checks flag unanchored requirements as \texttt{plan\_flaw} scope creep and unmapped criteria as orphan \texttt{AC-n} defects (though \texttt{Constraint} rows cite prose headings instead of unique \texttt{CON-n} IDs).
+The zero-edit confirmation pass prevents unverified post-fix completion claims by hashing tracked and non-excluded untracked files into \texttt{confirmation\_fingerprint}.
+Two boundaries limit that hash.
+The hash must exclude \texttt{.persistent-mode/} so confirmation writes to \texttt{verification.md} and \texttt{review-log.md} do not self-invalidate, leaving unpermitted confirmation edits to \texttt{elicit.md} or \texttt{plan.md} unchecked, and external environment state stays outside the hash.
+Hashing full untracked \texttt{.venv/} and \texttt{node\_modules/} directories via LLM-synthesised shell commands adds latency and spurious bytecode-drift resets.
+To catch semantic oscillation when fresh reviewers renumber findings, v0.2.5 tracks \texttt{best\_open} and fires \texttt{BLOCKED} once \texttt{rounds\_since\_improvement} reaches~3 alongside \texttt{repeat\_count >= 2} and \texttt{max\_rounds}.
+
+\section{Markdown Architecture and Two-Tier Host Packaging}
+
+Enterprise V-model governance typically requires heavyweight ALM databases and XML interchange schemas whose setup cost dwarfs everyday software tasks.
+\texttt{jgs-persistent-mode} separates \emph{portable plain-text lifecycle principles} (\texttt{AD-1} to \texttt{AD-4}, \texttt{AD-6}) from \emph{repository-specific packaging mechanics} (\texttt{AD-5}, \texttt{install.py}, \texttt{scripts/check\_release.py}).
+
+At the conceptual layer, \texttt{AD-1} stores trace columns directly inside markdown tables so any coding agent can read and write them with native file tools.
+\texttt{AD-2} restricts \texttt{AC Ref} to \texttt{AC-n} or \texttt{Constraint}, while \texttt{AD-3} and \texttt{AD-4} place oracle declarations and cross-boundary classification inside \texttt{plan.md}.
+\texttt{AD-6} encodes witness, triage, and progress-stall rules directly inside existing stage skills.
+Zero-dependency portability comes at a steep price.
+None of the runtime rules executes in code.
+No parser validates set equality between \texttt{AC-n} and \texttt{REQ-n}, and no shipped helper computes \texttt{confirmation\_fingerprint}, even though \texttt{install.py} already assumes Python~3.9+ on the host.
+
+At the packaging layer (Fig.~\ref{fig:portability-pipeline}), nine \texttt{/persistent-*} skills and seven \texttt{pm-*} stage subagents pass a deterministic release gate (\texttt{scripts/check\_release.py}) before \texttt{install.py} deploys across seven hosts.
+That script checks file counts, headings, copyright/SPDX headers, secret/local-path bans, em-dash bans, and eight-target version parity (\texttt{AD-5}).
+Host isolation is two-tiered, not uniform.
+Tier~1 hosts (Claude Code and ZCode) install native \texttt{SKILL.md} packs plus \texttt{pm-elicit} through \texttt{pm-retro} stage subagents via \texttt{-{}-with-agents}, supporting full subagent isolation.
+Tier~2 hosts install native \texttt{SKILL.md} files without \texttt{pm-*} subagents (OpenAI Codex CLI, OpenClaw, GitHub Copilot CLI) or rendered command/rule transforms (Gemini CLI TOML, Cursor \texttt{.cursor/rules/} \texttt{.mdc}).
+Tier~2 hosts fall back to \texttt{inline} execution unless the operator dispatches Stage~6 externally.
+
+\input{figures/fig-portability-pipeline}
+
+\section{Cost Profile, Validity Threats, and Empirical Pilot Protocol}
+
+\subsection{Operational Cost Floor}
+
+A clean one-round run plus zero-edit confirmation requires seven initial stages plus three confirmation stages, giving a floor of 10 stage dispatches before counting any defect loop.
+That floor includes two to four or more fresh Stage~6 reviewer invocations, two full Verification Matrix executions, and temporary-copy witness runs when new tests were added.
+It also includes repeated SHA-256 hashing over tracked files plus \texttt{.venv/} and \texttt{node\_modules/}.
+\texttt{/persistent-mode} excludes pure Q\&A and trivial one-line edits; for small bugfixes guarded by strong static types and CI mutation suites, lightweight reactive agents carry lower token and latency cost.
+
+\subsection{Internal, Construct, and External Validity Threats}
+
+\emph{Internal and mechanism validity.}
+Under \texttt{AD-1} and \texttt{AD-6}, markdown prompts govern compliance without executable validators, so context decay or sycophancy can skip witness runs or corrupt ad-hoc shell hashes.
+Single-family weights correlate specification and review blind spots across Stages~1 through~6~\cite{zheng2023judge}.
+Coarse witnesses prove non-vacuity instead of boundary completeness~\cite{jia2011mutation}, $K=3$ re-runs miss low-rate races, \texttt{witness} waivers lack objective bounds, and prompt delimiters do not block indirect injection from external documents.
+
+\emph{Construct validity.}
+Planners classify cross-boundary scope (\texttt{AD-4}) and \texttt{Level} values from \texttt{research.md} without static call-graph analysis, so mislabeled integration tests can slip past Stage~6 unless reviewers inspect test code directly.
+Absence of \texttt{CON-n} IDs, absence of per-line code links in \texttt{execution.md}, and exclusion of \texttt{.persistent-mode/} files and external environment state from \texttt{confirmation\_fingerprint} further bound what trace tables prove.
+
+\emph{External and cross-host validity.}
+Runtime behaviour splits sharply between Tier~1 subagent hosts and Tier~2 \texttt{inline}-fallback hosts (Fig.~\ref{fig:portability-pipeline}).
+Repeated \texttt{BLOCKED} or fallback prompts can also induce operator fatigue and rubber-stamped \texttt{Yellow} acceptances.
+
+\subsection{Empirical Pilot Protocol}
+
+Empirical evaluation remains necessary to test whether this V-lifecycle architecture improves outcomes over cheaper alternatives.
+The first engineering step adds an optional Python stdlib helper inside \texttt{scripts/} to verify \texttt{AC-n} $\leftrightarrow$ \texttt{REQ-n} set equality and compute \texttt{confirmation\_fingerprint} deterministically while narrowing dependency hashing to lockfiles.
+A controlled multi-file pilot on SWE-bench subsets and cross-boundary feature tasks then compares three arms.
+Arm~1 pairs a reactive agent with deterministic CI and mutation testing~\cite{jia2011mutation}, while Arm~2 runs the seven-stage loop without pre-declared oracles or Stage~6 isolation.
+Arm~3 runs full \texttt{/persistent-mode} under two reviewer configurations, comparing same-family weights against cross-model Stage~6 reviewers.
+Each arm reports task resolution rate, escaped post-merge defects, total token consumption, wall-clock latency, witness waiver rate, and \texttt{BLOCKED} stall rate.
+Full \texttt{/persistent-mode} is predicted to reduce escaped integration and circular-test defects relative to reactive baselines on cross-boundary tasks while incurring higher token cost and longer latency.
+
+\section{Conclusion}
+
+LLM coding agents fail on multi-file engineering because single-context edit-test loops collapse specification, implementation, and verification into one correlated trace.
+\texttt{jgs-persistent-mode} (v0.2.5) organises seven composable skills (\texttt{/persistent-elicit} through \texttt{/persistent-retro}, driven by \texttt{/persistent-mode}) onto the left definition leg, implementation vertex, right verification and inspection leg, and spiral closure of the ISO~15288 V-lifecycle.
+Immutable \texttt{AC-n} criteria, EARS requirements, pre-declared oracles with negative-control witnesses, and uncached Stage~6 inspection govern specification and review within plain-text contracts.
+Persistent finding triage and SHA-256 zero-edit confirmation then guard against circular tests, mocked boundaries, context decay, and premature closeout.
+Distinguishing deterministic release gating from prompt-mediated runtime compliance clarifies remaining limits on shared model weights, coarse witnesses, two-tier host isolation, and dispatch cost.
+Paired with deterministic CI tooling and empirical pilot testing, this structure gives agentic software engineering an inspectable, falsifiable lifecycle.
+
+\section*{Declarations}
+
+\emph{Author contributions (CRediT).}
+Jason D. Gower conducted conceptualisation, methodology, software implementation, original draft writing, and manuscript revision.
+
+\emph{Data availability.}
+All skill definitions, subagent specifications, architecture decisions, and release checks analysed in this paper reside in the \texttt{jgs-persistent-mode} repository (release tag \texttt{v0.2.5}, MIT Licence) at \url{https://github.com/jgsystemsconsulting/jgs-persistent-mode}.
+
+\emph{Funding and conflict of interest.}
+This work received no external grant funding; the author created \texttt{jgs-persistent-mode} and leads JG Systems Consulting Ltd.
+
+\emph{Ethics and AI disclosure.}
+This study analyses software process architecture and published literature without human subjects or personal data.
+AI coding assistants assisted drafting and formatting under human editorial control, and every architectural claim and reference was checked directly against primary sources.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,52 @@
+% Copyright (c) 2026 JG Systems Consulting Ltd. See LICENSE.
+% SPDX-License-Identifier: MIT
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  stage/.style={rectangle, rounded corners=3pt, draw=black!80, fill=blue!6, thick, minimum width=3.4cm, minimum height=0.95cm, align=center, font=\footnotesize},
+  vertex/.style={rectangle, rounded corners=3pt, draw=black!80, fill=orange!10, thick, minimum width=3.5cm, minimum height=0.95cm, align=center, font=\footnotesize},
+  retro/.style={rectangle, rounded corners=3pt, draw=black!80, fill=green!8, thick, minimum width=6.4cm, minimum height=0.9cm, align=center, font=\footnotesize},
+  trace/.style={dashed, <->, >=Latex, thick, black!70},
+  flow/.style={->, >=Latex, thick, black!85},
+  reentry/.style={->, >=Latex, thick, red!65!black, densely dotted}
+]
+
+% Left Descending Leg
+\node[stage] (s1) at (-7.2, 3.2) {\textbf{Stage 1: Elicit} (\texttt{/persistent-elicit})\\ \texttt{elicit.md} (\texttt{AC-1, AC-2, \dots}, Constraints)};
+\node[stage] (s2) at (-5.6, 1.5) {\textbf{Stage 2: Research} (\texttt{/persistent-research})\\ \texttt{research.md} (Codebase \& External Facts)};
+\node[stage] (s3) at (-4.3, -0.2) {\textbf{Stage 3: Plan} (\texttt{/persistent-plan})\\ \texttt{plan.md} (EARS \texttt{REQ-n}, Level, Oracle, Witness)};
+
+% Vertex
+\node[vertex] (s4) at (0.0, -1.9) {\textbf{Stage 4: Execute} (Vertex, \texttt{/persistent-execute})\\ \texttt{execution.md} (Scoped Edits \& Finding Triage)};
+
+% Right Ascending Leg
+\node[stage] (s5) at (4.3, -0.2) {\textbf{Stage 5: Verify} (\texttt{/persistent-verify})\\ \texttt{verification.md} (Fresh Run, Witness, \texttt{K=3})};
+\node[stage] (s6) at (7.2, 3.2) {\textbf{Stage 6: Review} (\texttt{/persistent-review})\\ \texttt{review-log.md} (Verification Audit, 3 Lenses, \texttt{F-n})};
+
+% Spiral Closure
+\node[retro] (s7) at (0.0, 5.15) {\textbf{Stage 7: Retro \& Convergence Gate} (\texttt{/persistent-retro})\\ \texttt{retro.md} (Lessons, \texttt{improvement\_status}, \texttt{best\_open}, Zero-Edit Confirmation)};
+
+% Primary V Flow
+\draw[flow] (s1.south) -- (s2.north west);
+\draw[flow] (s2.south) -- (s3.north west);
+\draw[flow] (s3.south) -- (s4.north west);
+\draw[flow] (s4.north east) -- (s5.south);
+\draw[flow] (s5.north east) -- (s6.south);
+\draw[flow] (s6.north) |- node[pos=0.75, above, font=\scriptsize] {Round summary} (s7.east);
+
+% Re-entry Arcs from Retro / Gate (drawn before horizontal trace bridges)
+\draw[reentry] (s7.west) -| (s1.north) node[pos=0.35, above, font=\scriptsize, text=red!65!black] {\texttt{elicit\_gap} / \texttt{strict-full}};
+\draw[reentry] ($(s7.south)+(-2.6,0)$) -- (-2.6, 2.35) -- node[above, font=\scriptsize, text=red!65!black, fill=white, inner sep=1pt] {\texttt{research\_gap}} (-5.6, 2.35) -- (s2.north);
+\draw[reentry] ($(s7.south)+(-0.8,0)$) -- (-0.8, 1.55) node[right, font=\scriptsize, text=red!65!black, fill=white, inner sep=2pt, align=left] {Default \texttt{plan-circle}\\ (\texttt{plan\_flaw}, \texttt{impl\_bug}, \texttt{verify\_gap})} -| ($(s3.north)+(1.2,0)$);
+
+% Horizontal Traceability Bridges
+\draw[trace] (s1.east) -- node[pos=0.63, above, font=\scriptsize, fill=white, inner sep=1.5pt] {Acceptance Trace (\texttt{AC-n} $\leftrightarrow$ Findings \& Operator Validation)} (s6.west);
+\draw[trace] (s3.east) -- node[above, font=\scriptsize, fill=white, inner sep=1.5pt, align=center] {Oracle Bridge\\ (\texttt{REQ-n}, Level, Oracle)} (s5.west);
+
+\end{tikzpicture}%
+}
+\caption{The seven-stage \texttt{jgs-persistent-mode} (v0.2.5) V-lifecycle mapping. Left-leg stages record numbered acceptance criteria (\texttt{AC-n}), repository facts, and EARS requirements with pre-declared oracles and witness states; Stage~4 implements changes at the vertex; Stages~5 and~6 execute fresh verification and technical inspection; Stage~7 routes re-entry or triggers zero-edit confirmation.}
+\label{fig:v-lifecycle}
+\end{figure*}

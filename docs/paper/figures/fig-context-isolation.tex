@@ -1,0 +1,33 @@
+% Copyright (c) 2026 JG Systems Consulting Ltd. See LICENSE.
+% SPDX-License-Identifier: MIT
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  orch/.style={rectangle, rounded corners=3pt, draw=black!80, fill=blue!7, thick, minimum width=7.6cm, minimum height=1.1cm, align=center, font=\footnotesize},
+  sub/.style={rectangle, rounded corners=3pt, draw=black!80, fill=green!7, thick, minimum width=6.1cm, minimum height=1.7cm, align=center, font=\footnotesize},
+  rev/.style={rectangle, rounded corners=3pt, draw=red!70!black, fill=red!6, thick, minimum width=6.4cm, minimum height=1.7cm, align=center, font=\footnotesize},
+  disk/.style={rectangle, rounded corners=3pt, draw=black!80, fill=yellow!8, thick, minimum width=15.0cm, minimum height=1.25cm, align=center, font=\footnotesize},
+  arr/.style={->, >=Latex, thick, black!80},
+  darr/.style={<->, >=Latex, thick, dashed, black!70}
+]
+
+\node[orch] (parent) at (0, 2.45) {\textbf{Parent Orchestrator (\texttt{/persistent-mode})}\\ Lean control context: \texttt{state.md} transitions, banners, \text{$\le 15$}-line summaries (or \texttt{inline} fallback on 5/7 hosts)};
+
+\node[sub] (reuse) at (-4.35, 0.0) {\textbf{Reusable Stage Subagents (Stages 1--5 \& 7)}\\ \texttt{pm-elicit}, \texttt{pm-research}, \texttt{pm-plan},\\ \texttt{pm-execute}, \texttt{pm-verify}, \texttt{pm-retro}\\ Cached in \texttt{stage\_agents}; invalidated on self-edits};
+
+\node[rev] (fresh) at (4.35, 0.0) {\textbf{Uncached Stage 6 Reviewers (\texttt{/persistent-review})}\\ Never cached in \texttt{stage\_agents}; spawned fresh per round\\ Path~(a): 2+ parallel lenses (parent-merged) \textbar\ Path~(b): 1 \texttt{pm-review}\\ \emph{Same model-family weights unless cross-model configured}};
+
+\node[disk] (store) at (0, -2.4) {\textbf{Disk Persistence Layer (\texttt{.persistent-mode/<slug>/})}\\ \texttt{state.md}, \texttt{elicit.md}, \texttt{research.md}, \texttt{plan.md}, \texttt{execution.md}, \texttt{verification.md}, \texttt{review-log.md}, \texttt{retro.md}, \texttt{verify-round-<N>.log}\\ \emph{Compaction survival: re-read strictly as data after reset (prompt-level instruction-data boundary)}};
+
+\draw[arr] (parent.south west) ++(1.6,0) -- node[left, font=\scriptsize] {Continuation + \texttt{retro.md}} (reuse.north);
+\draw[arr] (parent.south east) ++(-1.6,0) -- node[right, font=\scriptsize] {Fresh dispatch only} (fresh.north);
+\draw[darr] (reuse.south) -- node[left, font=\scriptsize] {Write artefacts / read data} (reuse.south |- store.north);
+\draw[darr] (fresh.south) -- node[right, font=\scriptsize] {Read diff + evidence / write \texttt{review-log.md}} (fresh.south |- store.north);
+
+\end{tikzpicture}%
+}
+\caption{Context isolation and compaction-survival topology in \texttt{jgs-persistent-mode}. Stages~1--5 and~7 reuse subagent handles on subagent-capable hosts, while Stage~6 spawns uncached reviewer contexts (Path~(a) parallel lenses or Path~(b) single \texttt{pm-review}, sharing host weights unless cross-model routing is enabled).}
+\label{fig:context-isolation}
+\end{figure*}
