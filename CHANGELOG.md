@@ -15,6 +15,12 @@ uses [Semantic Versioning](https://semver.org/).
 - Progress-based stall: state.md records the best open pair seen so far and the rounds since that pair last improved, and the stall gate fires after three rounds without an improvement. The different-fix rule makes Stage 4 reproduce the reviewer evidence for a regressed or repeated finding and then fix it a different way.
 - Read-only status: a status report that writes nothing and starts no run, a closing green, yellow or red light on the final report (covering DONE, BLOCKED and aborted exits), and one capped echo of the parsed arguments and defaults at startup.
 - Resume reconciliation: a resumed run compares the worktree with the recorded baseline and execution log, lists unrecorded edits, requires a fresh confirmation pass, and discards nothing.
+- Resume reconciliation also runs after a context compaction or session resume and after a continued BLOCKED run.
+- Status and light refinements: a request that starts with the word status but continues with other text is an ordinary task, a bare status reports the most recent run, the closing light word is always lower case, and red takes precedence over yellow over green.
+- Stall counter: a clean round always resets the stall counter, and Continue +3 rounds resets it in Case A as well as Case B.
+- Upgrade note: the README explains that an existing install needs `--force` to replace installed agent files.
+- Blocked resume: every gate that sets BLOCKED records a `blocked_by:` line, and a resumed BLOCKED run re-presents that gate, with the baseline capture skipped only for an IN_PROGRESS or BLOCKED run whose task matches.
+- Blocked resume: the resume reconciliation runs before any gate option is honoured, and `Finish DONE` is withdrawn when it finds unrecorded edits.
 
 ## [0.2.4] - 2026-12-17
 

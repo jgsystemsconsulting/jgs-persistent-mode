@@ -7,6 +7,7 @@
 [![Version](https://img.shields.io/badge/version-0.2.5-informational.svg)](RELEASE-INFO.txt)
 [![Skills](https://img.shields.io/badge/skills-9-brightgreen.svg)](SKILLS.md)
 [![Claude Code](https://img.shields.io/badge/tested-Claude%20Code-black.svg)](.claude-plugin/plugin.json)
+[![Rationale Paper](https://img.shields.io/badge/paper-PDF-blue.svg)](docs/paper/v-lifecycle-rationale.pdf)
 
 Iterative engineering workflow skills that drive a task through the 7-stage circle `Elicit -> Research -> Plan -> Execute -> Verify -> Review -> Retro` until an independent review round finds zero `CRITICAL` and zero `MAJOR` issues. Each stage ships as a standalone `SKILL.md` (plus optional `pm-*` stage subagent definitions), so you can run the full loop with `/persistent-mode` or run any stage directly across Claude Code, ZCode, Codex CLI, Gemini CLI, Cursor, OpenClaw, and GitHub Copilot CLI. See the [companion site](https://jgsystemsconsulting.github.io/jgs-persistent-mode/) for a visual overview. Stage 1 numbers acceptance criteria AC-1, AC-2, ...; Stage 3 gives every requirement an AC Ref, a V level (Unit, Integration, System, Acceptance), and a pre-declared Oracle / Assertion; Stage 5 carries AC Ref and Level next to status and evidence; Stage 6 checks bidirectional trace coverage, level coverage, and oracle honor.
 
@@ -63,6 +64,8 @@ Install jgs-persistent-mode v0.2.5 from https://github.com/jgsystemsconsulting/j
 5. Note the MIT licence terms in LICENSE before use.
 Flag any step you cannot perform (e.g. restarting the host application) so I can do it manually.
 ```
+
+To upgrade an existing install, run the same install command again with `--force`, because the installer skips skill folders and agent files that already exist.
 
 ## Usage
 
