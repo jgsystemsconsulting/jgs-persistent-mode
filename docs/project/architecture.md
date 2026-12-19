@@ -34,4 +34,4 @@ A version bump is applied by the sync script across RELEASE-INFO.txt, the three 
 status: accepted
 source: 2026-12-18-100x-mechanisms-v0-2-5
 
-The five cross-stage rules (fail-first witness, finding triage, progress-based stall, read-only status, resume reconciliation) are prose inside the existing skills and agent mirrors. No skill, agent or script is added, no heading or frontmatter key changes, and the only state schema additions are the two stall counters. A rejected finding keeps the OPEN status with the reject recorded in the rationale, so the review-log schema is unchanged.
+The five cross-stage rules (fail-first witness, finding triage, progress-based stall, read-only status, resume reconciliation) are prose inside the existing skills and agent mirrors. No skill or agent is added, the release helper `scripts/sync_version.py` is the only added script, no heading or frontmatter key is added, and the only state schema additions are the two stall counters and `blocked_fingerprint`. A rejected finding keeps the OPEN status with the reject recorded in the rationale, so the review-log schema is unchanged.

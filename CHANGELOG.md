@@ -21,6 +21,8 @@ uses [Semantic Versioning](https://semver.org/).
 - Upgrade note: the README explains that an existing install needs `--force` to replace installed agent files.
 - Blocked resume: every gate that sets BLOCKED records a `blocked_by:` line, and a resumed BLOCKED run re-presents that gate, with the baseline capture skipped only for an IN_PROGRESS or BLOCKED run whose task matches.
 - Blocked resume: the resume reconciliation runs before any gate option is honoured, and `Finish DONE` is withdrawn when it finds unrecorded edits.
+- State schema: `state.md` gains `blocked_fingerprint`, recorded by every gate that sets BLOCKED, and a BLOCKED resume compares the workspace fingerprint with it at any `needs_confirmation_pass` value, falling back to `confirmation_fingerprint`, and withdrawing `Finish DONE`, `Accept known issues` and `Accept self-reviewed result as DONE` when drift or no reference exists.
+- Fail-first witness: the broken state is produced in a temporary copy under the system temporary directory on every round, checked with `git grep --no-index` or plain file tools, and the real worktree is never edited, reverted or stashed.
 
 ## [0.2.4] - 2026-12-17
 

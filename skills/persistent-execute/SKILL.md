@@ -31,7 +31,7 @@ Use as Stage 4 of `persistent-mode`, or standalone when implementing tasks from 
 2. **Delegate or edit directly:**
    - For multi-task or multi-module plans, delegate independent tasks to isolated executor subagents if supported by the host; if subagent dispatch is unavailable or stalls, execute tasks directly in sequence.
    - For small single-file or localized fixes, edit directly using file edit/write tools.
-3. **Add runnable checks:** non-trivial new logic must include one runnable test or assert-based check matching `plan.md`.
+3. **Add runnable checks:** non-trivial new logic must include one runnable test or assert-based check matching `plan.md`. Run that new check once before the fix lands and record the observed failure in `execution.md`, using a temporary copy and never `git checkout`, `git restore` or `git stash` on the real worktree.
 4. **Write `execution.md`:** append or update the current round entry with:
    - Tasks completed and finding IDs (`F-n`) addressed.
    - Exact files created or modified (`file_path`, including absolute paths outside `cwd` so multi-root confirmation fingerprinting covers every touched file/repository). Where resume reconciliation appended a section headed `unrecorded edits found on resume`, treat every path in that section as a touched file for this round and keep the section in place. A path that resume reconciliation appended is not a Stage 4 edit, so a revert after `abort_reentry` must leave it untouched. When the run stopped during Stage 4, such a path may be a half-applied Stage 4 edit, so list it for manual review.
