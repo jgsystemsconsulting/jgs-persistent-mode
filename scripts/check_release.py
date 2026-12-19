@@ -304,8 +304,8 @@ if ri.is_file():
             ("CHANGELOG.md", rf"## \[{re.escape(ver)}\]"),
             ("CITATION.cff", rf"^version:\s*{re.escape(ver)}\b"),
             ("README.md", rf"v{re.escape(ver)}\b"),
-            ("docs/index.html", rf'"softwareVersion":"{re.escape(ver)}"'),
-            ("docs/index.html", rf"REV <b>{re.escape(ver)}</b>"),
+            ("docs/index.html", rf'"softwareVersion":\s*"{re.escape(ver)}"'),
+            ("docs/index.html", rf"REV: <b>{re.escape(ver)}</b>"),
         ):
             tpath = pathlib.Path(tf)
             if not tpath.is_file():

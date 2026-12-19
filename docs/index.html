@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- Copyright (c) 2026 JG Systems Consulting Ltd. See LICENSE. -->
-<!-- Built on the jgs-site-template dark drafting system. -->
-<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- Built from the jgs-site-template shell: edit site.config.json, run tools/build.py. -->
+<!-- SPDX-License-Identifier: MIT -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -13,21 +13,21 @@
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="stylesheet" href="site.css?v=20261217a">
+<link rel="stylesheet" href="site.css?v=20261120a">
 
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jgsystemsconsulting.github.io/jgs-persistent-mode/">
 <meta property="og:title" content="JGS Persistent Mode">
-<meta property="og:description" content="Nine agent skills running Elicit, Research, Plan, Execute, Verify, Review, and Retro until independent review finds zero CRITICAL or MAJOR issues.">
+<meta property="og:description" content="Nine portable AI agent skills running Elicit, Research, Plan, Execute, Verify, Review, and Retro until independent reviewers find zero CRITICAL or MAJOR issues.">
 <meta property="og:image" content="https://jgsystemsconsulting.github.io/jgs-persistent-mode/title-card.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="JGS Persistent Mode">
-<meta name="twitter:description" content="Nine agent skills running Elicit, Research, Plan, Execute, Verify, Review, and Retro until independent review finds zero CRITICAL or MAJOR issues.">
+<meta name="twitter:description" content="Nine portable AI agent skills running Elicit, Research, Plan, Execute, Verify, Review, and Retro until independent reviewers find zero CRITICAL or MAJOR issues.">
 <meta name="twitter:image" content="https://jgsystemsconsulting.github.io/jgs-persistent-mode/title-card.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"JGS Persistent Mode","applicationCategory":"DeveloperApplication","operatingSystem":"Any","softwareVersion":"0.3.0","license":"https://github.com/jgsystemsconsulting/jgs-persistent-mode/blob/main/LICENSE","url":"https://jgsystemsconsulting.github.io/jgs-persistent-mode/","codeRepository":"https://github.com/jgsystemsconsulting/jgs-persistent-mode","author":{"@type":"Organization","name":"JG Systems Consulting Ltd"}}
+{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "JGS Persistent Mode", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "softwareVersion": "0.3.0", "license": "https://github.com/jgsystemsconsulting/jgs-persistent-mode/blob/main/LICENSE", "url": "https://jgsystemsconsulting.github.io/jgs-persistent-mode/", "codeRepository": "https://github.com/jgsystemsconsulting/jgs-persistent-mode", "author": {"@type": "Organization", "name": "JG Systems Consulting Ltd"}}
 </script>
 </head>
 <body>
@@ -36,18 +36,18 @@
   <span>CLASSIFICATION: <b>PUBLIC</b></span>
   <span>LICENCE: <b>MPL-2.0</b></span>
   <span>DOC-ID: <b>JGS-PERSISTENT-MODE</b></span>
-  <span>REV <b>0.3.0</b></span>
+  <span>REV: <b>0.3.0</b></span>
 </div></header>
 
 <nav class="site" aria-label="Site"><div class="wrap">
-  <a class="brand" href="index.html" aria-label="JG Systems Consulting home"><img src="images/jgs-emblem.png" alt="" width="28" height="28"></a>
-  <a href="#what">What it is</a>
-  <a href="#pipeline">The loop</a>
-  <a href="#reentry">Re-entry</a>
-  <a href="#agents">Supported agents</a>
-  <a href="#install">Install</a>
-  <a href="#usage">Use it</a>
-  <a href="#paper">Paper</a>
+  <a class="brand" href="index.html" aria-label="JG Systems Consulting Ltd home"><img src="images/jgs-emblem.png" alt="" width="36" height="36"></a>
+      <a href="#what">What it is</a>
+    <a href="#pipeline">The loop</a>
+    <a href="#reentry">Re-entry</a>
+    <a href="#agents">Agents</a>
+    <a href="#install">Install</a>
+    <a href="#usage">Use it</a>
+    <a href="#paper">Paper</a>
   <div class="nav-actions">
     <a class="btn btn-primary nav-gh" href="https://github.com/jgsystemsconsulting/jgs-persistent-mode">GitHub <span aria-hidden="true">&rarr;</span></a>
   </div>
@@ -61,17 +61,16 @@
     <p>Drive multi-step engineering tasks through <b>Elicit, Research, Plan, Execute, Verify, Review, and Retro</b> until independent reviewers report zero CRITICAL or MAJOR issues.</p>
     <p class="sub">Nine portable SKILL.md files plus seven optional stage subagents, live progress banners, and context-compaction checkpoints.</p>
     <div class="cta">
-    <a class="btn btn-primary" href="https://github.com/jgsystemsconsulting/jgs-persistent-mode">View on GitHub <span aria-hidden="true">&rarr;</span></a>
-    <a class="btn btn-ghost" href="https://github.com/jgsystemsconsulting/jgs-persistent-mode#install">Install <span aria-hidden="true">&rarr;</span></a>
-    <a class="btn btn-ghost" href="paper/v-lifecycle-rationale.pdf">Read paper (PDF) <span aria-hidden="true">&rarr;</span></a>
+    <a class="btn btn-primary" href="#install">Install <span aria-hidden="true">&rarr;</span></a>
+      <a class="btn btn-ghost" href="paper/v-lifecycle-rationale.pdf">Read paper (PDF) <span aria-hidden="true">&rarr;</span></a>
 <button type="button" class="btn btn-copy" id="install-copy">Copy install prompt</button>
 <span class="copy-status" aria-live="polite"></span>
 <details class="install-fallback">
-  <summary>Install with your AI agent</summary>
-  <pre id="install-prompt">Install jgs-persistent-mode (0.3.0) from https://github.com/jgsystemsconsulting/jgs-persistent-mode.
+  <summary>Install AI agent</summary>
+  <pre id="install-prompt">Install jgs-persistent-mode from https://github.com/jgsystemsconsulting/jgs-persistent-mode.
 1. Read README.md and docs/other-agents.md first.
 2. Check that Python 3.9+ is available on PATH.
-3. Run: python install.py --dry-run &amp;&amp; python install.py (or --agent zcode --with-agents for ZCode).
+3. Run: python install.py --dry-run (then python install.py, or --agent zcode --with-agents for ZCode).
 4. Verify the target SKILL.md files exist under your host skill directory.
 5. Note the MPL-2.0 licence terms in LICENSE and brand rules in TRADEMARKS.md before use.</pre>
 </details>
@@ -116,7 +115,7 @@
   </div>
   <div class="hero-media">
     <a href="https://github.com/jgsystemsconsulting/jgs-persistent-mode" aria-label="JGS Persistent Mode on GitHub">
-      <img src="title-card.png?v=6" alt="JGS Persistent Mode skill overview card" width="1280" height="720">
+      <img src="title-card.png?v=5" alt="JGS Persistent Mode overview card" width="1280" height="720">
     </a>
   </div>
   </div>
@@ -155,7 +154,7 @@
 </div></section>
 
 <section id="agents"><div class="wrap">
-  <div class="shead"><span class="label">&sect;04 &middot; Supported agents</span><h2>One pack, seven hosts</h2></div>
+  <div class="shead"><span class="label">&sect;04 &middot; Agents</span><h2>One pack, seven hosts</h2></div>
   <div class="grid g2">
     <div class="cell"><h3>Native SKILL.md and subagents</h3><p>Installs unchanged for Claude Code and ZCode (plus optional <code>--with-agents</code> stage subagents), OpenClaw, GitHub Copilot CLI, and OpenAI Codex CLI.</p></div>
     <div class="cell"><h3>Rendered transforms</h3><p>Converts skills into Gemini CLI TOML commands and project-local Cursor MDC rules via <code>install.py</code>.</p></div>
@@ -177,7 +176,7 @@
 </div></section>
 
 <section id="paper"><div class="wrap">
-  <div class="shead"><span class="label">&sect;07 &middot; Rationale paper</span><h2>ISO 15288 V-lifecycle architecture</h2></div>
+  <div class="shead"><span class="label">&sect;07 &middot; Paper</span><h2>ISO 15288 V-lifecycle architecture</h2></div>
   <p class="lead" style="margin-top:1.5rem">The architectural rationale paper documents the seven-stage V-lifecycle correspondence to ISO 15288, fail-first witness checks, independent review lenses, stall bounds, and known failure modes (historical v0.2.5 snapshot).</p>
   <ul class="link-list">
     <li><a href="paper/v-lifecycle-rationale.pdf">Read the PDF (v0.2.5 snapshot)</a></li>
@@ -186,17 +185,18 @@
   </ul>
 </div></section>
 
+</main>
 <footer><div class="wrap">
   <div class="tblock">
-    <div class="tcell"><span class="tl">Product</span><b>jgs-persistent-mode</b></div>
+      <div class="tcell"><span class="tl">Product</span><b>jgs-persistent-mode</b></div>
     <div class="tcell"><span class="tl">Rev</span><b>0.3.0</b></div>
     <div class="tcell"><span class="tl">Licence</span><b>MPL-2.0</b></div>
     <div class="tcell"><span class="tl">Repository</span><b>jgsystemsconsulting/jgs-persistent-mode</b></div>
     <div class="tcell"><span class="tl">Engine</span><b>agentskills.io SKILL.md</b></div>
     <div class="tcell"><span class="tl">Owner</span><b>JG Systems Consulting Ltd</b></div>
   </div>
-  <p class="fnote">&copy; 2026 JG Systems Consulting Ltd. Released under the Mozilla Public License 2.0 (see <a href="https://github.com/jgsystemsconsulting/jgs-persistent-mode/blob/main/LICENSE">LICENSE</a> and <a href="https://github.com/jgsystemsconsulting/jgs-persistent-mode/blob/main/TRADEMARKS.md">TRADEMARKS.md</a>). Enterprise adoption or commercial enquiries: <a href="https://labs.jgsystemsconsulting.com/licensing.html">licensing</a>.</p>
-</div></footer></main>
+  <p class="fnote">© 2026 JG Systems Consulting Ltd. Released under the Mozilla Public License 2.0 (see LICENSE and TRADEMARKS.md). Enterprise adoption or commercial enquiries: https://labs.jgsystemsconsulting.com/licensing.html</p>
+</div></footer>
 
 </body>
 </html>
