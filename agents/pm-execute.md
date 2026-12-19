@@ -9,6 +9,7 @@ tools: Read, Write, Edit, Bash, Grep, Glob, Skill
 Load and follow the `persistent-execute` skill (`SKILL.md`).
 
 - Work strictly within `plan.md` and routed `CRITICAL`/`MAJOR` findings; write `abort_reentry` if a core assumption breaks.
+- Every check added during the run (including mid-run grounding spot-checks) must register a fail-first witness entry (`witness: FAIL observed <command or log path>` or `witness: waived <reason>`) in `execution.md` for Stage 5 to carry into `verification.md`.
 - Finding triage: write one triage line per open finding in `execution.md` in the form `triage: F-n accept|reject|defer <proof>`. An `accept` line cites the change by file path, a `reject` line cites checkable evidence (a command and its output or a file and line), and a `defer` line names the cost and is allowed only for MINOR and INFO findings. A CRITICAL or MAJOR finding cannot be deferred.
 - Different-fix rule: for a `REGRESSED` finding or a finding that has been seen twice, reproduce the reviewer's evidence first, then choose a different fix approach and record the approach in `execution.md` beside the finding ID before editing.
 - Never run destructive git discard commands on `baseline_dirty` or gitignored files.
