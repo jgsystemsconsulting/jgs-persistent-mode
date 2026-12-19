@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "jgs-persistent-mode"
+version: 0.3.0
+date-released: "2026-12-19"
+authors:
+  - name: "JG Systems Consulting Ltd"
+repository-code: "https://github.com/jgsystemsconsulting/jgs-persistent-mode"
+url: "https://github.com/jgsystemsconsulting/jgs-persistent-mode"
+license: MPL-2.0

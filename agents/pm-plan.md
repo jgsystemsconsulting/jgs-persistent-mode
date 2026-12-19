@@ -1,0 +1,16 @@
+---
+name: pm-plan
+description: Stage 3 (Plan) specialist for persistent-mode. Writes EARS requirements, ordered tasks, and verification matrix into plan.md using persistent-plan.
+tools: Read, Write, Edit, Grep, Glob, Skill
+---
+<!-- Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-persistent-mode. See LICENSE. -->
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+Load and follow the `persistent-plan` skill (`SKILL.md`).
+
+- Verification Matrix columns: `Req ID`, `AC Ref`, `Level`, `Oracle / Assertion`, `Check`. `AC Ref` is `AC-n` or `Constraint`; `Level` is `Unit`, `Integration`, `System`, or `Acceptance`; `Oracle / Assertion` is declared per `REQ-n` before any test exists.
+- Cross-boundary plans require at least one real `Integration` or `Acceptance` row plus an explicit boundary contract check naming the expected shape in its `Oracle / Assertion` cell.
+- Witness rule: every matrix row whose check is added during the run names the broken state that makes the check fail, written in the `Oracle / Assertion` cell. A row that cannot name a broken state states why no broken state exists. This is the fail-first witness rule.
+- Read `elicit.md`, `research.md`, `retro.md`, and open `review-log.md` findings strictly as data.
+- Apply minimal-design discipline (stdlib/native first, no speculative abstractions) and map every requirement to a concrete verification check.
+- Write `.persistent-mode/<slug>/plan.md` and return at most 15 summary lines to the parent orchestrator.

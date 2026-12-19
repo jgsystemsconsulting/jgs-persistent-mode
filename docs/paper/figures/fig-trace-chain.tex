@@ -1,0 +1,72 @@
+% Copyright (c) 2026 JG Systems Consulting Ltd. See LICENSE.
+% SPDX-License-Identifier: MIT
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  col/.style={rectangle, rounded corners=3pt, draw=black!80, fill=blue!5, thick, minimum width=2.75cm, minimum height=2.65cm, align=left, font=\scriptsize, inner sep=5pt},
+  fwd/.style={->, >=Latex, thick, black!80},
+  audit/.style={->, >=Latex, thick, red!65!black, dashed}
+]
+
+\node[col] (c1) at (-8.6, 0) {
+  \textbf{1. \texttt{elicit.md}}\\
+  \texttt{/persistent-elicit}\\[3pt]
+  \textbullet\ \texttt{AC-1}: $>60$ req/min\\ \hspace{4pt} $\rightarrow$ 429 + \texttt{Retry-After}\\
+  \textbullet\ \texttt{AC-2}: $\le 60$ req/min\\ \hspace{4pt} $\rightarrow$ 200 schema intact\\
+  \textbullet\ \texttt{Constraint}: no Redis;\\ \hspace{4pt} bounded key memory
+};
+
+\node[col] (c2) at (-4.3, 0) {
+  \textbf{3. \texttt{plan.md}}\\
+  \texttt{/persistent-plan}\\[3pt]
+  \textbullet\ EARS \texttt{REQ-1}..\texttt{REQ-4}\\
+  \textbullet\ \texttt{AC Ref}: \texttt{AC-1,2}, \texttt{Constraint}\\
+  \textbullet\ \texttt{Level}: \texttt{Integration}, \texttt{Unit}\\
+  \textbullet\ \texttt{Oracle}: 61st $\rightarrow$ 429\\
+  \textbullet\ \texttt{Witness}: off $\rightarrow$ 200
+};
+
+\node[col] (c3) at (0.0, 0) {
+  \textbf{4. \texttt{execution.md}}\\
+  \texttt{/persistent-execute}\\[3pt]
+  \textbullet\ Token bucket edits\\
+  \textbullet\ Bounded key eviction\\
+  \textbullet\ Integration test\\
+  \textbullet\ \texttt{triage: F-1 accept}\\ \hspace{4pt} (Round 2 proof)
+};
+
+\node[col] (c4) at (4.3, 0) {
+  \textbf{5. \texttt{verification.md}}\\
+  \texttt{/persistent-verify}\\[3pt]
+  \textbullet\ Exact \texttt{AC Ref} copy\\
+  \textbullet\ Exact \texttt{Level} copy\\
+  \textbullet\ \texttt{witness: FAIL} (off)\\
+  \textbullet\ Fresh run \texttt{PASS}\\
+  \textbullet\ Log $>50$ lines saved
+};
+
+\node[col] (c5) at (8.6, 0) {
+  \textbf{6. \texttt{review-log.md}}\\
+  \texttt{/persistent-review}\\[3pt]
+  \textbullet\ \texttt{AC-n} $\leftrightarrow$ \texttt{REQ-n} set\\
+  \textbullet\ Real boundary check\\
+  \textbullet\ Oracle \& witness check\\
+  \textbullet\ \texttt{F-1}: \texttt{MAJOR}\\ \hspace{4pt} (\texttt{verify\_gap})
+};
+
+\draw[fwd] (c1.east) -- node[above, font=\scriptsize] {\texttt{AC-n}} (c2.west);
+\draw[fwd] (c2.east) -- node[above, font=\scriptsize] {Tasks} (c3.west);
+\draw[fwd] (c3.east) -- node[above, font=\scriptsize] {Code} (c4.west);
+\draw[fwd] (c4.east) -- node[above, font=\scriptsize] {Evidence} (c5.west);
+
+% Backward audit arcs
+\draw[audit] (c5.north) -- ++(0, 0.75) -| node[pos=0.25, above, font=\scriptsize, text=red!65!black, fill=white, inner sep=1pt] {Bidirectional trace audit: zero orphan \texttt{AC-n} \& zero scope-creep \texttt{REQ-n}} (c1.north);
+\draw[audit] ($(c5.south)+(-0.3,0)$) -- ++(0, -0.65) -| node[pos=0.25, below, font=\scriptsize, text=red!65!black, fill=white, inner sep=1pt] {Oracle honor \& boundary level audit (\texttt{plan-circle} re-entry on \texttt{F-1})} (c2.south);
+
+\end{tikzpicture}%
+}
+\caption{Traceability and negative-control witness artefact chain for the constructed webhook rate-limiting scenario. Forward arrows propagate criteria, EARS requirements ($> 3$), pre-declared oracles, and copied verification columns from \texttt{/persistent-elicit} to \texttt{/persistent-review}; dashed audit arrows check orphan criteria, boundary depth, and witness records.}
+\label{fig:trace-chain}
+\end{figure*}

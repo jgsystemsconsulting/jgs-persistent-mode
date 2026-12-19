@@ -1,0 +1,304 @@
+import ael
+import ael.impl
+import ael.ref
+
+# --- Intent: Requirements ---
+
+ael.Requirement("multi_agent_install") {
+    title = "Multi-agent skill and agent installation"
+    statement = "The installer copies the 9-skill pack and optional 7 stage subagents into supported native and transform agent hosts, and uninstalls only files owned by this pack."
+}
+
+ael.Requirement("v_model_traceability") {
+    title = "V-model traceability and assertion oracles"
+    statement = "The workflow links AC-n acceptance criteria to REQ-n requirements, declares Stage 3 Assertion Oracles and V-levels upfront, mandates Integration or Acceptance checks across boundaries, and audits bidirectional traceability at Stage 6."
+}
+
+ael.Requirement("cross_stage_rules") {
+    title = "Cross-stage loop safety rules"
+    statement = "The workflow enforces fail-first witness checks, finding triage (accept, reject, or defer) with proof, progress-based stalling after three rounds without improvement, read-only status reporting, and resume reconciliation."
+}
+
+ael.Requirement("release_parity") {
+    title = "Release hygiene and version parity"
+    statement = "The release gate enforces exact 9-skill and 7-agent sets, copyright and SPDX headers, secret and local-path hygiene, zero U+2014 in skills, and identical semver across RELEASE-INFO.txt, manifests, CHANGELOG.md, CITATION.cff, README.md, and docs/index.html."
+}
+
+# --- Intent: Constraints ---
+
+ael.Constraint("exact_pack_surface") {
+    title = "Fixed 9-skill and 7-agent surface"
+    statement = "Changes must keep the exact 9 skills and 7 stage subagents without adding skills, agents, or a separate traceability generator tool."
+    category = "compatibility"
+    scope = [ref.component("skills_pack"), ref.component("stage_agents"), ref.component("release_gate")]
+}
+
+ael.Constraint("ci_read_only") {
+    title = "Read-only CI validation"
+    statement = "The validate.yml GitHub Actions workflow runs with read-all permissions and must not execute checked-out repository code."
+    category = "security"
+    scope = [ref.component("release_gate")]
+}
+
+# --- Intent: Invariants ---
+
+ael.Invariant("safe_filesystem_ops") {
+    title = "Refuse links and foreign files"
+    statement = "Install and uninstall never follow symlinks, junctions, or link ancestors, and never overwrite or delete files lacking the pack ownership marker."
+    scope = [ref.component("installer")]
+}
+
+ael.Invariant("version_parity") {
+    title = "Single semver across release targets"
+    statement = "Every gate-checked manifest and documentation target matches the Version and Tag declared in RELEASE-INFO.txt."
+    scope = [ref.component("version_sync"), ref.component("release_gate")]
+}
+
+# --- Reasoning: Decisions & Assumptions ---
+
+ael.Decision("prose_in_place") {
+    title = "Extend existing prose and tables in place"
+    statement = "Traceability columns and cross-stage rules live as prose inside existing skills and agent mirrors; scripts/sync_version.py is the only added helper script."
+    rationale = "Matches AD-1 and AD-6 from docs/project/architecture.md while avoiding extra runtime dependencies or new schemas."
+    motivated_by = [ref.constraint("exact_pack_surface"), ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules")]
+    governs = [ref.component("skills_pack"), ref.component("stage_agents"), ref.component("version_sync")]
+    rejected_alternatives = {
+        external_traceability_tool = "Adds a separate schema, generator, and maintenance surface beyond markdown tables."
+        new_skill_or_agent = "Expands the published 9-skill / 7-agent surface."
+    }
+}
+
+ael.Decision("ac_ref_and_oracle") {
+    title = "Pre-declared oracles and binary AC Ref values"
+    statement = "AC Ref accepts only AC-n or Constraint, and Stage 3 declares the Assertion Oracle per REQ-n before Stage 4 implements tests."
+    rationale = "Matches AD-2 and AD-3 from docs/project/architecture.md to prevent Stage 4 from authoring self-passing tests."
+    motivated_by = [ref.requirement("v_model_traceability")]
+    governs = [ref.component("skills_pack"), ref.component("stage_agents")]
+    rejected_alternatives = {
+        third_ac_ref_value = "Ambiguous AC Ref values weaken traceability audits."
+    }
+}
+
+ael.Decision("version_sync_and_gate") {
+    title = "Separate version stamping from read-only verification"
+    statement = "scripts/sync_version.py stamps versions from RELEASE-INFO.txt across target files, and scripts/check_release.py independently verifies parity alongside validate.yml."
+    rationale = "Matches AD-5 from docs/project/architecture.md so CI remains read-only and never mutates the checkout."
+    motivated_by = [ref.requirement("release_parity"), ref.constraint("ci_read_only")]
+    governs = [ref.component("version_sync"), ref.component("release_gate")]
+    assumes = [ref.assumption("git_cli_available")]
+    rejected_alternatives = {
+        ci_auto_bump = "Violates the read-only CI constraint."
+    }
+}
+
+ael.Decision("keep_release_tools_separate") {
+    title = "Keep installer independent of maintainer scripts"
+    statement = "install.py does not import or shell out to scripts/check_release.py or scripts/sync_version.py."
+    rationale = "End users run install.py standalone with Python stdlib only; maintainer gates stay under scripts/."
+    motivated_by = [ref.requirement("multi_agent_install")]
+    governs = [ref.component("installer")]
+    rejected_alternatives = {
+        share_helper_module = "Adds coupling and packaging requirements for standalone installer execution."
+    }
+}
+
+ael.Decision("preserve_agent_pins") {
+    title = "Preserve custom agent frontmatter pins on upgrade"
+    statement = "When --force overwrites a pack-owned agent file, frontmatter keys outside name, description, and tools are retained from the existing target."
+    rationale = "Allows users to pin local fields such as model or mcp without losing them during pack updates."
+    motivated_by = [ref.requirement("multi_agent_install")]
+    governs = [ref.component("installer")]
+    rejected_alternatives = {
+        full_overwrite = "Silently discards user-configured agent pins on every update."
+    }
+}
+
+ael.Assumption("git_cli_available") {
+    title = "Git CLI and repository root context"
+    statement = "scripts/check_release.py and scripts/sync_version.py run from the repository root, and check_release.py requires git on PATH to inspect tracked files, modes, commit messages, and tags."
+    if_broken = "Running outside repo root fails file checks; missing git causes subprocess.run to fail."
+}
+
+# --- Architecture: Components ---
+
+ael.Component("installer") {
+    title = "Multi-agent installer"
+    statement = "Standalone stdlib CLI that installs and uninstalls the 9 skills (native or TOML/MDC transform) and optional 7 stage subagents across supported agent hosts."
+    uses = [
+        ael.Use(ref.component("skills_pack")) {purpose = "Copies or transforms skill directories from skills/"},
+        ael.Use(ref.component("stage_agents")) {purpose = "Copies optional pm-*.md subagents from agents/"},
+    ]
+    forbids = [
+        ael.Forbid(ref.component("release_gate")) {per = [ref.decision("keep_release_tools_separate")]},
+        ael.Forbid(ref.component("version_sync")) {per = [ref.decision("keep_release_tools_separate")]},
+    ]
+}
+
+ael.Component("release_gate") {
+    title = "Release gate"
+    statement = "Read-only repository integrity script verifying skill/agent sets, git hygiene, headers, local paths, secrets, frontmatter, and version parity."
+    uses = [
+        ael.Use(ref.component("skills_pack")) {purpose = "Validates SKILL.md frontmatter, headings, and SKILLS.md index"},
+        ael.Use(ref.component("stage_agents")) {purpose = "Validates agent frontmatter keys and bans forbidden tokens"},
+    ]
+    forbids = [
+        ael.Forbid(ref.component("installer")) {reason = "Release gate inspects files without executing the installer."},
+        ael.Forbid(ref.component("version_sync")) {per = [ref.decision("version_sync_and_gate")]},
+    ]
+}
+
+ael.Component("version_sync") {
+    title = "Version sync helper"
+    statement = "Stamps the semver from RELEASE-INFO.txt across plugin manifests, CITATION.cff, README.md, and docs/index.html."
+    forbids = [
+        ael.Forbid(ref.component("installer")) {reason = "Version stamping only touches release metadata and docs."},
+        ael.Forbid(ref.component("release_gate")) {per = [ref.decision("version_sync_and_gate")]},
+    ]
+}
+
+ael.Component("skills_pack") {
+    title = "Persistent-mode skills pack"
+    statement = "The 9 markdown skills under skills/*/SKILL.md defining the 7-stage elicit-to-retro loop, V-model traceability, and cross-stage safety rules."
+    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules")]
+}
+
+ael.Component("stage_agents") {
+    title = "Stage subagent mirrors"
+    statement = "The 7 optional subagent definitions under agents/pm-*.md mirroring the persistent-mode stages for Claude Code and ZCode."
+    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules")]
+}
+
+# --- Behavior: Operations ---
+
+ael.Operation(ref.component("installer"), "install_native") {
+    title = "Install native skills"
+    statement = "Copies KIT_SKILLS directories into a native agent skill directory and optionally writes RELEASE-INFO.txt when all skills succeed."
+    errors = {
+        link_refused = "Returns refused=True without writing when target or destination is a symlink, junction, or has a link ancestor."
+        foreign_skipped = "Skips an existing skill directory without PACK_MARKER even under --force."
+    }
+    satisfies = [ref.requirement("multi_agent_install")]
+    preserves = [ref.invariant("safe_filesystem_ops")]
+}
+
+ael.Operation(ref.component("installer"), "install_transform") {
+    title = "Install transformed skills"
+    statement = "Parses SKILL.md, appends references/, renders Gemini TOML or Cursor MDC output, and writes only to safe non-link destinations."
+    errors = {
+        link_refused = "Returns refused=True without writing when base or destination is a symlink, junction, or has a link ancestor."
+        foreign_skipped = "Skips an existing transform file lacking pack markers even under --force."
+        unknown_kind = "Raises ValueError for transform kinds other than gemini or cursor."
+    }
+    satisfies = [ref.requirement("multi_agent_install")]
+    preserves = [ref.invariant("safe_filesystem_ops")]
+}
+
+ael.Operation(ref.component("installer"), "install_agents") {
+    title = "Install stage subagents"
+    statement = "Copies optional pm-*.md files to Claude Code or ZCode agent directories, preserving user-added frontmatter pins on --force overwrite."
+    errors = {
+        no_source_agents = "Returns refused=True if agents/ has no matching KIT_AGENTS files."
+        link_refused = "Returns refused=True without writing when target or destination is a symlink, junction, or has a link ancestor."
+        foreign_skipped = "Skips an existing agent file without PACK_MARKER even under --force."
+    }
+    satisfies = [ref.requirement("multi_agent_install")]
+    preserves = [ref.invariant("safe_filesystem_ops")]
+}
+
+ael.Operation(ref.component("installer"), "uninstall_pack") {
+    title = "Uninstall pack files"
+    statement = "Removes only pack-owned skills, transforms, agents, and RELEASE-INFO.txt while skipping links and foreign files."
+    errors = {
+        link_refused = "Returns exit code 1 for refused link targets while continuing past unowned files."
+    }
+    satisfies = [ref.requirement("multi_agent_install")]
+    preserves = [ref.invariant("safe_filesystem_ops")]
+}
+
+ael.Operation(ref.component("version_sync"), "sync_version") {
+    title = "Stamp release version"
+    statement = "Optionally rewrites Version: in RELEASE-INFO.txt and stamps that semver into TARGETS."
+    errors = {
+        invalid_semver = "Exits non-zero if the CLI version argument is not X.Y.Z."
+        missing_version = "Exits non-zero if RELEASE-INFO.txt lacks a Version: line."
+        pattern_mismatch = "Exits non-zero without modifying any file (including RELEASE-INFO.txt) if any regex replacement count differs from its expected hits."
+    }
+    satisfies = [ref.requirement("release_parity")]
+    preserves = [ref.invariant("version_parity")]
+}
+
+ael.Operation(ref.component("release_gate"), "verify_release") {
+    title = "Run release gate checks"
+    statement = "Checks file inventory, git modes and ignores, secrets, local paths, headers, skill/agent frontmatter, SKILLS.md parity, and version consistency."
+    errors = {
+        gate_failed = "Prints every failure in fails and exits with status 1."
+    }
+    satisfies = [ref.requirement("release_parity")]
+    preserves = [ref.invariant("version_parity")]
+}
+
+# --- Bindings ---
+
+impl.Bind(ref.component("installer")) {
+    owns = [impl.glob("install.py")]
+}
+
+impl.Bind(ref.component("release_gate")) {
+    owns = [impl.glob("scripts/check_release.py")]
+}
+
+impl.Bind(ref.component("version_sync")) {
+    owns = [impl.glob("scripts/sync_version.py")]
+}
+
+impl.Bind(ref.component("installer").operation("install_native")) {
+    code = [impl.symbol("install_native")]
+    verified_by = [impl.symbol("InstallerTests::test_install_native_refuses_link_target_and_skips_foreign_skill", file = "tests/test_install.py")]
+    unverified = [impl.Gap {reason = "Mocks _is_link rather than creating real OS symlinks/junctions or link ancestors."}]
+}
+
+impl.Bind(ref.component("installer").operation("install_transform")) {
+    code = [impl.symbol("install_transform"), impl.symbol("render_transform")]
+    verified_by = [impl.symbol("InstallerTests::test_install_transform_renders_and_skips_foreign_file", file = "tests/test_install.py")]
+}
+
+impl.Bind(ref.component("installer").operation("install_agents")) {
+    code = [impl.symbol("install_agents"), impl.symbol("_preserve_agent_pins")]
+    verified_by = [impl.symbol("InstallerTests::test_install_agents_preserves_custom_frontmatter_pins", file = "tests/test_install.py")]
+}
+
+impl.Bind(ref.component("installer").operation("uninstall_pack")) {
+    code = [impl.symbol("uninstall_for_agent"), impl.symbol("uninstall_agents")]
+    verified_by = [impl.symbol("InstallerTests::test_uninstall_removes_only_pack_owned_files", file = "tests/test_install.py")]
+}
+
+impl.Bind(ref.component("version_sync").operation("sync_version")) {
+    code = [impl.symbol("main", file = "scripts/sync_version.py")]
+    verified_by = [
+        impl.symbol("SyncVersionTests::test_sync_updates_all_targets", file = "tests/test_sync_version.py"),
+        impl.symbol("SyncVersionTests::test_sync_aborts_without_partial_writes_on_pattern_mismatch", file = "tests/test_sync_version.py"),
+        impl.symbol("SyncVersionTests::test_sync_rejects_invalid_semver", file = "tests/test_sync_version.py"),
+    ]
+}
+
+impl.Bind(ref.component("release_gate").operation("verify_release")) {
+    code = [impl.symbol("EXPECTED_SKILLS"), impl.symbol("EXPECTED_AGENTS"), impl.symbol("fails")]
+}
+
+impl.Bind(ref.invariant("safe_filesystem_ops")) {
+    verified_by = [
+        impl.symbol("InstallerTests::test_install_native_refuses_link_target_and_skips_foreign_skill", file = "tests/test_install.py"),
+        impl.symbol("InstallerTests::test_install_transform_renders_and_skips_foreign_file", file = "tests/test_install.py"),
+        impl.symbol("InstallerTests::test_install_agents_preserves_custom_frontmatter_pins", file = "tests/test_install.py"),
+        impl.symbol("InstallerTests::test_uninstall_removes_only_pack_owned_files", file = "tests/test_install.py"),
+    ]
+    unverified = [impl.Gap {reason = "Mocks _is_link rather than creating real OS symlinks/junctions or link ancestors."}]
+}
+
+impl.Bind(ref.invariant("version_parity")) {
+    verified_by = [
+        impl.symbol("SyncVersionTests::test_sync_updates_all_targets", file = "tests/test_sync_version.py"),
+        impl.symbol("SyncVersionTests::test_sync_aborts_without_partial_writes_on_pattern_mismatch", file = "tests/test_sync_version.py"),
+        impl.symbol("SyncVersionTests::test_sync_rejects_invalid_semver", file = "tests/test_sync_version.py"),
+    ]
+}

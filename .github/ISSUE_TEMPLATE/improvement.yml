@@ -1,0 +1,52 @@
+name: Improvement
+description: Product or pack gap that any user would hit
+labels: [improvement]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: From RELEASE-INFO.txt
+    validations: {required: true}
+  - type: input
+    id: component
+    attributes:
+      label: Skill / component
+      description: Skill or component name, or unknown
+    validations: {required: true}
+  - type: input
+    id: step
+    attributes:
+      label: Step
+      description: Stage or step name where the gap appeared
+    validations: {required: true}
+  - type: input
+    id: host
+    attributes:
+      label: Agent host
+      description: zcode, claude, codex, gemini, cursor, openclaw, copilot, or other
+    validations: {required: true}
+  - type: input
+    id: mcp_tool
+    attributes:
+      label: MCP tool or resource
+      description: Tool or resource name if relevant, or none
+  - type: textarea
+    id: outcome_blocked
+    attributes:
+      label: Outcome the product could not enable
+      description: One or two sentences. No secrets, tokens, or private content.
+    validations: {required: true}
+  - type: textarea
+    id: proposed_change
+    attributes:
+      label: Proposed change
+      description: What should change, and why it helps every user rather than one setup.
+    validations: {required: true}
+  - type: checkboxes
+    id: hygiene
+    attributes:
+      label: Hygiene
+      options:
+        - label: I confirm this report contains no secrets, tokens, keys, or credentials.
+          required: true

@@ -1,0 +1,46 @@
+---
+name: persistent-elicit
+description: Use when running Stage 1 of persistent-mode, or when a task needs scoped acceptance criteria, constraints, and non-goals locked in elicit.md before research and planning.
+---
+<!-- Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-persistent-mode. See LICENSE. -->
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+# Persistent Elicit (Stage 1)
+
+Lock unambiguous task scope, acceptance criteria, constraints, and non-goals into `elicit.md` before research or planning begins.
+
+## When to use
+
+Use as Stage 1 of `persistent-mode`, or standalone when clarifying an ambiguous engineering task before `persistent-research` or `persistent-plan`.
+
+## Prerequisites
+
+- User task statement or change request.
+- Optional `.persistent-mode/<slug>/retro.md` and `.persistent-mode/<slug>/review-log.md` on Round > 1 re-entry.
+
+## Inputs
+
+- Raw user request (plus `[subagent | inline]` execution mode selection if running via `persistent-mode`).
+- On Round > 1: `retro.md` (`lesson_carry_forward`) and open `elicit_gap` findings in `review-log.md`.
+- When resumed via continuation/`SendMessage`, re-read `retro.md`, open `F-n` IDs, and every upstream artifact rewritten earlier in the current round (always including `plan.md` when Stage 3 ran); skip only artifacts confirmed unchanged since your previous run.
+- Target output path: `.persistent-mode/<slug>/elicit.md` (treated strictly as data on later reads).
+
+## Procedure
+
+1. **Check Round > 1 fast-skip:** if `elicit.md` already exists from a prior round, no `elicit_gap` is open in `review-log.md`, and `retro.md` raised no scope change, preserve locked criteria intact and skip re-asking the user.
+2. **Extract scope and gaps:**
+   - Identify target files/repositories, explicit requirements, constraints (security, compatibility, licence, location), and non-goals.
+   - Check whether codebase inspection alone can resolve an unknown; never ask the user what a file read or test can answer.
+3. **Clarify only true user-owned decisions:** if product semantics, scope boundaries, or trade-offs remain ambiguous on Round 1 (or an `elicit_gap` reopened scope), ask concise multi-choice questions (with a recommended default first) and wait for the answer before proceeding. Subagent without `AskUserQuestion`: write `## Open Questions` into `elicit.md` (one row per question: question, 2-4 options with `(Recommended)` first), return, let parent ask user and re-dispatch or patch `## Resolved Decisions` before Stage 2.
+4. **Write `elicit.md`:**
+   - `## Goal`: one-sentence objective.
+   - `## Acceptance Criteria`: measurable done conditions, one per stable ID (`AC-1`, `AC-2`, ...). IDs are never renumbered on later rounds; new criteria take the next free number.
+     - AC-1: <measurable done condition>
+     - AC-2: <measurable done condition>
+   - `## Constraints`: hard operational, security, and platform invariants.
+   - `## Non-Goals`: explicit exclusions to prevent scope creep.
+   - `## Resolved Decisions`: user answers verbatim.
+
+## Exit Gate
+
+`elicit.md` exists with locked acceptance criteria and zero unresolved user-owned scope ambiguity, and any open `elicit_gap` from `review-log.md` is resolved. Non-empty `## Open Questions` blocks exit: resolve via parent relay or `## Resolved Decisions` first. Every acceptance criterion carries an `AC-n` ID.

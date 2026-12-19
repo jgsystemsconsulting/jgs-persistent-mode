@@ -1,0 +1,15 @@
+{
+  "name": "jgs-persistent-mode",
+  "plugins": [
+    {
+      "name": "jgs-persistent-mode",
+      "source": {
+        "path": "./"
+      },
+      "interface": {
+        "displayName": "JGS Persistent Mode"
+      },
+      "description": "Iterative 7-stage Elicit, Research, Plan, Execute, Verify, Review, and Retro loop skills until zero CRITICAL or MAJOR issues remain."
+    }
+  ]
+}

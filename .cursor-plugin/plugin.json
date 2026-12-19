@@ -1,0 +1,11 @@
+{
+  "name": "jgs-persistent-mode",
+  "description": "Iterative 7-stage Elicit, Research, Plan, Execute, Verify, Review, and Retro loop skills until zero CRITICAL or MAJOR issues remain.",
+  "version": "0.3.0",
+  "author": {
+    "name": "JG Systems Consulting Ltd"
+  },
+  "homepage": "https://github.com/jgsystemsconsulting/jgs-persistent-mode",
+  "repository": "https://github.com/jgsystemsconsulting/jgs-persistent-mode",
+  "license": "MPL-2.0"
+}

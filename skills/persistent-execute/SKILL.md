@@ -1,0 +1,44 @@
+---
+name: persistent-execute
+description: Use when running Stage 4 of persistent-mode, or when implementing tasks from plan.md and recording exact file changes in execution.md.
+---
+<!-- Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-persistent-mode. See LICENSE. -->
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+# Persistent Execute (Stage 4)
+
+Implement planned changes or fix open `CRITICAL`/`MAJOR` findings strictly within `plan.md` scope, leaving clean, minimal code and tests.
+
+## When to use
+
+Use as Stage 4 of `persistent-mode`, or standalone when implementing tasks from `plan.md` and logging exact file changes in `execution.md`.
+
+## Prerequisites
+
+- Current `plan.md` from Stage 3 (`persistent-plan`), updated for any Round > 1 re-entry.
+- Open `CRITICAL`/`MAJOR` findings from `review-log.md` on loop re-entry.
+
+## Inputs
+
+- `.persistent-mode/<slug>/plan.md`
+- Open `CRITICAL`/`MAJOR` findings in `.persistent-mode/<slug>/review-log.md` (on Round > 1).
+- When resumed via continuation/`SendMessage`, re-read `retro.md`, open `F-n` IDs, and every upstream artifact rewritten earlier in the current round (always including `plan.md` when Stage 3 ran); skip only artifacts confirmed unchanged since your previous run.
+- Target output path: `.persistent-mode/<slug>/execution.md` (or user-specified path when run standalone).
+
+## Procedure
+
+1. **Scope check:** work only on tasks in `plan.md` and open `CRITICAL`/`MAJOR` findings routed to `Execute` (including fixes derived from upstream `elicit_gap`, `research_gap`, `plan_flaw`, or missing-test `verify_gap` items once `plan.md` reflects them). If an implementation attempt reveals an unresolved missing requirement or broken assumption in `elicit.md`, `plan.md`, or `research.md`, stop editing, never run destructive git commands (`git checkout`, `git restore`, `git reset --hard`, `git clean`, `git clean -x`/`-X`, `git switch -f`/`--discard-changes`, `git stash`) on any file listed in `baseline_dirty` or gitignored file (revert only Stage 4's own newly introduced edits against `baseline-<8-char sha256 of canonical root path>.patch` (one per touched root) and `execution.md`, or leave edits logged with touched paths in `execution.md`), and write `abort_reentry: elicit_gap`, `abort_reentry: plan_flaw`, or `abort_reentry: research_gap` so `persistent-mode` short-circuits immediately.
+2. **Delegate or edit directly:**
+   - For multi-task or multi-module plans, delegate independent tasks to isolated executor subagents if supported by the host; if subagent dispatch is unavailable or stalls, execute tasks directly in sequence.
+   - For small single-file or localized fixes, edit directly using file edit/write tools.
+3. **Add runnable checks:** non-trivial new logic must include one runnable test or assert-based check matching `plan.md`. Run that new check once before the fix lands and record the observed failure in `execution.md`, using a temporary copy and never `git checkout`, `git restore` or `git stash` on the real worktree.
+4. **Write `execution.md`:** append or update the current round entry with:
+   - Tasks completed and finding IDs (`F-n`) addressed.
+   - Exact files created or modified (`file_path`, including absolute paths outside `cwd` so multi-root confirmation fingerprinting covers every touched file/repository). Where resume reconciliation appended a section headed `unrecorded edits found on resume`, treat every path in that section as a touched file for this round and keep the section in place. A path that resume reconciliation appended is not a Stage 4 edit, so a revert after `abort_reentry` must leave it untouched. When the run stopped during Stage 4, such a path may be a half-applied Stage 4 edit, so list it for manual review.
+   - Any deviations from `plan.md` and why (or `abort_reentry` reason if aborted early).
+5. **Triage every open finding (finding triage):** write one triage line per open finding in `execution.md`, in the form `triage: F-n accept|reject|defer <proof>`. An `accept` line cites the change that fixes the finding, by file path. A `reject` line cites checkable evidence, meaning a command and its observed output or a file and line that any reader can re-run or re-read. A `defer` line names the cost of leaving the finding open and is allowed only for MINOR and INFO findings. A CRITICAL or MAJOR finding cannot be deferred, and a triage line without its proof does not count as triage.
+6. **Use a different fix for a returning finding:** when a finding carries the status `REGRESSED`, or the same `F-n` has been seen twice across rounds, reproduce the reviewer's evidence first. Re-run the command on the finding line, or re-read the file and line that the reviewer cited, and record what was observed. Then choose a different fix approach from the approach that already failed, and record the new approach in `execution.md` beside the finding ID before any edit is made. Repeating the same edit and hoping for a different review is not a fix.
+
+## Exit Gate
+
+All planned tasks and routed `F-n` fixes are implemented on disk and logged in `execution.md` (or `abort_reentry` is recorded). Do not claim verification or completion here; Stage 5 (`persistent-verify`) owns checks.

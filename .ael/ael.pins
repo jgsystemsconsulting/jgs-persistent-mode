@@ -1,0 +1,160 @@
+{
+  "entities": {
+    "invariant.safe_filesystem_ops": {
+      "verifier_symbols": {
+        "tests::test_install::InstallerTests::test_install_agents_preserves_custom_frontmatter_pins": {
+          "file": "tests/test_install.py",
+          "signature_hash": "79f9d0b749b5c00d8cbf1244798d13b27879ea76e0b77ebfe25222ba5158c6ce",
+          "body_hash": "d08bc95a7419e5b58d328e77d87112ed1631d26de3fbce042532f0a0094cc3f5"
+        },
+        "tests::test_install::InstallerTests::test_install_native_refuses_link_target_and_skips_foreign_skill": {
+          "file": "tests/test_install.py",
+          "signature_hash": "948c8b44af9a6eb4421ca2a00bb09bd8da67dca88e179c26c307bedd63d33b5e",
+          "body_hash": "b8810561dc53338023447e6a1317a97b2752cd8dbe5bdf2a231cfbc21eaa7305"
+        },
+        "tests::test_install::InstallerTests::test_install_transform_renders_and_skips_foreign_file": {
+          "file": "tests/test_install.py",
+          "signature_hash": "38b1f8ac45a290c022d7c032bcb4ee7393c5b4a0f5e32e63fbdd35e5a75698ec",
+          "body_hash": "571205a4c116d76928f4b137f62b1bbb31352f738bbf5b130162413fa8970b82"
+        },
+        "tests::test_install::InstallerTests::test_uninstall_removes_only_pack_owned_files": {
+          "file": "tests/test_install.py",
+          "signature_hash": "6c56d742193594585164cd528b5b06cefdcac9ac155549a6cf3ebfe8664a6987",
+          "body_hash": "2ba3e5b8f0cd96ac70e5e94fbd83695ae752fd562e5191ceda4df5e5274c163d"
+        }
+      }
+    },
+    "invariant.version_parity": {
+      "verifier_symbols": {
+        "tests::test_sync_version::SyncVersionTests::test_sync_aborts_without_partial_writes_on_pattern_mismatch": {
+          "file": "tests/test_sync_version.py",
+          "signature_hash": "39e77e2d935586e7a2ffd61bca5b29f52dbe0c312b09cf7a294234b7340fe51a",
+          "body_hash": "f58a5ce1ad02d5a91d6b5d8248ae7d5401969e88d1847cc4788396ea1b86e23b"
+        },
+        "tests::test_sync_version::SyncVersionTests::test_sync_rejects_invalid_semver": {
+          "file": "tests/test_sync_version.py",
+          "signature_hash": "1d207fdaa10c0bf333272a0431faa8b9390e5f7d995b12c9cc8d5d0998f600ea",
+          "body_hash": "ee81a3b0e4c57d90253209e6c44bad818bf242e40f65b455409830e0624d58df"
+        },
+        "tests::test_sync_version::SyncVersionTests::test_sync_updates_all_targets": {
+          "file": "tests/test_sync_version.py",
+          "signature_hash": "2978f2daca92fef5222865c46a1240687c0f234cf3688c396cc759b4fe3337d7",
+          "body_hash": "8c14095b03766189434377068b050e47de7d2f2ce009edb083c77ab8d73e8811"
+        }
+      }
+    },
+    "operation.installer::install_agents": {
+      "signatures": {
+        "install::_preserve_agent_pins": {
+          "file": "install.py",
+          "signature_hash": "7d843e4a6ea30f169731fec44a4cefb867928c614845e151e1185675dba712ed"
+        },
+        "install::install_agents": {
+          "file": "install.py",
+          "signature_hash": "cfb46677abd74d1e3beba1793bfe06ae6110cb7ba8a562029eb47608e2d4bdd0"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_install::InstallerTests::test_install_agents_preserves_custom_frontmatter_pins": {
+          "file": "tests/test_install.py",
+          "signature_hash": "79f9d0b749b5c00d8cbf1244798d13b27879ea76e0b77ebfe25222ba5158c6ce",
+          "body_hash": "d08bc95a7419e5b58d328e77d87112ed1631d26de3fbce042532f0a0094cc3f5"
+        }
+      }
+    },
+    "operation.installer::install_native": {
+      "signatures": {
+        "install::install_native": {
+          "file": "install.py",
+          "signature_hash": "d1684e8da7c809bb50104ff81eb833fa4d7dbc1734e8a44f9ebfc6bc52ac9f75"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_install::InstallerTests::test_install_native_refuses_link_target_and_skips_foreign_skill": {
+          "file": "tests/test_install.py",
+          "signature_hash": "948c8b44af9a6eb4421ca2a00bb09bd8da67dca88e179c26c307bedd63d33b5e",
+          "body_hash": "b8810561dc53338023447e6a1317a97b2752cd8dbe5bdf2a231cfbc21eaa7305"
+        }
+      }
+    },
+    "operation.installer::install_transform": {
+      "signatures": {
+        "install::install_transform": {
+          "file": "install.py",
+          "signature_hash": "1be5d4fe36d8ca0075648e4ec244fc255e5bdc624b64d3ea27ab88ec465a85d9"
+        },
+        "install::render_transform": {
+          "file": "install.py",
+          "signature_hash": "ff2db4a386a70e85a755607998f504171ce80270bd705ed1e72b80d97f839833"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_install::InstallerTests::test_install_transform_renders_and_skips_foreign_file": {
+          "file": "tests/test_install.py",
+          "signature_hash": "38b1f8ac45a290c022d7c032bcb4ee7393c5b4a0f5e32e63fbdd35e5a75698ec",
+          "body_hash": "571205a4c116d76928f4b137f62b1bbb31352f738bbf5b130162413fa8970b82"
+        }
+      }
+    },
+    "operation.installer::uninstall_pack": {
+      "signatures": {
+        "install::uninstall_agents": {
+          "file": "install.py",
+          "signature_hash": "609b86f4eacc0e06f9922ffa8bf0e9a6b5e8454db95e72f361a904c9df106604"
+        },
+        "install::uninstall_for_agent": {
+          "file": "install.py",
+          "signature_hash": "6e3f609410df909a197b8127fdfc84736ab90ce78ca3cdad463e047cd9b6fefa"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_install::InstallerTests::test_uninstall_removes_only_pack_owned_files": {
+          "file": "tests/test_install.py",
+          "signature_hash": "6c56d742193594585164cd528b5b06cefdcac9ac155549a6cf3ebfe8664a6987",
+          "body_hash": "2ba3e5b8f0cd96ac70e5e94fbd83695ae752fd562e5191ceda4df5e5274c163d"
+        }
+      }
+    },
+    "operation.release_gate::verify_release": {
+      "signatures": {
+        "scripts::check_release::EXPECTED_AGENTS": {
+          "file": "scripts/check_release.py",
+          "signature_hash": "80be56e8bbbc181648f93077cf06ece17d20faf705bfe16d0c56515c0d178caf"
+        },
+        "scripts::check_release::EXPECTED_SKILLS": {
+          "file": "scripts/check_release.py",
+          "signature_hash": "ec1af7a6d7fbb156d34da94b0871f2a4f289fbee256bf5058d341519f6e8ee7a"
+        },
+        "scripts::check_release::fails": {
+          "file": "scripts/check_release.py",
+          "signature_hash": "1c4c16d401b0b4fec4b09b56eab0d70927e5dfc3e2ca0762479247e276994415"
+        }
+      }
+    },
+    "operation.version_sync::sync_version": {
+      "signatures": {
+        "scripts::sync_version::main": {
+          "file": "scripts/sync_version.py",
+          "signature_hash": "f56c46663de5f403a799fbdb3c2316c79ccb04a11bfed39d53e96ba7a5ecb4c5"
+        }
+      },
+      "verifier_symbols": {
+        "tests::test_sync_version::SyncVersionTests::test_sync_aborts_without_partial_writes_on_pattern_mismatch": {
+          "file": "tests/test_sync_version.py",
+          "signature_hash": "39e77e2d935586e7a2ffd61bca5b29f52dbe0c312b09cf7a294234b7340fe51a",
+          "body_hash": "f58a5ce1ad02d5a91d6b5d8248ae7d5401969e88d1847cc4788396ea1b86e23b"
+        },
+        "tests::test_sync_version::SyncVersionTests::test_sync_rejects_invalid_semver": {
+          "file": "tests/test_sync_version.py",
+          "signature_hash": "1d207fdaa10c0bf333272a0431faa8b9390e5f7d995b12c9cc8d5d0998f600ea",
+          "body_hash": "ee81a3b0e4c57d90253209e6c44bad818bf242e40f65b455409830e0624d58df"
+        },
+        "tests::test_sync_version::SyncVersionTests::test_sync_updates_all_targets": {
+          "file": "tests/test_sync_version.py",
+          "signature_hash": "2978f2daca92fef5222865c46a1240687c0f234cf3688c396cc759b4fe3337d7",
+          "body_hash": "8c14095b03766189434377068b050e47de7d2f2ce009edb083c77ab8d73e8811"
+        }
+      }
+    }
+  }
+}
