@@ -78,16 +78,23 @@ def check_index(base):
                 continue
             for m in re.finditer(r"^## (L-[A-Z]+-\d+): (.+)$", topic.read_text(encoding="utf-8"), re.M):
                 eid, title = m.group(1), m.group(2).strip()
+                status = re.search(r"^status: (\w+)", topic.read_text(encoding="utf-8")[m.end():], re.M).group(1)
                 if eid in seen:
                     errors.append(f"duplicate ID {eid}")
                 seen[eid] = (topic, title)
-                stage_ids[eid] = title
-        rows = re.findall(r"^\| (L-[A-Z]+-\d+) \| ([^|]+) \|", idx.read_text(encoding="utf-8"), re.M)
-        for eid, title in rows:
+                stage_ids[eid] = (title, status)
+        text = idx.read_text(encoding="utf-8")
+        for link in re.findall(r"\]\(([^)#]+)", text):
+            if not (idx.parent / link).is_file():
+                errors.append(f"dead link {link}")
+        rows = re.findall(r"^\| (L-[A-Z]+-\d+) \| ([^|]+) \| (\w+) \|", text, re.M)
+        for eid, title, status in rows:
             if eid not in stage_ids:
                 errors.append(f"row without entry {eid}")
-            elif stage_ids[eid] != title.strip():
+            elif stage_ids[eid][0] != title.strip():
                 errors.append(f"title mismatch {eid}")
+            elif stage_ids[eid][1] != status:
+                errors.append(f"status mismatch {eid}")
         row_ids = {r[0] for r in rows}
         for eid in stage_ids:
             if eid not in row_ids:
@@ -115,6 +122,7 @@ def manifest(base):
 
 def publish_errors(before, after, payload_paths):
     errors = []
+    new_stage_index = any(p not in before for p in after if p in WRITE_SET and p != "docs/lifecycle/index.md")
     for path in before:
         if path not in after:
             errors.append(f"deleted {path}")
@@ -123,7 +131,7 @@ def publish_errors(before, after, payload_paths):
             continue
         if not any(path == w or path.startswith(w) for w in WRITE_SET):
             errors.append(f"outside write set {path}")
-        elif path not in payload_paths:
+        elif path not in payload_paths and not (path == "docs/lifecycle/index.md" and new_stage_index):
             errors.append(f"not payload-named {path}")
     return errors
 
@@ -183,6 +191,7 @@ def test_edit_targets_keep_line_endings():
         got = "CRLF" if b"\r\n" in raw else "LF"
         assert got == want, f"{rel}: {got} != {want}"
         assert raw.count(b"\r") == raw.count(b"\r\n"), f"{rel}: mixed endings"
+        assert got == "LF" or raw.count(b"\n") == raw.count(b"\r\n"), f"{rel}: mixed endings"
 
 
 def skill_text(rel):
@@ -259,3 +268,64 @@ def test_agent_mirrors_carry_one_lifecycle_line():
         t = skill_text(f"agents/{a}.md")
         assert t.count("Lifecycle (enabled runs only):") == 1, a
         assert "Lifecycle documents section of `persistent-mode`" in t, a
+
+
+def test_every_finish_done_option_publishes_first():
+    t = skill_text("skills/persistent-mode/SKILL.md")
+    lines = [l for l in t.splitlines() if "improvement_status" in l and "Finish DONE" in l]
+    assert len(lines) == 3
+    for l in lines:
+        assert "counts as a terminal gate decision" in l, l[:80]
+
+
+def test_closeout_edge_rules():
+    t = skill_text("skills/persistent-mode/SKILL.md")
+    for s in (
+        "run the lifecycle Phase 0 checks",
+        "Coverage and strategy files carry no ID",
+        "-after.txt",
+        "absent.txt",
+        "`Accept self-reviewed result as DONE` or `Finish DONE`",
+        "before the first publish write",
+        "Deferral covers the whole run",
+        "reports failure to enable",
+        "write the top index line only where a close-out stage index is new",
+        "lifecycle: taken over by run <slug>",
+    ):
+        assert s in t, s
+    assert "names its root" in skill_text("skills/persistent-retro/SKILL.md")
+
+
+def test_publish_new_stage_index_may_add_top_index_line(tmp_path):
+    base = make_tree(tmp_path)
+    before = manifest(base)
+    risks, index = "docs/lifecycle/6-review/risks.md", "docs/lifecycle/6-review/index.md"
+    write(base / risks, "# Risks\n\n" + entry("L-KI-1", "Slow login"))
+    write(base / index, "# Review index\n\n| L-KI-1 | Slow login | active | [risks](risks.md) |\n")
+    write(base / "docs/lifecycle/index.md", "# Lifecycle\n- [plan](3-plan/index.md)\n- [review](6-review/index.md)\n")
+    assert publish_errors(before, manifest(base), {risks, index}) == []
+
+
+def test_publish_top_index_change_without_new_stage_index_fails(tmp_path):
+    base = make_tree(tmp_path)
+    before = manifest(base)
+    write(base / "docs/lifecycle/index.md", "# Changed\n")
+    assert publish_errors(before, manifest(base), set()) == ["not payload-named docs/lifecycle/index.md"]
+
+
+def test_dead_link_and_status_mismatch_fail_index_check(tmp_path):
+    base = make_tree(tmp_path)
+    idx = base / "docs/lifecycle/3-plan/index.md"
+    text = idx.read_text(encoding="utf-8")
+    write(idx, text.replace("| active | [login](requirements/login.md)", "| retired | [login](requirements/gone.md)"))
+    errors = check_index(base)
+    assert "status mismatch L-REQ-1" in errors
+    assert "dead link requirements/gone.md" in errors
+
+
+def test_coverage_row_without_id_passes_index_check(tmp_path):
+    base = make_tree(tmp_path)
+    write(base / "docs/lifecycle/5-verify/coverage/login.md", "# Login coverage\n")
+    write(base / "docs/lifecycle/5-verify/index.md",
+          "# Verify index\n\n| - | Login coverage | active | [login](coverage/login.md#login-coverage) |\n")
+    assert check_index(base) == []
