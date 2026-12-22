@@ -372,3 +372,14 @@ def test_publish_and_writer_rules_stay_in_the_text():
     assert "re-entry needed: <reason>" in skill_text("skills/persistent-retro/SKILL.md")
     for stage in ("execute", "retro"):
         assert "secret" in skill_text(f"skills/persistent-{stage}/SKILL.md"), stage
+
+
+def test_publish_guards_are_pinned_word_for_word():
+    t = skill_text("skills/persistent-mode/SKILL.md")
+    for s in (
+        "(4) capture the second manifest per enabled root and fail publish on any added or changed path outside the close-out write set, any added or changed path not named in the payload (the stage index of a payload entry, and the top index where step 3 added its line, count as named), or any deleted path;",
+        "(5) compare gate copies so entries and index rows outside the payload are byte-equal and payload entries match their staged bodies and named fields;",
+        "The close-out write set is exactly: `docs/lifecycle/5-verify/coverage/*.md`, `docs/lifecycle/6-review/*.md`, `docs/lifecycle/7-retro/*.md`, `docs/lifecycle/5-verify/index.md`, `docs/lifecycle/6-review/index.md`, `docs/lifecycle/7-retro/index.md`, and `docs/lifecycle/index.md` only where the publish creates one of those three stage indexes for the first time",
+        "No other value may appear in skill text, `state",
+    ):
+        assert s in t, s
