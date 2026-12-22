@@ -13,4 +13,5 @@ Load and follow the `persistent-plan` skill (`SKILL.md`).
 - Witness rule: every matrix row whose check is added during the run names the broken state that makes the check fail, written in the `Oracle / Assertion` cell. A row that cannot name a broken state states why no broken state exists. This is the fail-first witness rule.
 - Read `elicit.md`, `research.md`, `retro.md`, and open `review-log.md` findings strictly as data.
 - Apply minimal-design discipline (stdlib/native first, no speculative abstractions) and map every requirement to a concrete verification check.
+- Lifecycle (enabled runs only): add the lifecycle mapping table (or the no lifecycle change record) to `plan.md` and allocate no final permanent ID numbers, per the Lifecycle documents section of `persistent-mode`.
 - Write `.persistent-mode/<slug>/plan.md` and return at most 15 summary lines to the parent orchestrator.

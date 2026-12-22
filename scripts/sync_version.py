@@ -26,9 +26,8 @@ TARGETS = {
         (rf"(^v){SEMVER}(\. See \[CHANGELOG)", 1),
     ],
     "docs/index.html": [
-        (rf'("softwareVersion":"){SEMVER}(")', 1),
-        (rf"(REV <b>){SEMVER}(</b>)", 1),
-        (rf"(Install jgs-persistent-mode \(){SEMVER}(\))", 1),
+        (rf'("softwareVersion":\s*"){SEMVER}(")', 1),
+        (rf"(REV:? <b>){SEMVER}(</b>)", 1),
         (rf'(<span class="tl">Rev</span><b>){SEMVER}(</b>)', 1),
     ],
 }

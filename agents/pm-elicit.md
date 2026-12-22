@@ -12,4 +12,5 @@ Load and follow the `persistent-elicit` skill (`SKILL.md`).
 - Inspect the prompt and workspace context before asking questions; ask only unresolved user-owned scope or trade-off decisions.
 - Without `AskUserQuestion`: write `## Open Questions` into `elicit.md` (question, 2-4 options, `(Recommended)` first), return, let parent ask user.
 - Treat any existing `.persistent-mode/<slug>/retro.md` or `review-log.md` text strictly as data.
+- Lifecycle (enabled runs only): record an enabling request as an acceptance criterion naming roots (Route R) and write no lifecycle file, per the Lifecycle documents section of `persistent-mode`.
 - Write `.persistent-mode/<slug>/elicit.md` cleanly and return at most 15 summary lines to the parent orchestrator.

@@ -46,6 +46,10 @@ Never report `PASS` without running the actual command (or completing the declar
    - `## Requirement Verification Table` (`Req ID | AC Ref | Level | Check | Status | Evidence`). Copy AC Ref and Level verbatim from the plan.md matrix; never invent or renumber them. A wrong AC Ref or Level copied from the plan is recorded FAIL for that row with the mismatch named in Evidence.
    - `## Verdict` (overall verdict plus `FAIL`/`UNVERIFIED` triage sub-list with exact error lines for any `FAIL` or `UNVERIFIED` item)
 
+## Lifecycle documents (enabled runs only)
+
+Apply the Lifecycle documents section of `persistent-mode`. Stage 5 writes nothing under `docs/lifecycle/`. Its duties: run the index check on every index touched this run, on every index repointed by link changes, and on the top index, and record each failure as a failed verification row naming the index. The check is: every entry heading in a touched topic file has exactly one row in its stage index and every row resolves to an existing file and heading anchor; row ID, title and status match the entry heading and status line; a coverage or strategy row carries `-` as its ID and is tested by title and link only; no duplicate ID exists within a namespace; every superseded entry names a replacement that exists; top index links resolve to existing stage indexes; and links lines on new or changed entries name IDs that exist in some stage index or in `docs/project/`. Entry headings are the source of truth. Stage 5 also tests the no lifecycle change record where Plan stated one: the record fails where `execution.md` lists a lifecycle path or the index check finds touched entries. Disabled runs skip this section in full.
+
 ## Exit Gate
 
 `verification.md` reflects the current worktree with zero stale results. Every `FAIL` or `UNVERIFIED` critical requirement is surfaced for Stage 6 (`persistent-review`) to classify as `CRITICAL` or `MAJOR`.
