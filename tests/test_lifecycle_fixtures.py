@@ -227,7 +227,7 @@ def test_orchestrator_closeout_rules():
         "gate manifest per enabled baselined root",
         "gate-copies/",
         "DONE is set only after publish verification passes",
-        "Retro restage on a resumed BLOCKED gate",
+        "Retro restage on a BLOCKED gate",
         "never skips a gate by itself",
         "no lifecycle line",
     ):
@@ -347,3 +347,28 @@ def test_trial_run_rules():
     r = skill_text("skills/persistent-research/SKILL.md")
     assert "never by listing, searching or printing the whole folder" in r
     assert "left open by user decision" in r
+
+
+def test_every_done_option_names_the_publish_steps():
+    lines = skill_text("skills/persistent-mode/SKILL.md").splitlines()
+    for key in ("2. `Accept known issues`:", "(2) `Accept self-reviewed result as DONE`", "- If `improvement_status == saturated`:"):
+        hit = [l for l in lines if key in l]
+        assert len(hit) == 1 and "close-out publish steps" in hit[0], key
+
+
+def test_publish_and_writer_rules_stay_in_the_text():
+    t = skill_text("skills/persistent-mode/SKILL.md")
+    for s in (
+        "(4) capture the second manifest", "(5) compare gate copies", "(6) re-run the index check",
+        "Publish failure handling:", "`lifecycle_published` transitions.", "gains no exclusion of any kind",
+        "Writer table.", "Single writer per root.", "never writes under `docs/project/`",
+        "where `round >= max_rounds` the cap gate applies first",
+        "sets `lifecycle_published: deferred` at that moment",
+        "IDs and bodies unchanged",
+        "`lifecycle: not enabled (<reason>)`",
+        "the status line decides",
+    ):
+        assert s in t, s
+    assert "re-entry needed: <reason>" in skill_text("skills/persistent-retro/SKILL.md")
+    for stage in ("execute", "retro"):
+        assert "secret" in skill_text(f"skills/persistent-{stage}/SKILL.md"), stage
