@@ -209,3 +209,21 @@ def test_orchestrator_carries_lifecycle_section_and_fields():
 def test_no_em_dash_in_skills():
     for p in sorted((ROOT / "skills").glob("*/SKILL.md")):
         assert chr(0x2014) not in p.read_bytes().decode("utf-8"), p
+
+
+def test_orchestrator_closeout_rules():
+    t = skill_text("skills/persistent-mode/SKILL.md")
+    for s in (
+        "close-out write set",
+        "gate manifest per enabled baselined root",
+        "gate-copies/",
+        "DONE is set only after publish verification passes",
+        "Retro restage on a resumed BLOCKED gate",
+        "never skips a gate by itself",
+        "no lifecycle line",
+    ):
+        assert s in t, s
+    assert "set `status = DONE` in `state.md` and exit loop." not in t
+    assert "mark `status = DONE` (`accepted_known_issues: true`)" not in t
+    for banned in ("restricted fingerprint is computed", "excluded from the fingerprint"):
+        assert banned not in t
