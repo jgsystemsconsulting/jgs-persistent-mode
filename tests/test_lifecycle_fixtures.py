@@ -227,3 +227,15 @@ def test_orchestrator_closeout_rules():
     assert "mark `status = DONE` (`accepted_known_issues: true`)" not in t
     for banned in ("restricted fingerprint is computed", "excluded from the fingerprint"):
         assert banned not in t
+
+
+def test_proposing_stage_skills_state_only_their_duty():
+    e = skill_text("skills/persistent-elicit/SKILL.md")
+    r = skill_text("skills/persistent-research/SKILL.md")
+    p = skill_text("skills/persistent-plan/SKILL.md")
+    assert "Route R" in e and "writes no lifecycle file" in e
+    assert "unexplained deviation" in r and "edits nothing" in r
+    assert "lifecycle mapping table" in p and "keep their current columns" in p
+    for t in (e, r, p):
+        assert "Lifecycle documents section of `persistent-mode`" in t
+        assert "close-out write set is exactly" not in t

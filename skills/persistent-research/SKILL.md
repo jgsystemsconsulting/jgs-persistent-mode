@@ -39,6 +39,10 @@ Use as Stage 2 of `persistent-mode`, or standalone when a task needs grounded co
    - `## External Facts`: verified docs/versions/URLs, or `external_research: skipped (local-only task)`.
    - `## Constraints and Risks`: invariants, trust boundaries, edge cases, and unresolved unknowns.
 
+## Lifecycle documents (enabled runs only)
+
+Apply the Lifecycle documents section of `persistent-mode`. Stage 2 edits no lifecycle file. Its duties: select affected stages from the task statement, target paths and stage index presence; read inside the cap (top index, at most 3 stage indexes, at most 5 topic files, links-line entries counting toward the 5); record `lifecycle_read`, the selected entries and the files not read in `research.md`; and run the drift check on affected entries only (selected entries plus entries whose `L-IMP` paths the task touches). The drift check writes one row per difference in `research.md` with the entry ID, the quoted lifecycle line, the code evidence (path and line, or a check output), a classification (`missing implementation`, `intentional deviation` or `unexplained deviation`) and a proposed action (code change, lifecycle correction or accept deviation). The drift check edits nothing. Every unexplained row goes to the user and needs a recorded decision before Stage 4 writes that entry. Where scope needs files beyond the cap, name them in `research.md` for explicit scope widening instead of reading silently. Disabled runs skip this section in full.
+
 ## Exit Gate
 
 `research.md` exists, names concrete check commands (or states why none exist yet), incorporates `retro.md` carry-forward constraints, and resolves every `research_gap` from the prior review round.
