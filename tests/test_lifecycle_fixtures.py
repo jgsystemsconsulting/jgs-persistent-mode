@@ -239,3 +239,16 @@ def test_proposing_stage_skills_state_only_their_duty():
     for t in (e, r, p):
         assert "Lifecycle documents section of `persistent-mode`" in t
         assert "close-out write set is exactly" not in t
+
+
+def test_writing_stage_skills_state_only_their_duty():
+    x = skill_text("skills/persistent-execute/SKILL.md")
+    v = skill_text("skills/persistent-verify/SKILL.md")
+    r = skill_text("skills/persistent-review/SKILL.md")
+    t = skill_text("skills/persistent-retro/SKILL.md")
+    assert "sole writer" in x and "same edit" in x and "lifecycle deferred: run" in x
+    assert "index check" in v and "writes nothing under `docs/lifecycle/`" in v
+    assert "cross-stage trace" in r and "same severity scheme as code" in r
+    assert "## Lifecycle close-out" in t and "not new authorship" in t
+    for s in (x, v, r, t):
+        assert "Lifecycle documents section of `persistent-mode`" in s
