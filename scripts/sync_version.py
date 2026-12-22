@@ -28,6 +28,7 @@ TARGETS = {
     "docs/index.html": [
         (rf'("softwareVersion":\s*"){SEMVER}(")', 1),
         (rf"(REV:? <b>){SEMVER}(</b>)", 1),
+        (rf'(<span class="tl">Rev</span><b>){SEMVER}(</b>)', 1),
     ],
 }
 

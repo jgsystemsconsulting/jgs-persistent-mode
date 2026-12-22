@@ -32,6 +32,7 @@ def _seed_targets(root: pathlib.Path, version: str = "1.2.3") -> dict[str, str]:
         "docs/index.html": (
             f'{{"softwareVersion": "{version}"}}\n'
             f"REV <b>{version}</b>\n"
+            f'<span class="tl">Rev</span><b>{version}</b>\n'
         ),
     }
     for rel, content in files.items():
