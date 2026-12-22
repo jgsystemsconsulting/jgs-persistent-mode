@@ -329,3 +329,20 @@ def test_coverage_row_without_id_passes_index_check(tmp_path):
     write(base / "docs/lifecycle/5-verify/index.md",
           "# Verify index\n\n| - | Login coverage | active | [login](coverage/login.md#login-coverage) |\n")
     assert check_index(base) == []
+
+
+def test_trial_run_rules():
+    t = skill_text("skills/persistent-mode/SKILL.md")
+    phase0 = [l for l in t.splitlines() if "run the lifecycle Phase 0 checks" in l]
+    assert len(phase0) == 1 and "open no other file under `docs/lifecycle/`" in phase0[0]
+    for s in (
+        "do not count toward the cap",
+        "re-reads its own `state.md` before each lifecycle write and before publish step 1",
+        "replaces the value of `lifecycle_abandoned_by`",
+        "the taken-over line wins",
+        "whatever `next_stage` says",
+    ):
+        assert s in t, s
+    r = skill_text("skills/persistent-research/SKILL.md")
+    assert "never by listing, searching or printing the whole folder" in r
+    assert "left open by user decision" in r
