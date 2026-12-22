@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- Copyright (c) 2026 JG Systems Consulting Ltd. See LICENSE. -->
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- Source of ../persistent-loop-diagram.png. Screenshot at 1400x810. Carries no version on purpose. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Persistent loop diagram</title>
+<link rel="stylesheet" href="diagram.css">
+<style>
+body{height:810px}
+.stages{display:grid;grid-template-columns:repeat(7,1fr);gap:16px;margin-top:20px}
+.st{position:relative;border:1px solid var(--line);background:var(--panel);padding:13px;height:164px}
+.st:not(:last-child)::after{content:"";position:absolute;right:-16px;top:74px;border:6px solid transparent;border-left:9px solid var(--soft);border-right:0}
+.st.on{border-color:var(--paper)}.st.gold{border-color:var(--gold)}
+.st h3{font-size:16px;margin:7px 0}
+.st p{font-size:13.5px;line-height:1.4}
+.st .f{position:absolute;left:13px;right:13px;bottom:10px;border-top:1px solid var(--line);padding-top:8px;font:400 12.5px var(--mono);color:var(--soft)}
+svg{display:block;width:1288px;height:116px;font:400 13px 'JetBrains Mono',monospace}
+.cases{display:grid;grid-template-columns:525px 420px 1fr;gap:20px}
+.case{border:1px solid var(--line);background:var(--panel);padding:16px 18px;height:236px}
+.case.gold{border-color:var(--gold)}.case.on{border-color:var(--paper)}
+.case h3{font-size:16px;margin:6px 0 12px}
+.ln{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);background:var(--ground);padding:9px 11px;margin-bottom:8px;font:400 13px/1.3 var(--mono);color:var(--soft)}
+.ln b{color:var(--paper)}
+.done{background:var(--paper);color:#0a0a0b;font:700 17px var(--mono);letter-spacing:.12em;text-align:center;padding:12px;margin-top:10px}
+.guard{border:1px solid var(--line);background:var(--panel);margin-top:14px;padding:12px 16px;font:400 13px/1.5 var(--mono);color:var(--sub)}
+.guard b{color:var(--gold)}
+</style>
+</head>
+<body>
+<i class="tk tl"></i><i class="tk tr"></i><i class="tk bl"></i><i class="tk br"></i>
+<div class="frame"></div>
+<main>
+<div class="top"><span class="tag">FIG 01 // CONVERGENCE LOOP</span><h1>Seven-Stage Circle, Plan-Circle Re-entry, and Confirmation Gate</h1><span class="where">.persistent-mode/&lt;slug&gt;/</span></div>
+<div class="stages">
+  <div class="st"><span class="k">STAGE 01</span><h3>Elicit</h3><p>Lock acceptance criteria, constraints, and non-goals.</p><div class="f">elicit.md</div></div>
+  <div class="st"><span class="k">STAGE 02</span><h3>Research</h3><p>Gather verified paths, versions, and carried lessons.</p><div class="f">research.md</div></div>
+  <div class="st on"><span class="k">STAGE 03</span><h3>Plan</h3><p>Write EARS requirements, tasks, and check matrix.</p><div class="f">plan.md</div></div>
+  <div class="st"><span class="k">STAGE 04</span><h3>Execute</h3><p>Apply scoped changes and log every touched path.</p><div class="f">execution.md</div></div>
+  <div class="st"><span class="k">STAGE 05</span><h3>Verify</h3><p>Run every matrix check fresh and save raw logs.</p><div class="f">verification.md</div></div>
+  <div class="st gold"><span class="k gold">STAGE 06</span><h3>Review</h3><p>Fresh lenses assign F-n IDs and root causes.</p><div class="f">review-log.md</div></div>
+  <div class="st"><span class="k">STAGE 07</span><h3>Retro</h3><p>Record lessons, then evaluate the exit gate.</p><div class="f">retro.md</div></div>
+</div>
+<svg viewBox="0 0 1288 116" aria-hidden="true">
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9a968f"/></marker>
+    <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f4f2ec"/></marker>
+    <marker id="y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffc21e"/></marker>
+  </defs>
+  <g fill="none" stroke-width="1.8">
+    <path d="M85 116V3" stroke="#9a968f" stroke-dasharray="4 4" marker-end="url(#g)"/>
+    <path d="M271 116V3" stroke="#9a968f" stroke-dasharray="4 4" marker-end="url(#g)"/>
+    <path d="M457 116V3" stroke="#f4f2ec" marker-end="url(#p)"/>
+    <path d="M1180 0V36H512V114" stroke="#ffc21e" marker-end="url(#y)"/>
+    <path d="M1220 0V76H755V114" stroke="#f4f2ec" marker-end="url(#p)"/>
+  </g>
+  <g fill="#0a0a0b"><rect x="38" y="48" width="94" height="22"/><rect x="216" y="48" width="110" height="22"/><rect x="400" y="48" width="108" height="22"/><rect x="722" y="24" width="250" height="24"/><rect x="850" y="64" width="250" height="24"/></g>
+  <g text-anchor="middle"><text x="85" y="64" fill="#9a968f">elicit_gap</text><text x="271" y="64" fill="#9a968f">research_gap</text><text x="454" y="64" fill="#f4f2ec">default: Plan</text><text x="847" y="41" fill="#ffc21e">CRITICAL or MAJOR still open</text><text x="975" y="81" fill="#f4f2ec">zero CRITICAL, zero MAJOR</text></g>
+</svg>
+<div class="cases">
+  <div class="case"><span class="k">CASE B // RE-ENTRY</span><h3>Route open findings by root cause</h3>
+    <div class="ln"><b>plan_flaw, impl_bug, verify_gap</b><span>to Plan</span></div>
+    <div class="ln"><b>research_gap</b><span>to Research</span></div>
+    <div class="ln"><b>elicit_gap, or strict-full</b><span>to Elicit</span></div></div>
+  <div class="case gold"><span class="k gold">CASE A // ZERO-EDIT CONFIRMATION</span><h3>Prove convergence before DONE</h3>
+    <div class="ln"><b>1. Hash every root</b><span>SHA-256</span></div>
+    <div class="ln"><b>2. Verify, Review, Retro</b><span>no edits</span></div>
+    <div class="ln"><b>3. Hash again</b><span>drift re-enters loop</span></div></div>
+  <div class="case on"><span class="k">EXIT GATE</span><h3>Finish or polish</h3>
+    <div class="ln"><b>active</b><span>to Plan</span></div>
+    <div class="ln"><b>saturated</b><span>finish</span></div>
+    <div class="done">DONE</div></div>
+</div>
+<div class="guard"><b>STALL GUARD</b> &nbsp;same findings repeat twice, no improvement for 3 rounds, or round cap reached (default 5). Run stops as BLOCKED and asks: 3 more rounds, accept known issues, or abort.</div>
+<div class="foot"><span>Banner: <b>[Round R/M | Stage S/7 (&lt;Name&gt;) | Mode: subagent|inline | Open: C crit / M maj | Next: &lt;next&gt;]</b></span><span>JGS Persistent Mode</span></div>
+</main>
+</body>
+</html>
