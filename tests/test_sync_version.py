@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import os
 import pathlib
+import re
 import sys
 import tempfile
 import unittest
@@ -29,10 +30,8 @@ def _seed_targets(root: pathlib.Path, version: str = "1.2.3") -> dict[str, str]:
             f"v{version}. See [CHANGELOG.md]\n"
         ),
         "docs/index.html": (
-            f'{{"softwareVersion":"{version}"}}\n'
+            f'{{"softwareVersion": "{version}"}}\n'
             f"REV <b>{version}</b>\n"
-            f"Install jgs-persistent-mode ({version})\n"
-            f'<span class="tl">Rev</span><b>{version}</b>\n'
         ),
     }
     for rel, content in files.items():
@@ -80,6 +79,12 @@ class SyncVersionTests(unittest.TestCase):
             for rel, expected in originals.items():
                 actual = (root / rel).read_text(encoding="utf-8")
                 self.assertEqual(actual, expected, f"{rel} was modified despite mismatch")
+
+    def test_patterns_match_the_real_repo_files(self) -> None:
+        for rel, patterns in sync_version.TARGETS.items():
+            text = (REPO_ROOT / rel).read_text(encoding="utf-8")
+            for pattern, expected in patterns:
+                self.assertEqual(len(re.findall(pattern, text, re.M)), expected, f"{rel}: {pattern}")
 
     def test_sync_rejects_invalid_semver(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
