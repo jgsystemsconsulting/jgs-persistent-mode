@@ -1,0 +1,25 @@
+/* Copyright (c) 2026 JG Systems Consulting Ltd. See LICENSE. */
+/* SPDX-License-Identifier: MPL-2.0 */
+/* Shared look of the site diagrams. Body height is set per diagram. */
+@font-face{font-family:'JetBrains Mono';font-weight:400;src:url('../../fonts/jetbrains-mono-400.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:700;src:url('../../fonts/jetbrains-mono-700.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-weight:400;src:url('../../fonts/inter-400.woff2') format('woff2')}
+:root{--ground:#0a0a0b;--panel:#111113;--line:#2a2a2d;--paper:#f4f2ec;--sub:#d8d5cd;--soft:#9a968f;--gold:#ffc21e;--mono:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{position:relative;width:1400px;overflow:hidden;color:var(--sub);font-family:'Inter',sans-serif;background:var(--ground) repeating-linear-gradient(0deg,transparent 0 39px,#161618 39px 40px);background-image:repeating-linear-gradient(0deg,transparent 0 39px,#161618 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,#161618 39px 40px)}
+.frame{position:absolute;inset:22px;border:1px solid var(--line)}
+.tk{position:absolute;width:12px;height:12px;border:0 solid var(--paper)}
+.tl{top:17px;left:17px;border-width:2px 0 0 2px}.tr{top:17px;right:17px;border-width:2px 2px 0 0}
+.bl{bottom:17px;left:17px;border-width:0 0 2px 2px}.br{bottom:17px;right:17px;border-width:0 2px 2px 0}
+main{position:absolute;inset:46px 56px 38px}
+h1,h3,.k,.note,.where,.tag,.foot{font-family:var(--mono)}
+h1{font-size:18px;color:var(--paper)}
+h3{color:var(--paper);font-weight:700}
+.top{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.tag{border:1px solid var(--line);background:var(--panel);color:var(--gold);padding:6px 10px;font-size:13px;letter-spacing:.1em}
+.where{margin-left:auto;color:var(--soft);font-size:13px;letter-spacing:.08em}
+.k{color:var(--soft);font-size:12px;letter-spacing:.1em}
+.k.gold{color:var(--gold)}
+.note{color:var(--soft);font-size:12.5px}
+.foot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;font-size:13px;color:var(--soft)}
+.foot b{color:var(--paper)}

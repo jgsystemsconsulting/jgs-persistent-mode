@@ -45,6 +45,7 @@
     <a href="#pipeline">The loop</a>
     <a href="#reentry">Re-entry</a>
     <a href="#agents">Agents</a>
+    <a href="#documents">Documents</a>
     <a href="#install">Install</a>
     <a href="#usage">Use it</a>
     <a href="#paper">Paper</a>
@@ -165,21 +166,36 @@
   </figure>
 </div></section>
 
+<section id="documents"><div class="wrap">
+  <div class="shead"><span class="label">&sect;05 &middot; Documents</span><h2>Knowledge that outlives the run</h2></div>
+  <p class="lead" style="margin-top:1.5rem">Run checkpoints serve one task. Lifecycle documents keep what later tasks need, as committed Markdown under <code>docs/lifecycle/</code>. The feature is opt-in, and repositories without it behave as before.</p>
+  <div class="grid g2" style="margin-top:2rem">
+    <div class="cell"><h3>Opt in with one file</h3><p>Create <code>docs/lifecycle/index.md</code>, or ask a run to enable lifecycle documents. Folders and files appear only when there is real content for them.</p></div>
+    <div class="cell"><h3>Read a little, check it</h3><p>Each run is told to read at most three stage indexes and five topic files. <code>Research</code> compares those entries with the code and reports every difference.</p></div>
+    <div class="cell"><h3>Permanent IDs</h3><p>Entries such as <code>L-REQ-4</code> or <code>L-DEC-2</code> are never renumbered. A change of meaning creates a new entry and marks the old one superseded.</p></div>
+    <div class="cell"><h3>Publish after the final gate</h3><p>Test results, known issues, and lessons wait in <code>retro.md</code>. File hashes taken before and after publishing must show no other change before <code>DONE</code>.</p></div>
+  </div>
+  <figure class="figure">
+    <img src="images/lifecycle-documents-diagram.png" alt="Lifecycle document folders with their permanent IDs, and the stages that read, map, write, check, stage, and publish them" width="1400" height="640">
+    <figcaption>FIG 03. Stage folders under docs/lifecycle/, their permanent IDs, and the stage responsible for each step.</figcaption>
+  </figure>
+</div></section>
+
 <section id="install"><div class="wrap">
-  <div class="shead"><span class="label">&sect;05 &middot; Install</span><h2>Clone and install</h2></div>
+  <div class="shead"><span class="label">&sect;06 &middot; Install</span><h2>Clone and install</h2></div>
   <p class="lead" style="margin-top:1.5rem">Clone and run <code>python install.py</code> (add <code>--with-agents</code> for Claude or ZCode stage subagents, or pass <code>--agent all</code> for all six user-global hosts). Preview targets first with <code>python install.py --dry-run</code>.</p>
 </div></section>
 
 <section id="usage"><div class="wrap">
-  <div class="shead"><span class="label">&sect;06 &middot; Use it</span><h2>Invoke the loop or any stage</h2></div>
+  <div class="shead"><span class="label">&sect;07 &middot; Use it</span><h2>Invoke the loop or any stage</h2></div>
   <p class="lead" style="margin-top:1.5rem">Run <code>/persistent-mode &lt;task&gt;</code> for the full 7-stage loop, pass <code>subagent</code>/<code>inline</code> or <code>strict-full</code>, or run any stage skill standalone. Read the <a href="https://github.com/jgsystemsconsulting/jgs-persistent-mode/blob/main/docs/skill-usage.md">usage guide</a> and <a href="https://github.com/jgsystemsconsulting/jgs-persistent-mode/blob/main/docs/other-agents.md">other-agents reference</a>.</p>
 </div></section>
 
 <section id="paper"><div class="wrap">
-  <div class="shead"><span class="label">&sect;07 &middot; Paper</span><h2>ISO 15288 V-lifecycle architecture</h2></div>
-  <p class="lead" style="margin-top:1.5rem">The architectural rationale paper documents the seven-stage V-lifecycle correspondence to ISO 15288, fail-first witness checks, independent review lenses, stall bounds, and known failure modes (historical v0.2.5 snapshot).</p>
+  <div class="shead"><span class="label">&sect;08 &middot; Paper</span><h2>ISO 15288 V-lifecycle architecture</h2></div>
+  <p class="lead" style="margin-top:1.5rem">The architectural rationale paper documents the seven-stage V-lifecycle correspondence to ISO 15288, fail-first witness checks, independent review lenses, stall bounds, opt-in lifecycle documents, and known failure modes. It describes v0.4.0.</p>
   <ul class="link-list">
-    <li><a href="paper/v-lifecycle-rationale.pdf">Read the PDF (v0.2.5 snapshot)</a></li>
+    <li><a href="paper/v-lifecycle-rationale.pdf">Read the PDF (v0.4.0)</a></li>
     <li><a href="https://github.com/jgsystemsconsulting/jgs-persistent-mode/blob/main/docs/paper/v-lifecycle-rationale.tex">LaTeX source (.tex)</a></li>
     <li><a href="https://github.com/jgsystemsconsulting/jgs-persistent-mode/blob/main/docs/paper/references.bib">Bibliography (references.bib)</a></li>
   </ul>
@@ -195,7 +211,7 @@
     <div class="tcell"><span class="tl">Engine</span><b>agentskills.io SKILL.md</b></div>
     <div class="tcell"><span class="tl">Owner</span><b>JG Systems Consulting Ltd</b></div>
   </div>
-  <p class="fnote">© 2026 JG Systems Consulting Ltd. Released under the Mozilla Public License 2.0 (see LICENSE and TRADEMARKS.md). Enterprise adoption or commercial enquiries: https://labs.jgsystemsconsulting.com/licensing.html</p>
+  <p class="fnote">© 2026 JG Systems Consulting Ltd. Released under the Mozilla Public License 2.0 (see LICENSE and TRADEMARKS.md). Enterprise adoption or commercial enquiries: <a href="https://labs.jgsystemsconsulting.com/licensing.html">https://labs.jgsystemsconsulting.com/licensing.html</a></p>
 </div></footer>
 
 </body>

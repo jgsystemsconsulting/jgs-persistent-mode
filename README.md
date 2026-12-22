@@ -99,6 +99,8 @@ Or pass flags for mode, strict restarts, or custom round budgets:
 
 Repositories can opt in to lifecycle documents under `docs/lifecycle/`: committed, indexed knowledge per stage (use cases, facts, requirements, decisions, implementation map, test procedures, known issues and lessons) with permanent `L-` IDs that later runs read under a strict budget and update as work lands. Create `docs/lifecycle/index.md` to opt in, or ask a run to enable lifecycle documents. Without opt-in nothing changes. The full rules live in the `persistent-mode` skill.
 
+![Lifecycle document folders, their permanent IDs, and the stage that reads, writes, or publishes each](docs/images/lifecycle-documents-diagram.png)
+
 The pack prints live `[Round R/M | Stage S/7 | ...]` progress banners, flushes `.persistent-mode/<slug>/` checkpoints for context-compaction survival, re-enters failing rounds through `Plan` by default (`plan-circle`, routing upstream only on `elicit_gap` or `research_gap`), reuses active Stage 1-5 and 7 subagents with rewritten-artifact continuation updates while keeping Stage 6 reviewers fresh, and runs a zero-edit confirmation pass plus Stage 7 `Retro` improvement gate before `DONE`. See [docs/skill-usage.md](docs/skill-usage.md) for full workflow, stage contracts, and stall handling, and [SKILLS.md](SKILLS.md) for the skill and agent index.
 
 Five rules keep the loop honest. The fail-first witness rule makes a new check fail once on a named broken state before a pass counts, or carry a stated waiver. The finding triage rule makes Stage 4 accept, reject or defer each finding with checkable proof, and lets the next independent review round decide the rejects. The progress-based stall rule tracks the best open counts seen so far and stops the loop after three rounds with no improvement, and its different-fix rule makes a returning finding get reproduced and then fixed another way. The read-only status rule adds a short status report that writes nothing, a closing green, yellow or red light on the final report, and a Phase 0 echo of the parsed arguments. The resume reconciliation rule logs edits that an interrupted stage left unrecorded, without discarding any work.
@@ -107,7 +109,7 @@ If any shipped `persistent-*` skill blocks an outcome on a repository, run `/per
 
 ## Rationale Paper
 
-The architectural rationale for the seven-stage V-lifecycle model, its ISO 15288 process mapping, convergence guarantees, and epistemic boundaries is documented in [docs/paper/v-lifecycle-rationale.pdf](docs/paper/v-lifecycle-rationale.pdf) (LaTeX source in [docs/paper/v-lifecycle-rationale.tex](docs/paper/v-lifecycle-rationale.tex), references in [docs/paper/references.bib](docs/paper/references.bib), and TikZ figures under `docs/paper/figures/`).
+The architectural rationale for the seven-stage V-lifecycle model, its ISO 15288 process mapping, opt-in lifecycle documents, convergence guarantees, and epistemic boundaries is documented in [docs/paper/v-lifecycle-rationale.pdf](docs/paper/v-lifecycle-rationale.pdf) (LaTeX source in [docs/paper/v-lifecycle-rationale.tex](docs/paper/v-lifecycle-rationale.tex), references in [docs/paper/references.bib](docs/paper/references.bib), and TikZ figures under `docs/paper/figures/`).
 
 ## Licence
 

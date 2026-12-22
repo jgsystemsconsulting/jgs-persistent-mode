@@ -1,5 +1,5 @@
 % Copyright (c) 2026 JG Systems Consulting Ltd. See LICENSE.
-% SPDX-License-Identifier: MIT
+% SPDX-License-Identifier: MPL-2.0
 
 \begin{figure*}[t]
 \centering
@@ -34,7 +34,7 @@
 % Case A confirmation checks below y = 0.9
 \node[gate] (fpcheck) at (0.3, -0.75) {Fingerprint\\ equal?};
 \node[gate] (impr) at (0.3, -2.35) {\texttt{improvement\_status}\\$==$ \texttt{saturated}?};
-\node[term] (done) at (4.3, -2.35) {\textbf{DONE [Green]}\\ (or \texttt{active} $\rightarrow$ Plan)};
+\node[term] (done) at (4.3, -2.35) {\textbf{DONE [Green]}\\ (or \texttt{active} $\rightarrow$ Plan)\\ Opt-in: publish close-out first};
 
 % Case B (CRIT/MAJ > 0) below critgate
 \node[gate] (stall) at (8.4, -1.2) {\texttt{round $\ge$ max}, \texttt{repeat $\ge$ 2},\\or \texttt{no\_improve $\ge$ 3}?};
@@ -65,6 +65,6 @@
 
 \end{tikzpicture}%
 }
-\caption{The \texttt{/persistent-mode} (v0.2.5) convergence and re-entry state machine. Stage~6 routes through Stage~7 (\emph{Retro}) prior to Case~A and Case~B evaluation; Case~A checks \texttt{review\_mode} independence before SHA-256 fingerprint confirmation; Case~B applies both \texttt{repeat\_count} and \texttt{rounds\_since\_improvement} stall gates before re-entering the left leg.}
+\caption{The \texttt{/persistent-mode} (\packversion{}) convergence and re-entry state machine. Stage~6 routes through Stage~7 (\emph{Retro}) prior to Case~A and Case~B evaluation; Case~A checks \texttt{review\_mode} independence before SHA-256 fingerprint confirmation; Case~B applies both \texttt{repeat\_count} and \texttt{rounds\_since\_improvement} stall gates before re-entering the left leg.}
 \label{fig:state-machine}
 \end{figure*}

@@ -1,0 +1,44 @@
+% Copyright (c) 2026 JG Systems Consulting Ltd. See LICENSE.
+% SPDX-License-Identifier: MPL-2.0
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  doc/.style={rectangle, rounded corners=3pt, draw=black!80, fill=blue!6, thick, minimum width=2.45cm, minimum height=1.5cm, align=center, font=\scriptsize},
+  close/.style={rectangle, rounded corners=3pt, draw=orange!70!black, fill=orange!10, thick, minimum width=2.45cm, minimum height=1.5cm, align=center, font=\scriptsize},
+  stp/.style={rectangle, rounded corners=3pt, draw=black!80, fill=green!7, thick, minimum width=3.1cm, minimum height=1.35cm, align=center, font=\scriptsize},
+  pub/.style={rectangle, rounded corners=3pt, draw=orange!70!black, fill=orange!10, thick, minimum width=3.1cm, minimum height=1.35cm, align=center, font=\scriptsize},
+  arr/.style={->, >=Latex, thick, black!80},
+  parr/.style={->, >=Latex, thick, orange!70!black}
+]
+\node[doc] (d1) at (0, 3.2) {\textbf{\texttt{1-elicit/}}\\ Use cases, actors, scope\\ \texttt{L-UC}, \texttt{L-ACT}, \texttt{L-SCP}};
+\node[doc] (d2) at (3.0, 3.2) {\textbf{\texttt{2-research/}}\\ Facts, unknowns\\ \texttt{L-RES}};
+\node[doc] (d3) at (5.9, 3.2) {\textbf{\texttt{3-plan/}}\\ Requirements, decisions\\ \texttt{L-REQ}, \texttt{L-DEC}};
+\node[doc] (d4) at (8.8, 3.2) {\textbf{\texttt{4-execute/}}\\ Implementation map\\ \texttt{L-IMP}};
+\node[doc] (d5) at (11.6, 3.2) {\textbf{\texttt{5-verify/}}\\ Strategy, procedures\\ \texttt{L-TST}};
+\node[close] (d6) at (14.7, 3.2) {\textbf{\texttt{5-verify/}}\\ \textbf{\texttt{coverage/}}\\ Results per procedure};
+\node[close] (d7) at (17.4, 3.2) {\textbf{\texttt{6-review/}}\\ Known issues\\ \texttt{L-KI}};
+\node[close] (d8) at (20.1, 3.2) {\textbf{\texttt{7-retro/}}\\ Lessons\\ \texttt{L-LES}};
+\node[draw=black!55, dashed, rounded corners=4pt, inner sep=6pt, fit=(d1)(d5)] (work) {};
+\node[draw=orange!70!black, dashed, rounded corners=4pt, inner sep=6pt, fit=(d6)(d8)] (closeout) {};
+\node[above=2pt of work, font=\footnotesize] {Working content in \texttt{docs/lifecycle/}, written by Stage~4 only};
+\node[above=2pt of closeout, font=\footnotesize] {Close-out content, written by the publish step only};
+\node[stp] (s1) at (0.3, 0) {\textbf{Stages 1 and 2: Read}\\ Top index, $\le 3$ stage\\ indexes, $\le 5$ topic files};
+\node[stp] (s2) at (4.2, 0) {\textbf{Stage 3: Map}\\ \texttt{REQ-n} to \texttt{L-REQ-n}\\ table in \texttt{plan.md}};
+\node[stp] (s3) at (8.1, 0) {\textbf{Stage 4: Write}\\ Entry and index row\\ in the same edit};
+\node[stp] (s4) at (12.0, 0) {\textbf{Stages 5 and 6: Check}\\ Index check, then review\\ of the document diff};
+\node[stp] (s5) at (15.9, 0) {\textbf{Stage 7: Stage payload}\\ Held in \texttt{retro.md}\\ until the final gate};
+\node[pub] (s6) at (19.8, 0) {\textbf{Publish, then DONE}\\ Manifest, write, manifest;\\ any mismatch blocks DONE};
+\draw[arr] (work.south -| s1.north) -- node[right, font=\scriptsize] {Drift check} (s1.north);
+\draw[arr] (s1) -- (s2);
+\draw[arr] (s2) -- (s3);
+\draw[arr] (s3) -- (s4);
+\draw[arr] (s4) -- (s5);
+\draw[arr] (s5) -- (s6);
+\draw[arr] (s3.north) -- node[right, font=\scriptsize] {Create, update, supersede} (work.south -| s3.north);
+\draw[parr] (s6.north) -- node[left, font=\scriptsize] {Staged entries only} (closeout.south -| s6.north);
+\end{tikzpicture}%
+}
+\caption{Opt-in lifecycle documents in \texttt{jgs-persistent-mode} (\packversion{}). The upper row shows the committed folders and their permanent identifiers. The lower row shows the stage that reads, maps, writes, checks, or publishes them. Close-out content reaches \texttt{docs/lifecycle/} only after the terminal gate decision.}
+\label{fig:lifecycle-docs}
+\end{figure*}

@@ -7,6 +7,13 @@ All notable changes to jgs-persistent-mode will be documented here. The format f
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Rationale paper describes v0.4.0. It adds a section and figure on lifecycle documents, covers their cost and limits, and names the MPL-2.0 licence.
+- Landing page and README explain lifecycle documents with a new diagram. The loop diagram shows the three-round stall rule, and both diagrams now have HTML sources under `docs/images/src/`.
+
 ## [0.4.0] - 2026-12-22
 ### Added
 - Opt-in lifecycle documents under `docs/lifecycle/`: one indexed set per stage (use cases, research facts, requirements, decisions, implementation map, test procedures, known issues, lessons) with permanent `L-` IDs, lazy creation and topic files split at 300 lines or 15 entries. A repository opts in by creating `docs/lifecycle/index.md`, or by asking a run to enable lifecycle documents (recorded as an acceptance criterion); without opt-in, behaviour is unchanged from 0.3.0.
