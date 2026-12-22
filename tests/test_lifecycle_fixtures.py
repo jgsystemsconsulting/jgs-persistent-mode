@@ -1,0 +1,185 @@
+"""Fixture simulations for the lifecycle document rules.
+
+These tests simulate the spec mechanics (index integrity, ID allocation,
+gate manifest comparison) on small fixture trees. They prove the rules are
+coherent and give later tasks fail-first witnesses. They do not prove an
+agent follows the skill prose; the integration scenario runs cover that.
+"""
+import hashlib
+import pathlib
+import re
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+WRITE_SET = (
+    "docs/lifecycle/5-verify/coverage/",
+    "docs/lifecycle/6-review/",
+    "docs/lifecycle/7-retro/",
+    "docs/lifecycle/5-verify/index.md",
+    "docs/lifecycle/6-review/index.md",
+    "docs/lifecycle/7-retro/index.md",
+    "docs/lifecycle/index.md",
+)
+
+EXPECTED_EOL = {
+    "skills/persistent-mode/SKILL.md": "LF",
+    "skills/persistent-elicit/SKILL.md": "CRLF",
+    "skills/persistent-research/SKILL.md": "CRLF",
+    "skills/persistent-plan/SKILL.md": "CRLF",
+    "skills/persistent-execute/SKILL.md": "CRLF",
+    "skills/persistent-verify/SKILL.md": "CRLF",
+    "skills/persistent-review/SKILL.md": "LF",
+    "skills/persistent-retro/SKILL.md": "LF",
+    "agents/pm-elicit.md": "CRLF",
+    "agents/pm-research.md": "CRLF",
+    "agents/pm-plan.md": "LF",
+    "agents/pm-execute.md": "LF",
+    "agents/pm-verify.md": "LF",
+    "agents/pm-review.md": "CRLF",
+    "agents/pm-retro.md": "LF",
+    "SKILLS.md": "CRLF",
+    "docs/skill-usage.md": "CRLF",
+    "README.md": "LF",
+    "CHANGELOG.md": "LF",
+    "docs/index.html": "LF",
+}
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
+def entry(eid, title, status="active", extra="", body="Body text."):
+    return f"## {eid}: {title}\nstatus: {status}\nsource: run fixture, REQ-1, 2026-12-22\nlinks: none\n{extra}\n{body}\n"
+
+
+def make_tree(base, rows_extra=""):
+    write(base / "docs/lifecycle/index.md", "# Lifecycle\n- [plan](3-plan/index.md)\n")
+    write(base / "docs/lifecycle/3-plan/requirements/login.md",
+          "# Login\n\n" + entry("L-REQ-1", "Login with password")
+          + "\n" + entry("L-REQ-2", "Session expires", status="superseded", extra="superseded-by: L-REQ-1\n"))
+    write(base / "docs/lifecycle/3-plan/index.md",
+          "# Plan index\n\n| ID | Title | Status | Link |\n| --- | --- | --- | --- |\n"
+          "| L-REQ-1 | Login with password | active | [login](requirements/login.md) |\n"
+          "| L-REQ-2 | Session expires | superseded | [login](requirements/login.md) |\n" + rows_extra)
+    return base
+
+
+def check_index(base):
+    """Simulate the Verify index check. Returns a list of error strings."""
+    errors = []
+    seen = {}
+    lc = base / "docs/lifecycle"
+    for idx in sorted(lc.glob("*/index.md")):
+        stage_ids = {}
+        for topic in sorted(idx.parent.rglob("*.md")):
+            if topic == idx:
+                continue
+            for m in re.finditer(r"^## (L-[A-Z]+-\d+): (.+)$", topic.read_text(encoding="utf-8"), re.M):
+                eid, title = m.group(1), m.group(2).strip()
+                if eid in seen:
+                    errors.append(f"duplicate ID {eid}")
+                seen[eid] = (topic, title)
+                stage_ids[eid] = title
+        rows = re.findall(r"^\| (L-[A-Z]+-\d+) \| ([^|]+) \|", idx.read_text(encoding="utf-8"), re.M)
+        for eid, title in rows:
+            if eid not in stage_ids:
+                errors.append(f"row without entry {eid}")
+            elif stage_ids[eid] != title.strip():
+                errors.append(f"title mismatch {eid}")
+        row_ids = {r[0] for r in rows}
+        for eid in stage_ids:
+            if eid not in row_ids:
+                errors.append(f"entry without row {eid}")
+    for eid, (topic, _title) in seen.items():
+        block = topic.read_text(encoding="utf-8")
+        for m in re.finditer(r"^superseded-by: (L-[A-Z]+-\d+)$", block, re.M):
+            if m.group(1) not in seen:
+                errors.append(f"superseded target missing {m.group(1)}")
+    return errors
+
+
+def next_id(index_text, prefix):
+    nums = [int(n) for n in re.findall(rf"\| {re.escape(prefix)}-(\d+) \|", index_text)]
+    return f"{prefix}-{(max(nums) + 1) if nums else 1}"
+
+
+def manifest(base):
+    out = {}
+    for p in sorted(base.rglob("*")):
+        if p.is_file() and ".persistent-mode" not in p.parts:
+            out[p.relative_to(base).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return out
+
+
+def publish_errors(before, after, payload_paths):
+    errors = []
+    for path in before:
+        if path not in after:
+            errors.append(f"deleted {path}")
+    for path, digest in after.items():
+        if before.get(path) == digest:
+            continue
+        if not any(path == w or path.startswith(w) for w in WRITE_SET):
+            errors.append(f"outside write set {path}")
+        elif path not in payload_paths:
+            errors.append(f"not payload-named {path}")
+    return errors
+
+
+def test_clean_fixture_passes_index_check(tmp_path):
+    assert check_index(make_tree(tmp_path)) == []
+
+
+def test_broken_row_fails_index_check(tmp_path):
+    errors = check_index(make_tree(tmp_path, "| L-REQ-9 | Ghost | active | [x](requirements/login.md) |\n"))
+    assert any("L-REQ-9" in e for e in errors)
+
+
+def test_duplicate_id_fails(tmp_path):
+    base = make_tree(tmp_path)
+    write(base / "docs/lifecycle/3-plan/requirements/other.md", "# Other\n\n" + entry("L-REQ-1", "Copy"))
+    assert any("duplicate" in e for e in check_index(base))
+
+
+def test_allocation_never_reuses_retired_number(tmp_path):
+    base = make_tree(tmp_path)
+    text = (base / "docs/lifecycle/3-plan/index.md").read_text(encoding="utf-8")
+    assert next_id(text, "L-REQ") == "L-REQ-3"
+    assert next_id(text, "L-DEC") == "L-DEC-1"
+
+
+def test_publish_outside_write_set_fails(tmp_path):
+    base = make_tree(tmp_path)
+    before = manifest(base)
+    write(base / "docs/lifecycle/3-plan/requirements/login.md", "# Changed\n")
+    after = manifest(base)
+    errors = publish_errors(before, after, set())
+    assert any("outside write set" in e for e in errors)
+
+
+def test_publish_deletion_fails(tmp_path):
+    base = make_tree(tmp_path)
+    before = manifest(base)
+    (base / "docs/lifecycle/6-review").mkdir(parents=True, exist_ok=True)
+    (base / "docs/lifecycle/index.md").unlink()
+    after = manifest(base)
+    assert any("deleted" in e for e in publish_errors(before, after, set()))
+
+
+def test_publish_payload_named_closeout_passes(tmp_path):
+    base = make_tree(tmp_path)
+    before = manifest(base)
+    target = "docs/lifecycle/6-review/risks.md"
+    write(base / target, "# Risks\n\n" + entry("L-KI-1", "Slow login"))
+    after = manifest(base)
+    assert publish_errors(before, after, {target}) == []
+
+
+def test_edit_targets_keep_line_endings():
+    for rel, want in EXPECTED_EOL.items():
+        raw = (ROOT / rel).read_bytes()
+        got = "CRLF" if b"\r\n" in raw else "LF"
+        assert got == want, f"{rel}: {got} != {want}"
+        assert raw.count(b"\r") == raw.count(b"\r\n"), f"{rel}: mixed endings"
