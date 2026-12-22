@@ -252,3 +252,10 @@ def test_writing_stage_skills_state_only_their_duty():
     assert "## Lifecycle close-out" in t and "not new authorship" in t
     for s in (x, v, r, t):
         assert "Lifecycle documents section of `persistent-mode`" in s
+
+
+def test_agent_mirrors_carry_one_lifecycle_line():
+    for a in ("pm-elicit", "pm-research", "pm-plan", "pm-execute", "pm-verify", "pm-review", "pm-retro"):
+        t = skill_text(f"agents/{a}.md")
+        assert t.count("Lifecycle (enabled runs only):") == 1, a
+        assert "Lifecycle documents section of `persistent-mode`" in t, a
