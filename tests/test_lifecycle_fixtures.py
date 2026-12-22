@@ -183,3 +183,29 @@ def test_edit_targets_keep_line_endings():
         got = "CRLF" if b"\r\n" in raw else "LF"
         assert got == want, f"{rel}: {got} != {want}"
         assert raw.count(b"\r") == raw.count(b"\r\n"), f"{rel}: mixed endings"
+
+
+def skill_text(rel):
+    return (ROOT / rel).read_bytes().decode("utf-8")
+
+
+def test_orchestrator_carries_lifecycle_section_and_fields():
+    t = skill_text("skills/persistent-mode/SKILL.md")
+    for s in (
+        "## Lifecycle documents (opt-in)",
+        "Route P",
+        "Route R",
+        "- lifecycle_published: none",
+        "lifecycle_abandoned_by: <this slug>, <date>",
+        "at most 3 stage indexes and at most 5 topic files",
+        "strictly data",
+        "writes no lifecycle fields",
+        "never conclude disabled from the missing index alone",
+    ):
+        assert s in t, s
+    assert t.count("## Lifecycle documents (opt-in)") == 1
+
+
+def test_no_em_dash_in_skills():
+    for p in sorted((ROOT / "skills").glob("*/SKILL.md")):
+        assert chr(0x2014) not in p.read_bytes().decode("utf-8"), p
