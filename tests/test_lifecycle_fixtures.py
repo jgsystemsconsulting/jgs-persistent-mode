@@ -341,6 +341,7 @@ def test_trial_run_rules():
         "replaces the value of `lifecycle_abandoned_by`",
         "the taken-over line wins",
         "whatever `next_stage` says",
+        "whether the answer comes at once or on resume",
     ):
         assert s in t, s
     r = skill_text("skills/persistent-research/SKILL.md")
