@@ -22,7 +22,7 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
 % Release this paper describes. Change it only after checking the text against that release.
-\newcommand{\packversion}{v0.5.0}
+\newcommand{\packversion}{v0.6.0}
 
 \begin{document}
 
@@ -41,6 +41,7 @@ This paper states the architectural rationale for \texttt{jgs-persistent-mode} (
 Stage~1 (\emph{Elicit}), Stage~2 (\emph{Research}), and Stage~3 (\emph{Plan}) decompose user intent on the left leg, while Stage~4 (\emph{Execute}) implements edits at the vertex.
 Stage~5 (\emph{Verify}) and Stage~6 (\emph{Review}) execute tests and independent inspections on the right leg, and Stage~7 (\emph{Retro}) routes defects or closes the run.
 Four prompt-level mechanisms govern the loop, namely immutable \texttt{AC-n} acceptance identifiers linked to EARS requirements (\texttt{REQ-n}) and pre-declared assertion oracles with fail-first witnesses.
+On multi-task subagent runs, Stage~4 runs parent-orchestrated, dependency-respecting, disjoint-file parallel waves guarded by per-path content digests and followed by one sequential Lifecycle wave (\texttt{Wave L}), while single-task and non-dispatch runs keep zero-overhead single-worker execution.
 Stage~6 adds uncached multi-lens inspection with persistent triage, paired with a SHA-256 zero-edit confirmation pass and a progress-based stall gate.
 A default-on set of hybrid lifecycle master documents, committed under \texttt{docs/lifecycle/} with 14 permanent identifier namespaces and explicit opt-out, carries verified requirements, architecture, UX, research, and test knowledge from one run to the next.
 This rationale builds no controlled benchmark; it establishes structural correspondence with systems engineering standards and states explicit limits on prompt adherence, shared model weights, dispatch cost, and two-tier host isolation.
@@ -76,7 +77,7 @@ Deterministic release-gate scripts (\texttt{scripts/check\_release.py}) validate
 Four contributions follow from this design.
 First, Section~III maps the seven stage skills onto the ISO~15288 V-lifecycle, marks where automated verification stops short of human operational validation, and defines the default-on hybrid lifecycle master documents that outlive a run.
 Second, Section~IV details the traceability controls and cross-stage rules (fail-first witnesses, persistent triage, progress-based stall gating, status lights, and resume reconciliation) alongside their bypass vectors.
-Third, Section~V separates portable plain-text conventions (\texttt{AD-1} to \texttt{AD-4} and \texttt{AD-6} to \texttt{AD-14}) from repository packaging (\texttt{AD-5}, \texttt{install.py}, and \texttt{scripts/check\_release.py}) and classifies seven host adapters by subagent capability.
+Third, Section~V separates portable plain-text conventions (\texttt{AD-1} to \texttt{AD-4} and \texttt{AD-6} to \texttt{AD-17}) from repository packaging (\texttt{AD-5}, \texttt{install.py}, and \texttt{scripts/check\_release.py}) and classifies seven host adapters by subagent capability.
 Fourth, Section~VI states the dispatch cost floor, structured validity threats, and an empirical pilot protocol.
 
 \section{Lifecycle Foundations and Prior Agentic Systems}
@@ -174,8 +175,8 @@ Table~\ref{tab:stage-mapping} lists the ISO~15288 process correspondence, artefa
 \midrule
 1. Elicit\\ (\texttt{/persistent-elicit}) & Left leg (top), Stakeholder Needs & Stakeholder Needs \& Requirements Definition (6.4.2) & \texttt{elicit.md} & Locked Goal, Non-Goals, Constraints, measurable \texttt{AC-n} IDs, empty Open Questions. \\
 2. Research\\ (\texttt{/persistent-research}) & Left leg (upper-mid), Domain Grounding & System Analysis (6.4.6) / Context Grounding & \texttt{research.md} & Exact file path and line facts, concrete check commands, \texttt{retro.md} carry-forwards, resolved \texttt{research\_gap}s. \\
-3. Plan\\ (\texttt{/persistent-plan}) & Left leg (lower), Specification & System Requirements (6.4.3), Architecture (6.4.4) \& Design Definition (6.4.5) & \texttt{plan.md} & Numbered \texttt{REQ-n} (EARS if $>3$), matrix with \texttt{AC Ref}, \texttt{Level}, \texttt{Oracle / Assertion}, \texttt{Check}, boundary rules, witness broken states. \\
-4. Execute\\ (\texttt{/persistent-execute}) & Vertex, Realisation & Implementation (6.4.7) \& pre-Integration assembly & \texttt{execution.md} & Scoped tasks and \texttt{F-n} fixes written; touched paths and \texttt{triage} proof lines logged (or \texttt{abort\_reentry}). \\
+3. Plan\\ (\texttt{/persistent-plan}) & Left leg (lower), Specification & System Requirements (6.4.3), Architecture (6.4.4) \& Design Definition (6.4.5) & \texttt{plan.md} & Numbered \texttt{REQ-n} (EARS if $>3$), tasks with \texttt{Files:} and acyclic \texttt{Depends on:}, matrix with \texttt{AC Ref}, \texttt{Level}, \texttt{Oracle / Assertion}, \texttt{Check}, witness broken states. \\
+4. Execute\\ (\texttt{/persistent-execute}) & Vertex, Realisation & Implementation (6.4.7) \& pre-Integration assembly & \texttt{execution.md} & Path~(a) disjoint waves + content-digest guard + \texttt{Wave L} (or Path~(b)); touched paths and \texttt{triage} proof lines logged (or \texttt{abort\_reentry}). \\
 5. Verify\\ (\texttt{/persistent-verify}) & Right leg (lower), Verification & Integration (6.4.8) \& Verification (6.4.9); \texttt{Acceptance} proxy for Validation (6.4.11) & \texttt{verification.md} & Fresh command runs on current worktree; unchanged \texttt{AC Ref} and \texttt{Level}; oracle match and witness FAIL (or waiver). \\
 6. Review\\ (\texttt{/persistent-review}) & Right leg (upper), Inspection Audit & Independent Verification Inspection (6.4.9) \& Quality Assurance (6.3.8) & \texttt{review-log.md} & Multi-lens audit; bidirectional trace, level, and oracle/witness checks; \texttt{F-n} IDs, root causes, \texttt{blocking\_signature}. \\
 7. Retro\\ (\texttt{/persistent-retro}) & Spiral Closure & Project Assessment \& Control (6.3.2) \& Knowledge Management (6.2.6) & \texttt{retro.md} & Concise ($\le 25$ lines/round) \texttt{lesson\_carry\_forward}, \texttt{improvement\_status}, and \texttt{pack\_defect\_detected}. \\
@@ -202,6 +203,7 @@ Each \texttt{REQ-n} enters a five-column Verification Matrix recording \texttt{R
 Every requirement links to one \texttt{AC-n} or to \texttt{Constraint}, classifies verification depth as \texttt{Unit}, \texttt{Integration}, \texttt{System}, or \texttt{Acceptance}, and declares expected inputs, outputs, or invariants before any test file exists.
 Vague assertions such as ``works'' fail the Stage~3 exit gate.
 Any check added during the run must also name a broken state that makes the check fail, creating a falsifiable negative control before coding starts.
+Each ordered task in \texttt{plan.md} also declares a non-empty \texttt{Files:} allowlist (forbidding \texttt{docs/lifecycle/}, \texttt{.persistent-mode/}, and ancestor directory prefixes such as \texttt{docs/}) and an acyclic \texttt{Depends on:} edge list (serialising shared lockfile, migration, build, or fixture work and naming owned \texttt{F-n} IDs on re-entry rounds).
 
 Stage~3 departs intentionally from Fagan's pre-code $I_0$/$I_1$ inspections~\cite{fagan1976inspections} and Parnas and Weiss's pre-implementation active design reviews~\cite{parnas1987active}.
 Planning uses a self-checked exit gate and defers independent inspection to Stage~6 to avoid an extra multi-agent review pass before implementation.
@@ -210,6 +212,12 @@ Planning uses a self-checked exit gate and defers independent inspection to Stag
 
 Stage~4 (\emph{Execute}, \texttt{/persistent-execute}) implements ISO~15288 Implementation (6.4.7) at the bottom vertex of the V-model.
 The stage writes ordered tasks and routed \texttt{CRITICAL} or \texttt{MAJOR} fixes within \texttt{plan.md} scope and logs every modified path in \texttt{execution.md}.
+Mirroring Stage~6's dual-path design, Stage~4 selects \emph{Path~(a)} whenever \texttt{execution\_mode} is \texttt{subagent}, host dispatch is available, and \texttt{plan.md} defines two or more tasks (\texttt{AD-15} to \texttt{AD-17}).
+Under Path~(a), the parent orchestrator validates the task DAG, packs normalised pairwise-disjoint tasks (forward slashes, Windows casefold, ancestor/descendant directory prefixes) into topological waves capped by \texttt{max-parallel=N} (1 to 6, default 3; \texttt{1} forces sequential per-task subagents), and dispatches each task in a wave to a fresh, dispatch-free \texttt{pm-execute} worker confined to its \texttt{Files:} allowlist and targeted checks.
+Before and after each wave, the parent records \texttt{git status -{}-porcelain -uall} paths plus per-path content digests (and \texttt{.persistent-mode/<slug>/*} digests); any stray edit or wave collision halts later waves and triggers \texttt{abort\_reentry: plan\_flaw}.
+On any worker abort or guard failure, the orchestrator drains in-flight siblings in the current wave rather than killing workers mid-edit, halts later waves, logs all touched paths and the highest-upstream reason (\texttt{elicit\_gap} $>$ \texttt{research\_gap} $>$ \texttt{plan\_flaw}), and merges clean waves into \texttt{execution.md} while checkpointing \texttt{execute\_dispatch} and \texttt{execute\_completed\_tasks} in \texttt{state.md}.
+Once all code waves succeed, an enabled lifecycle run dispatches one final sequential \texttt{pm-execute} Lifecycle wave (\texttt{Wave L}) whose edits are guarded strictly to \texttt{docs/lifecycle/**} plus \texttt{plan.md} ID back-fill so \texttt{L-*} allocation stays single-writer.
+Single-task plans, lifecycle-only plans, \texttt{inline} runs, and Tier~2 non-dispatch hosts automatically fall back to \emph{Path~(b)} single-worker sequential execution with zero wave overhead.
 Links trace between \texttt{plan.md} tasks and \texttt{verification.md} checks; source code files carry no per-line \texttt{REQ-n} annotations.
 Stage~4 never certifies completion.
 When implementation exposes a broken assumption or missing requirement, Stage~4 stops editing and reverts only its own new edits from per-root baseline patches without touching \texttt{baseline\_dirty} files.
@@ -235,7 +243,7 @@ Operational validation rests on Stage~5 \texttt{Acceptance} proxies and human op
 When subagents are available, the orchestrator runs Path~(a) with two or more parallel reviewers covering correctness, regression risk, and security boundaries, or Path~(b) with one isolated \texttt{pm-review} agent running all three lenses.
 Both paths set \texttt{review\_mode} to \texttt{independent}.
 Hosts lacking subagents fall back to \texttt{fallback\_direct} or \texttt{inline}, which gates completion on explicit operator consent.
-Reviewers audit bidirectional \texttt{AC-n} $\leftrightarrow$ \texttt{REQ-n} trace coverage, real cross-boundary test depth, and oracle fidelity.
+Reviewers audit bidirectional \texttt{AC-n} $\leftrightarrow$ \texttt{REQ-n} trace coverage, real cross-boundary test depth, oracle fidelity, and (on Path~(a) runs) task-graph \texttt{Files:}/\texttt{Depends on:} boundaries plus merged \texttt{execution.md} wave cleanliness (\texttt{stray\_edit}, \texttt{wave\_collision}, and open \texttt{F-n} \texttt{triage:} coverage).
 Each \texttt{CRITICAL} or \texttt{MAJOR} finding receives a stable \texttt{F-n} ID and a root cause from \texttt{elicit\_gap}, \texttt{research\_gap}, \texttt{plan\_flaw}, \texttt{impl\_bug}, or \texttt{verify\_gap}.
 
 \subsection{Spiral Closure, Progress Stall, and Zero-Edit Confirmation}
@@ -285,7 +293,7 @@ Stage~2 compares affected topic entries and master-document claims with the code
 It classifies each difference as a missing implementation, an intentional deviation, or an unexplained deviation, and unexplained deviations go to the operator.
 
 \emph{Writing has one owner per stage and one run per repository root.}
-Stage~4 writes the working master documents (including \texttt{test-procedure.md} non-result sections and Master VCRM columns~1 to~4), stage~1 to~4 topics, stage~5 strategy and procedures, and stage indexes in the same edit.
+Stage~4 writes the working master documents (including \texttt{test-procedure.md} non-result sections and Master VCRM columns~1 to~4), stage~1 to~4 topics, stage~5 strategy and procedures, and stage indexes in the same edit (serialised into the final sequential \texttt{Wave L} after all code waves pass on Path~(a) runs so parallel code workers never race on \texttt{L-*} ID allocation).
 Stage~5 runs a 10-point check covering index rows, headings, anchors, links, master-document compactness, the UX presence invariant, and scoped VCRM coverage (\texttt{AD-10}).
 When another enabled run is still open on the same root, the new run defers its lifecycle writes unless the operator marks the older run abandoned (\texttt{AD-11}).
 
@@ -348,6 +356,7 @@ Prompt non-compliance & LLM skips markdown schema, hash, or table invariants und
 Silent scope creep \& false completion & Unrequested features or unverified last-minute edits before DONE. & Closed \texttt{AC Ref} domain (\texttt{AC-n} or named \texttt{Constraint}); zero-edit SHA-256 pass; resume reconciliation. & \texttt{Constraint} lacks \texttt{CON-n} IDs; \texttt{.persistent-mode/} files excluded from hash; external env unhashed; \texttt{.venv/}/\texttt{node\_modules/} hash drift. \\
 Infinite fix \& oscillation loops & Identical or oscillating patches fail across rounds. & Stable \texttt{F-n} \texttt{repeat\_count $\ge$ 2}, \texttt{best\_open} / \texttt{rounds\_since\_improvement $\ge$ 3}, \texttt{different-fix} rule, \texttt{BLOCKED} gate. & Operator fatigue at \texttt{BLOCKED} gates can induce premature \texttt{Accept known issues} (\texttt{Yellow} light). \\
 Knowledge loss \& stale documents & Later runs repeat research, or trust documents that no longer match the code. & Default-on hybrid \texttt{docs/lifecycle/} master docs + 14 \texttt{L-} namespaces, Stage~2 drift check, Stage~5 10-point/VCRM check, Stage~6 read-cap audit, gate-copy close-out publish. & Read-cap audit is retrospective at Stage~6; untouched entries outside scope can still drift unnoticed; the single-writer rule uses no lock. \\
+Parallel write collisions \& stray edits & Concurrent Stage~4 workers overwrite sibling files, race on \texttt{L-*} IDs, or leave partial edits after abort. & Parent-scheduled disjoint normalised \texttt{Files:} waves ($\le$\,\texttt{max-parallel}), pre/post content-digest guard, drain-current-wave abort, sequential \texttt{Wave L}, Path~(b) fallback. & Prompt-enforced worker allowlist during flight (caught deterministically post-wave); undeclared shared ports/temp DBs can flake; hard host crashes require resume reconciliation. \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -386,7 +395,7 @@ Those checks remain prompt-mediated table audits, distinct from containerised te
 
 Liu et al.~\cite{liu2024lost} established that LLM retrieval accuracy drops for facts buried in the middle of long context windows.
 Fig.~\ref{fig:context-isolation} shows how \texttt{jgs-persistent-mode} externalises working state to counter this decay.
-Heavy stage reasoning runs inside subagents on capable hosts.
+Heavy stage reasoning runs inside subagents on capable hosts, and Path~(a) Stage~4 dispatches fresh per-task workers per wave to prevent cross-task context bleed while checkpointing \texttt{execute\_dispatch} and \texttt{execute\_completed\_tasks} for between-wave compaction recovery (with mid-wave crashes routed through resume reconciliation).
 Stage outputs flush to disk under \texttt{.persistent-mode/<slug>/} with a 15-line return cap, and logs above 50 lines move to \texttt{verify-round-<N>.log}.
 Self-edits to skill or agent files invalidate affected \texttt{stage\_agents} handles, while compacted or resumed runs re-read every stage file strictly as data.
 Prompt-level data delimiters limit accidental directive bleed, yet they do not form a security sandbox against adversarial prompt injection in fetched web docs or third-party repositories.
@@ -406,12 +415,12 @@ To catch semantic oscillation when fresh reviewers renumber findings, the orches
 \section{Markdown Architecture and Two-Tier Host Packaging}
 
 Enterprise V-model governance typically requires heavyweight ALM databases and XML interchange schemas whose setup cost dwarfs everyday software tasks.
-\texttt{jgs-persistent-mode} separates \emph{portable plain-text lifecycle principles} (\texttt{AD-1} to \texttt{AD-4} and \texttt{AD-6} to \texttt{AD-14}) from \emph{repository-specific packaging mechanics} (\texttt{AD-5}, \texttt{install.py}, and \texttt{scripts/check\_release.py}).
+\texttt{jgs-persistent-mode} separates \emph{portable plain-text lifecycle principles} (\texttt{AD-1} to \texttt{AD-4} and \texttt{AD-6} to \texttt{AD-17}) from \emph{repository-specific packaging mechanics} (\texttt{AD-5}, \texttt{install.py}, and \texttt{scripts/check\_release.py}).
 
 At the conceptual layer, \texttt{AD-1} stores trace columns directly inside markdown tables so any coding agent can read and write them with native file tools.
 \texttt{AD-2} restricts \texttt{AC Ref} to \texttt{AC-n} or \texttt{Constraint}, while \texttt{AD-3} and \texttt{AD-4} place oracle declarations and cross-boundary classification inside \texttt{plan.md}.
 \texttt{AD-6} encodes witness, triage, and progress-stall rules directly inside existing stage skills.
-\texttt{AD-8} to \texttt{AD-14} define default-on hybrid lifecycle master documents, 14 permanent namespaces, conditional UX, and gate-copy VCRM close-out as further prose in those skills (with \texttt{AD-12} superseding \texttt{AD-7}), adding no script, skill, or agent.
+\texttt{AD-8} to \texttt{AD-14} define default-on hybrid lifecycle master documents, 14 permanent namespaces, conditional UX, and gate-copy VCRM close-out as further prose in those skills (with \texttt{AD-12} superseding \texttt{AD-7}), and \texttt{AD-15} to \texttt{AD-17} add shared-tree disjoint-file Stage~4 waves, sequential \texttt{Wave L}, and drain-on-abort checkpointing while keeping \texttt{pm-execute} dispatch-free and adding no script, skill, or agent.
 Zero-dependency portability comes at a steep price.
 None of the runtime rules executes in code.
 No parser validates set equality between \texttt{AC-n} and \texttt{REQ-n}, and no shipped helper computes \texttt{confirmation\_fingerprint}, even though \texttt{install.py} already assumes Python~3.9+ on the host.
@@ -433,6 +442,7 @@ A clean one-round run plus zero-edit confirmation requires seven initial stages 
 That floor includes two to four or more fresh Stage~6 reviewer invocations, two full Verification Matrix executions, and temporary-copy witness runs when new tests were added.
 It also includes repeated SHA-256 hashing over tracked files plus \texttt{.venv/} and \texttt{node\_modules/}.
 Default-on lifecycle documents add bounded reads before planning, master-doc and index maintenance in Stages~4 and~5, and two manifest passes at close-out (bypassed via \texttt{no-lifecycle}, \texttt{docs/lifecycle/.disabled}, or \texttt{lifecycle: no change}).
+Multi-task \texttt{subagent} runs add per-task Path~(a) worker dispatches plus \texttt{Wave L} in exchange for bounded per-task context and parallel wall-clock execution, whereas 1-task, \texttt{inline}, and Tier~2 runs stay on the Path~(b) single-worker floor.
 \texttt{/persistent-mode} excludes pure Q\&A and trivial one-line edits; for small bugfixes guarded by strong static types and CI mutation suites, lightweight reactive agents carry lower token and latency cost.
 
 \subsection{Internal, Construct, and External Validity Threats}
@@ -468,7 +478,7 @@ LLM coding agents fail on multi-file engineering because single-context edit-tes
 \texttt{jgs-persistent-mode} (\packversion{}) organises seven composable skills (\texttt{/persistent-elicit} through \texttt{/persistent-retro}, driven by \texttt{/persistent-mode}) onto the left definition leg, implementation vertex, right verification and inspection leg, and spiral closure of the ISO~15288 V-lifecycle.
 Immutable \texttt{AC-n} criteria, EARS requirements, pre-declared oracles with negative-control witnesses, and uncached Stage~6 inspection govern specification and review within plain-text contracts.
 Persistent finding triage and SHA-256 zero-edit confirmation then guard against circular tests, mocked boundaries, context decay, and premature closeout.
-Default-on hybrid lifecycle master documents extend the trace beyond a single run by keeping PRD, research, architecture, conditional UX, Master VCRM test procedures, known issues, and lessons in version control under 14 permanent identifier namespaces with explicit opt-out.
+Default-on hybrid lifecycle master documents extend the trace beyond a single run by keeping PRD, research, architecture, conditional UX, Master VCRM test procedures, known issues, and lessons in version control under 14 permanent identifier namespaces with explicit opt-out, while parent-orchestrated disjoint-file Stage~4 waves and a final sequential \texttt{Wave L} scale multi-task subagent execution without adding scripts, nested dispatch, or single-task overhead.
 Distinguishing deterministic release gating from prompt-mediated runtime compliance clarifies remaining limits on shared model weights, coarse witnesses, two-tier host isolation, and dispatch cost.
 Paired with deterministic CI tooling and empirical pilot testing, this structure gives agentic software engineering an inspectable, falsifiable lifecycle.
 

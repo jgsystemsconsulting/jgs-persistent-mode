@@ -4,7 +4,7 @@
 # jgs-persistent-mode
 
 [![License: MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.5.0-informational.svg)](RELEASE-INFO.txt)
+[![Version](https://img.shields.io/badge/version-0.6.0-informational.svg)](RELEASE-INFO.txt)
 [![Skills](https://img.shields.io/badge/skills-9-brightgreen.svg)](SKILLS.md)
 [![Claude Code](https://img.shields.io/badge/tested-Claude%20Code-black.svg)](.claude-plugin/plugin.json)
 [![Rationale Paper](https://img.shields.io/badge/paper-PDF-blue.svg)](docs/paper/v-lifecycle-rationale.pdf)
@@ -56,7 +56,7 @@ See [docs/other-agents.md](docs/other-agents.md) for per-agent paths, `--with-ag
 Copy this prompt into your coding agent (Claude Code, ZCode, Codex CLI, Cursor, etc.):
 
 ```text
-Install jgs-persistent-mode v0.5.0 from https://github.com/jgsystemsconsulting/jgs-persistent-mode.
+Install jgs-persistent-mode v0.6.0 from https://github.com/jgsystemsconsulting/jgs-persistent-mode.
 1. Read README.md and docs/other-agents.md first.
 2. Check that Python 3.9+ is available on PATH.
 3. Run the documented install command: python install.py --dry-run && python install.py (or --agent zcode --with-agents for ZCode).
@@ -91,17 +91,19 @@ Start the full loop in an agent session (choose `subagent` or `inline` execution
 /persistent-mode Implement rate limiting on webhook handler
 ```
 
-Or pass flags for mode, strict restarts, or custom round budgets:
+Or pass flags for mode, strict restarts, parallel wave width, or custom round budgets:
 
 ```text
-/persistent-mode subagent strict-full max-rounds=3 Migrate session store to SQLite
+/persistent-mode subagent strict-full max-parallel=3 max-rounds=3 Migrate session store to SQLite
 ```
 
 Lifecycle documents under `docs/lifecycle/` are enabled by default per repository root using a hybrid layout: five compact top-level master documents (`prd.md`, `research.md`, `architecture.md`, conditional `ux.md`, and `test-procedure.md` carrying a Master VCRM) above seven indexed stage trees (`1-elicit/` to `7-retro/`), with 14 permanent `L-` ID namespaces (`L-UC`, `L-ACT`, `L-SCP`, `L-RES`, `L-REQ`, `L-NFR`, `L-CMP`, `L-INT`, `L-DEC`, `L-UX`, `L-IMP`, `L-TST`, `L-KI`, `L-LES`). Later runs read under a strict budget (at most 3 master documents, 3 stage indexes, and 5 topic files), update working docs during Execute, and publish close-out results after the final gate. Pass `no-lifecycle` to opt out for a single run, or create `docs/lifecycle/.disabled` to opt a repository root out persistently; a small task on a fresh repository can also record `lifecycle: no change (<reason>)` in `plan.md` to create zero lifecycle files. The full rules live in the `persistent-mode` skill.
 
 ![Lifecycle document folders, their permanent IDs, and the stage that reads, writes, or publishes each](docs/images/lifecycle-documents-diagram.png)
 
-The pack prints live `[Round R/M | Stage S/7 | ...]` progress banners, flushes `.persistent-mode/<slug>/` checkpoints for context-compaction survival, re-enters failing rounds through `Plan` by default (`plan-circle`, routing upstream only on `elicit_gap` or `research_gap`), reuses active Stage 1-5 and 7 subagents with rewritten-artifact continuation updates while keeping Stage 6 reviewers fresh, and runs a zero-edit confirmation pass plus Stage 7 `Retro` improvement gate before `DONE`. See [docs/skill-usage.md](docs/skill-usage.md) for full workflow, stage contracts, and stall handling, and [SKILLS.md](SKILLS.md) for the skill and agent index.
+The pack prints live `[Round R/M | Stage S/7 | ...]` progress banners, flushes `.persistent-mode/<slug>/` checkpoints for context-compaction survival, re-enters failing rounds through `Plan` by default (`plan-circle`, routing upstream only on `elicit_gap` or `research_gap`), reuses active Stage 1-3, 5, 7 (and single-worker Stage 4) subagents with rewritten-artifact continuation updates while keeping Stage 6 reviewers fresh, and runs a zero-edit confirmation pass plus Stage 7 `Retro` improvement gate before `DONE`. See [docs/skill-usage.md](docs/skill-usage.md) for full workflow, stage contracts, and stall handling, and [SKILLS.md](SKILLS.md) for the skill and agent index.
+
+In `subagent` mode on hosts with subagent dispatch, Stage 4 uses **Path (a)** parent-orchestrated wave execution whenever `plan.md` has two or more tasks: independent tasks with disjoint `Files:` allowlists run in parallel waves (up to `[max-parallel=N]`, `1..6`, default `3`; pass `max-parallel=1` to force strictly sequential per-task subagents), dependent or file-overlapping tasks run in sequential waves, a post-wave content-digest guard blocks stray edits and collisions, and an enabled lifecycle run appends one final sequential `Wave L` Lifecycle wave after all code waves pass. Single-task plans, lifecycle-only plans, `inline` mode, and Tier 2 (non-dispatch) hosts automatically fall back to **Path (b)** single-worker sequential execution with zero wave overhead.
 
 Five rules keep the loop honest. The fail-first witness rule makes a new check fail once on a named broken state before a pass counts, or carry a stated waiver. The finding triage rule makes Stage 4 accept, reject or defer each finding with checkable proof, and lets the next independent review round decide the rejects. The progress-based stall rule tracks the best open counts seen so far and stops the loop after three rounds with no improvement, and its different-fix rule makes a returning finding get reproduced and then fixed another way. The read-only status rule adds a short status report that writes nothing, a closing green, yellow or red light on the final report, and a Phase 0 echo of the parsed arguments. The resume reconciliation rule logs edits that an interrupted stage left unrecorded, without discarding any work.
 
@@ -109,7 +111,7 @@ If any shipped `persistent-*` skill blocks an outcome on a repository, run `/per
 
 ## Rationale Paper
 
-The architectural rationale for the seven-stage V-lifecycle model, its ISO 15288 process mapping, default-on hybrid lifecycle master documents (v0.5.0), convergence guarantees, and epistemic boundaries is documented in [docs/paper/v-lifecycle-rationale.pdf](docs/paper/v-lifecycle-rationale.pdf) (LaTeX source in [docs/paper/v-lifecycle-rationale.tex](docs/paper/v-lifecycle-rationale.tex), references in [docs/paper/references.bib](docs/paper/references.bib), and TikZ figures under `docs/paper/figures/`).
+The architectural rationale for the seven-stage V-lifecycle model, its ISO 15288 process mapping, default-on hybrid lifecycle master documents, wave-based parallel Stage 4 execution, convergence guarantees, and epistemic boundaries is documented in [docs/paper/v-lifecycle-rationale.pdf](docs/paper/v-lifecycle-rationale.pdf) (LaTeX source in [docs/paper/v-lifecycle-rationale.tex](docs/paper/v-lifecycle-rationale.tex), references in [docs/paper/references.bib](docs/paper/references.bib), and TikZ figures under `docs/paper/figures/`). It describes v0.6.0.
 
 ## Licence
 
@@ -123,4 +125,4 @@ Bugs and skill gaps: use `/persistent-feedback` or open an issue via the reposit
 
 ## Version
 
-v0.5.0. See [CHANGELOG.md](CHANGELOG.md) and [RELEASE-INFO.txt](RELEASE-INFO.txt).
+v0.6.0. See [CHANGELOG.md](CHANGELOG.md) and [RELEASE-INFO.txt](RELEASE-INFO.txt).

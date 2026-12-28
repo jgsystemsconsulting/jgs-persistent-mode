@@ -27,7 +27,7 @@
 <meta name="twitter:description" content="Nine portable AI agent skills running Elicit, Research, Plan, Execute, Verify, Review, and Retro until independent reviewers find zero CRITICAL or MAJOR issues.">
 <meta name="twitter:image" content="https://jgsystemsconsulting.github.io/jgs-persistent-mode/title-card.png">
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "JGS Persistent Mode", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "softwareVersion": "0.5.0", "license": "https://github.com/jgsystemsconsulting/jgs-persistent-mode/blob/main/LICENSE", "url": "https://jgsystemsconsulting.github.io/jgs-persistent-mode/", "codeRepository": "https://github.com/jgsystemsconsulting/jgs-persistent-mode", "author": {"@type": "Organization", "name": "JG Systems Consulting Ltd"}}
+{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "JGS Persistent Mode", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "softwareVersion": "0.6.0", "license": "https://github.com/jgsystemsconsulting/jgs-persistent-mode/blob/main/LICENSE", "url": "https://jgsystemsconsulting.github.io/jgs-persistent-mode/", "codeRepository": "https://github.com/jgsystemsconsulting/jgs-persistent-mode", "author": {"@type": "Organization", "name": "JG Systems Consulting Ltd"}}
 </script>
 </head>
 <body>
@@ -36,7 +36,7 @@
   <span>CLASSIFICATION: <b>PUBLIC</b></span>
   <span>LICENCE: <b>MPL-2.0</b></span>
   <span>DOC-ID: <b>JGS-PERSISTENT-MODE</b></span>
-  <span>REV: <b>0.5.0</b></span>
+  <span>REV: <b>0.6.0</b></span>
 </div></header>
 
 <nav class="site" aria-label="Site"><div class="wrap">
@@ -132,8 +132,8 @@
   <div class="grid g3">
     <div class="cell"><span class="num">01</span><h3>persistent-elicit</h3><p>Locks acceptance criteria, constraints, and non-goals into <code>elicit.md</code> before research starts.</p></div>
     <div class="cell"><span class="num">02</span><h3>persistent-research</h3><p>Gathers verified codebase paths, APIs, and carried lessons into <code>research.md</code> before planning.</p></div>
-    <div class="cell"><span class="num">03</span><h3>persistent-plan</h3><p>Turns research into numbered EARS requirements, ordered tasks, and a verification matrix in <code>plan.md</code>.</p></div>
-    <div class="cell"><span class="num">04</span><h3>persistent-execute</h3><p>Implements planned tasks and routed fixes within scope and logs every touched path in <code>execution.md</code>.</p></div>
+    <div class="cell"><span class="num">03</span><h3>persistent-plan</h3><p>Turns research into numbered EARS requirements, ordered tasks with <code>Files:</code> allowlists and acyclic <code>Depends on:</code> edges, and a verification matrix in <code>plan.md</code>.</p></div>
+    <div class="cell"><span class="num">04</span><h3>persistent-execute</h3><p>Runs Path (a) parallel disjoint-file waves (up to <code>max-parallel=N</code>, default 3; <code>max-parallel=1</code> sequential) plus a final sequential <code>Wave L</code> lifecycle wave in <code>subagent</code> mode, falling back to Path (b) zero-overhead single-worker execution on 1-task plans, <code>inline</code> mode, or non-dispatch hosts, and logs touched paths in <code>execution.md</code>.</p></div>
     <div class="cell"><span class="num">05</span><h3>persistent-verify</h3><p>Runs real test, build, and lint commands on the current worktree into <code>verification.md</code>.</p></div>
     <div class="cell"><span class="num">06</span><h3>persistent-review</h3><p>Dispatches independent review lenses, classifies severities and root causes, and gates exit on a clean confirmation round.</p></div>
     <div class="cell"><span class="num">07</span><h3>persistent-retro</h3><p>Captures round lessons and assumption updates into <code>retro.md</code> feeding the next cycle, and flags pack defects.</p></div>
@@ -188,14 +188,14 @@
 
 <section id="usage"><div class="wrap">
   <div class="shead"><span class="label">&sect;07 &middot; Use it</span><h2>Invoke the loop or any stage</h2></div>
-  <p class="lead" style="margin-top:1.5rem">Run <code>/persistent-mode &lt;task&gt;</code> for the full 7-stage loop, pass <code>subagent</code>/<code>inline</code> or <code>strict-full</code>, or run any stage skill standalone. Read the <a href="https://github.com/jgsystemsconsulting/jgs-persistent-mode/blob/main/docs/skill-usage.md">usage guide</a> and <a href="https://github.com/jgsystemsconsulting/jgs-persistent-mode/blob/main/docs/other-agents.md">other-agents reference</a>.</p>
+  <p class="lead" style="margin-top:1.5rem">Run <code>/persistent-mode &lt;task&gt;</code> for the full 7-stage loop, pass <code>subagent</code>/<code>inline</code>, <code>strict-full</code>, or <code>max-parallel=N</code> (default <code>3</code>; <code>1</code> for sequential per-task subagents), or run any stage skill standalone. Read the <a href="https://github.com/jgsystemsconsulting/jgs-persistent-mode/blob/main/docs/skill-usage.md">usage guide</a> and <a href="https://github.com/jgsystemsconsulting/jgs-persistent-mode/blob/main/docs/other-agents.md">other-agents reference</a>.</p>
 </div></section>
 
 <section id="paper"><div class="wrap">
   <div class="shead"><span class="label">&sect;08 &middot; Paper</span><h2>ISO 15288 V-lifecycle architecture</h2></div>
-  <p class="lead" style="margin-top:1.5rem">The architectural rationale paper documents the seven-stage V-lifecycle correspondence to ISO 15288, fail-first witness checks, independent review lenses, stall bounds, default-on hybrid lifecycle master documents, and known failure modes. It describes v0.5.0.</p>
+  <p class="lead" style="margin-top:1.5rem">The architectural rationale paper documents the seven-stage V-lifecycle correspondence to ISO 15288, fail-first witness checks, wave-based parallel Stage 4 execution, independent review lenses, stall bounds, default-on hybrid lifecycle master documents, and known failure modes. It describes v0.6.0.</p>
   <ul class="link-list">
-    <li><a href="paper/v-lifecycle-rationale.pdf">Read the PDF (v0.5.0)</a></li>
+    <li><a href="paper/v-lifecycle-rationale.pdf">Read the PDF (v0.6.0)</a></li>
     <li><a href="https://github.com/jgsystemsconsulting/jgs-persistent-mode/blob/main/docs/paper/v-lifecycle-rationale.tex">LaTeX source (.tex)</a></li>
     <li><a href="https://github.com/jgsystemsconsulting/jgs-persistent-mode/blob/main/docs/paper/references.bib">Bibliography (references.bib)</a></li>
   </ul>
@@ -205,7 +205,7 @@
 <footer><div class="wrap">
   <div class="tblock">
       <div class="tcell"><span class="tl">Product</span><b>jgs-persistent-mode</b></div>
-    <div class="tcell"><span class="tl">Rev</span><b>0.5.0</b></div>
+    <div class="tcell"><span class="tl">Rev</span><b>0.6.0</b></div>
     <div class="tcell"><span class="tl">Licence</span><b>MPL-2.0</b></div>
     <div class="tcell"><span class="tl">Repository</span><b>jgsystemsconsulting/jgs-persistent-mode</b></div>
     <div class="tcell"><span class="tl">Engine</span><b>agentskills.io SKILL.md</b></div>
