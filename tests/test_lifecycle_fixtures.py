@@ -368,16 +368,24 @@ def test_orchestrator_closeout_rules():
         "close-out write set",
         "gate manifest per enabled baselined root",
         "gate-copies/",
+        "gate-copies/test-procedure.md",
+        "never creates `docs/lifecycle/test-procedure.md` from scratch",
+        "every line outside payload-named VCRM rows",
         "DONE is set only after publish verification passes",
         "Retro restage on a BLOCKED gate",
         "never skips a gate by itself",
-        "no lifecycle line",
+        "lifecycle: disabled (no-lifecycle | .disabled)",
     ):
         assert s in t, s
     assert "set `status = DONE` in `state.md` and exit loop." not in t
     assert "mark `status = DONE` (`accepted_known_issues: true`)" not in t
-    for banned in ("restricted fingerprint is computed", "excluded from the fingerprint"):
-        assert banned not in t
+    for banned in (
+        "restricted fingerprint is computed",
+        "excluded from the fingerprint",
+        "reports failure to enable",
+        "lifecycle: not enabled (<reason>)",
+    ):
+        assert banned not in t, banned
 
 
 def test_proposing_stage_skills_state_only_their_duty():
@@ -427,13 +435,25 @@ def test_closeout_edge_rules():
         "Coverage and strategy files carry no ID",
         "-after.txt",
         "absent.txt",
+        "whenever the payload names VCRM cell updates",
         "`Accept self-reviewed result as DONE` or `Finish DONE`",
         "before the first publish write",
         "Deferral covers the whole run",
         "write the top index line only where a close-out stage index is new",
+        "re-run the index check and master-doc link check on touched indexes and `docs/lifecycle/test-procedure.md`",
+        "every close-out path, close-out index path, and `docs/lifecycle/test-procedure.md` that differs from its gate copy",
         "lifecycle: taken over by run <slug>",
     ):
         assert s in t, s
+    completion = t.split("## Completion Report", 1)[1]
+    for s in (
+        "lifecycle: deferred (run <slug> active)",
+        "lifecycle: taken over by run <slug>",
+        "lifecycle: no change (<reason>)",
+        "lifecycle: disabled (no-lifecycle | .disabled)",
+    ):
+        assert s in completion, s
+    assert "lifecycle: not enabled" not in completion
     assert "names its root" in skill_text("skills/persistent-retro/SKILL.md")
 
 
@@ -503,10 +523,13 @@ def test_publish_and_writer_rules_stay_in_the_text():
         "(4) capture the second manifest", "(5) compare gate copies", "(6) re-run the index check",
         "Publish failure handling:", "`lifecycle_published` transitions.", "gains no exclusion of any kind",
         "Writer table.", "Single writer per root.", "never writes under `docs/project/`",
+        "`- | pending | -` initial close-out cells",
+        "VCRM `Coverage`, `Last Result`, and `Last Run` cell updates",
+        "master-doc link check on touched indexes and `docs/lifecycle/test-procedure.md`",
         "where `round >= max_rounds` the cap gate applies first",
         "sets `lifecycle_published: deferred` at that moment",
         "IDs and bodies unchanged",
-        "`lifecycle: not enabled (<reason>)`",
+        "`lifecycle: disabled (no-lifecycle | .disabled)`",
         "the status line decides",
     ):
         assert s in t, s
@@ -518,9 +541,9 @@ def test_publish_and_writer_rules_stay_in_the_text():
 def test_publish_guards_are_pinned_word_for_word():
     t = skill_text("skills/persistent-mode/SKILL.md")
     for s in (
-        "(4) capture the second manifest per enabled root and fail publish on any added or changed path outside the close-out write set, any added or changed path not named in the payload (the stage index of a payload entry, and the top index where step 3 added its line, count as named), or any deleted path;",
-        "(5) compare gate copies so entries and index rows outside the payload are byte-equal and payload entries match their staged bodies and named fields;",
-        "The close-out write set is exactly: `docs/lifecycle/5-verify/coverage/*.md`, `docs/lifecycle/6-review/*.md`, `docs/lifecycle/7-retro/*.md`, `docs/lifecycle/5-verify/index.md`, `docs/lifecycle/6-review/index.md`, `docs/lifecycle/7-retro/index.md`, and `docs/lifecycle/index.md` only where the publish creates one of those three stage indexes for the first time",
+        "The close-out write set is exactly: `docs/lifecycle/5-verify/coverage/*.md`, `docs/lifecycle/6-review/*.md`, `docs/lifecycle/7-retro/*.md`, `docs/lifecycle/5-verify/index.md`, `docs/lifecycle/6-review/index.md`, `docs/lifecycle/7-retro/index.md`, `docs/lifecycle/test-procedure.md` (existing file only, restricted to `Coverage`, `Last Result`, and `Last Run` cells on payload-named `L-TST` VCRM rows), and `docs/lifecycle/index.md` only where the publish creates one of those three stage indexes for the first time",
+        "`prd.md`, `research.md`, `architecture.md`, and `ux.md` are forbidden at publish",
+        "columns 1 to 4 of payload-named VCRM rows must be byte-equal to the gate copy",
         "No other value may appear in skill text, `state",
     ):
         assert s in t, s
