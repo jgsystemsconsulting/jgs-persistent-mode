@@ -391,3 +391,16 @@ def test_orchestrator_carries_wave_execute_rules_and_fields():
     ):
         assert s in t, s
     assert t.count("## Stage 4 wave execution") == 1
+
+
+def test_stage_skills_carry_wave_contracts_and_keep_existing_tables():
+    p = skill_text("skills/persistent-plan/SKILL.md")
+    x = skill_text("skills/persistent-execute/SKILL.md")
+    r = skill_text("skills/persistent-review/SKILL.md")
+    assert "- Files:" in p and "- Depends on:" in p and "acyclic" in p
+    assert "docs/lifecycle/" in p and "lockfile" in p
+    assert "Req ID | AC Ref | Level | Oracle / Assertion | Check" in p
+    assert "Path (a)" in x and "Path (b)" in x and "Wave L" in x
+    assert "Files:` allowlist" in x or "`Files:` allowlist" in x
+    assert "structured receipt" in x and "targeted checks" in x
+    assert "stray_edit" in r and "wave_collision" in r and "Depends on:" in r
