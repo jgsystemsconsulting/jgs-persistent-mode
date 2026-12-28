@@ -34,7 +34,7 @@
 % Case A confirmation checks below y = 0.9
 \node[gate] (fpcheck) at (0.3, -0.75) {Fingerprint\\ equal?};
 \node[gate] (impr) at (0.3, -2.35) {\texttt{improvement\_status}\\$==$ \texttt{saturated}?};
-\node[term] (done) at (4.3, -2.35) {\textbf{DONE [Green]}\\ (or \texttt{active} $\rightarrow$ Plan)\\ Opt-in: publish close-out first};
+\node[term] (done) at (4.3, -2.35) {\textbf{DONE [Green]}\\ (or \texttt{active} $\rightarrow$ Plan)\\ Enabled: publish close-out first};
 
 % Case B (CRIT/MAJ > 0) below critgate
 \node[gate] (stall) at (8.4, -1.2) {\texttt{round $\ge$ max}, \texttt{repeat $\ge$ 2},\\or \texttt{no\_improve $\ge$ 3}?};

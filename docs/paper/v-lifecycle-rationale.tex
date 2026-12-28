@@ -22,7 +22,7 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
 % Release this paper describes. Change it only after checking the text against that release.
-\newcommand{\packversion}{v0.4.0}
+\newcommand{\packversion}{v0.5.0}
 
 \begin{document}
 
@@ -42,7 +42,7 @@ Stage~1 (\emph{Elicit}), Stage~2 (\emph{Research}), and Stage~3 (\emph{Plan}) de
 Stage~5 (\emph{Verify}) and Stage~6 (\emph{Review}) execute tests and independent inspections on the right leg, and Stage~7 (\emph{Retro}) routes defects or closes the run.
 Four prompt-level mechanisms govern the loop, namely immutable \texttt{AC-n} acceptance identifiers linked to EARS requirements (\texttt{REQ-n}) and pre-declared assertion oracles with fail-first witnesses.
 Stage~6 adds uncached multi-lens inspection with persistent triage, paired with a SHA-256 zero-edit confirmation pass and a progress-based stall gate.
-An opt-in set of lifecycle documents, committed under \texttt{docs/lifecycle/} with permanent identifiers, carries verified knowledge from one run to the next.
+A default-on set of hybrid lifecycle master documents, committed under \texttt{docs/lifecycle/} with 14 permanent identifier namespaces and explicit opt-out, carries verified requirements, architecture, UX, research, and test knowledge from one run to the next.
 This rationale builds no controlled benchmark; it establishes structural correspondence with systems engineering standards and states explicit limits on prompt adherence, shared model weights, dispatch cost, and two-tier host isolation.
 \end{abstract}
 
@@ -74,9 +74,9 @@ Exit also requires a stable zero-edit workspace fingerprint and a saturated \emp
 Deterministic release-gate scripts (\texttt{scripts/check\_release.py}) validate pack integrity at release time, whereas runtime compliance inside the loop depends on stochastic LLM prompt adherence.
 
 Four contributions follow from this design.
-First, Section~III maps the seven stage skills onto the ISO~15288 V-lifecycle, marks where automated verification stops short of human operational validation, and defines the opt-in lifecycle documents that outlive a run.
+First, Section~III maps the seven stage skills onto the ISO~15288 V-lifecycle, marks where automated verification stops short of human operational validation, and defines the default-on hybrid lifecycle master documents that outlive a run.
 Second, Section~IV details the traceability controls and cross-stage rules (fail-first witnesses, persistent triage, progress-based stall gating, status lights, and resume reconciliation) alongside their bypass vectors.
-Third, Section~V separates portable plain-text conventions (\texttt{AD-1} to \texttt{AD-4} and \texttt{AD-6} to \texttt{AD-11}) from repository packaging (\texttt{AD-5}, \texttt{install.py}, and \texttt{scripts/check\_release.py}) and classifies seven host adapters by subagent capability.
+Third, Section~V separates portable plain-text conventions (\texttt{AD-1} to \texttt{AD-4} and \texttt{AD-6} to \texttt{AD-14}) from repository packaging (\texttt{AD-5}, \texttt{install.py}, and \texttt{scripts/check\_release.py}) and classifies seven host adapters by subagent capability.
 Fourth, Section~VI states the dispatch cost floor, structured validity threats, and an empirical pilot protocol.
 
 \section{Lifecycle Foundations and Prior Agentic Systems}
@@ -258,39 +258,42 @@ On any resumed run, \emph{resume reconciliation} compares the worktree against b
 
 \input{figures/fig-state-machine}
 
-\subsection{Opt-In Lifecycle Documents Across Runs}
+\subsection{Default-On Lifecycle Master Documents Across Runs}
 
 Run artefacts under \texttt{.persistent-mode/<slug>/} serve one task and stay out of version control.
 Verified facts and accepted risks that a later task needs are lost unless someone copies them elsewhere.
-Lifecycle documents close that gap with a committed set of markdown files under \texttt{docs/lifecycle/}, holding one indexed folder per stage (Fig.~\ref{fig:lifecycle-docs}).
+Lifecycle documents close that gap with a committed hybrid Markdown tree under \texttt{docs/lifecycle/}: five compact top-level master documents (\texttt{prd.md}, \texttt{research.md}, \texttt{architecture.md}, conditional \texttt{ux.md}, and \texttt{test-procedure.md} with a Master Verification Cross-Reference Matrix) paired with one indexed folder per stage (\texttt{1-elicit/} to \texttt{7-retro/}, Fig.~\ref{fig:lifecycle-docs}).
 Their role corresponds to ISO~15288 Information Management (6.3.6) and Knowledge Management (6.2.6)~\cite{iso15288_2023}.
 
-\emph{Enabling is explicit.}
-A repository opts in when \texttt{docs/lifecycle/index.md} exists at startup, or when the operator asks a run to enable the feature and Stage~1 records that request as an acceptance criterion (\texttt{AD-7}).
-A repository without either signal keeps the behaviour described in the preceding subsections.
-Folders, indexes, and topic files appear only when real content exists, and a topic file splits once it passes 300 lines or 15 entries.
+\emph{Default-on activation with explicit opt-out.}
+Every fresh run enables lifecycle documents by default per baselined root (\texttt{AD-12}, superseding \texttt{AD-7}).
+Operators opt out for one run by passing \texttt{no-lifecycle} or permanently per repository root by placing \texttt{docs/lifecycle/.disabled}.
+Trivial changes such as typo fixes record \texttt{lifecycle: no change} in \texttt{plan.md} and create zero files on fresh repositories.
+Folders, master documents, indexes, and topic files appear lazily only when real content exists; master documents stay compact (target $\le 200$ lines, linking rather than copying bodies) and topic files split once they pass 300 lines or 15 entries.
+UX documentation is conditional on \texttt{ux\_surface} in \texttt{elicit.md}: non-UI repositories record \texttt{ux: absent (<reason>)} in \texttt{docs/lifecycle/index.md} without creating \texttt{ux.md} or \texttt{3-plan/ux/}, while existing \texttt{ux.md} links remain intact on backend-only runs.
 
-\emph{Permanent identifiers sit beside run-local ones.}
+\emph{Fourteen permanent namespaces sit beside run-local IDs.}
 Run-local \texttt{AC-n}, \texttt{REQ-n}, and \texttt{F-n} restart with every run.
-Lifecycle entries carry a separate \texttt{L-} namespace whose numbers are never reused (\texttt{AD-8}).
-One mapping table in \texttt{plan.md} links the two sets, which leaves the Verification Matrix columns unchanged.
+Lifecycle entries carry 14 permanent \texttt{L-} namespaces (\texttt{L-UC}, \texttt{L-ACT}, \texttt{L-SCP}, \texttt{L-RES}, \texttt{L-REQ}, \texttt{L-NFR}, \texttt{L-CMP}, \texttt{L-INT}, \texttt{L-DEC}, \texttt{L-UX}, \texttt{L-IMP}, \texttt{L-TST}, \texttt{L-KI}, and \texttt{L-LES}) whose numbers are allocated from stage indexes and never reused (\texttt{AD-8}, \texttt{AD-13}).
+One four-column mapping table in \texttt{plan.md} links run-local IDs, permanent IDs or topics, affected master documents, and actions, leaving the Verification Matrix columns unchanged.
 A wording change edits an entry in place, whereas a change of meaning creates a new entry and marks the old one superseded with its body retained.
+Where \texttt{docs/project/} exists, lifecycle entries cite its IDs without writing under \texttt{docs/project/}.
 
-\emph{Reading is budgeted and checked against code.}
-Before planning, a run reads the top index, at most three stage indexes, and at most five topic files.
-Stage~2 compares each selected entry with the code and quotes both sides of every difference.
+\emph{Reading is budgeted, audited, and checked against code.}
+Before planning, Stages~1 and~2 read the top index, at most three master documents, at most three stage indexes, and at most five topic files, logging counts (\texttt{M/3 master, I/3 index, T/5 topic}) in \texttt{research.md} for Stage~6 audit.
+Stage~2 compares affected topic entries and master-document claims with the code and quotes both sides of every difference.
 It classifies each difference as a missing implementation, an intentional deviation, or an unexplained deviation, and unexplained deviations go to the operator.
 
 \emph{Writing has one owner per stage and one run per repository root.}
-Stage~4 writes the content for Stages~1 to~4 together with test strategy and procedures, updating the stage index in the same edit.
-Stage~5 checks that index rows, headings, anchors, and links agree (\texttt{AD-10}).
+Stage~4 writes the working master documents (including \texttt{test-procedure.md} non-result sections and Master VCRM columns~1 to~4), stage~1 to~4 topics, stage~5 strategy and procedures, and stage indexes in the same edit.
+Stage~5 runs a 10-point check covering index rows, headings, anchors, links, master-document compactness, the UX presence invariant, and scoped VCRM coverage (\texttt{AD-10}).
 When another enabled run is still open on the same root, the new run defers its lifecycle writes unless the operator marks the older run abandoned (\texttt{AD-11}).
 
 \emph{Close-out publishes after the terminal gate.}
-Coverage results, known issues, and lessons are settled only once Review and Retro finish, by which point the confirmation pass has already fixed the workspace fingerprint.
-Stage~7 stages these entries in \texttt{retro.md}, and the orchestrator publishes them after the final gate decision (\texttt{AD-9}).
-It records a SHA-256 manifest of the reviewed tree and copies of the target files, writes only the staged entries, and then takes a second manifest.
-Any changed path outside the staged payload, or any deleted path, fails the publish step and blocks \texttt{DONE}.
+Coverage results, known issues, and lessons settle only once Review and Retro finish, after the confirmation pass has fixed the workspace fingerprint.
+Stage~7 stages these entries plus \texttt{test-procedure.md} VCRM columns~5 to~7 (\texttt{Coverage}, \texttt{Last Result}, \texttt{Last Run}) in \texttt{retro.md}, and the orchestrator publishes them after the terminal gate decision (\texttt{AD-9}, \texttt{AD-14}).
+It records a SHA-256 manifest of the reviewed tree and byte-exact gate copies of target files (including \texttt{test-procedure.md}), writes only staged entries and payload-named VCRM columns~5 to~7, and takes a second manifest.
+Any edit to working master documents (\texttt{prd.md}, \texttt{research.md}, \texttt{architecture.md}, \texttt{ux.md}), Strategy prose, VCRM columns~1 to~4, unnamed rows, or any deletion fails publish and blocks \texttt{DONE}.
 The fingerprint rule gains no exclusion for lifecycle paths.
 
 \input{figures/fig-lifecycle-docs}
@@ -344,7 +347,7 @@ Long-context drift \& compaction loss & Constraints vanish mid-window or across 
 Prompt non-compliance & LLM skips markdown schema, hash, or table invariants under \texttt{AD-1}. & Deterministic release gate (\texttt{scripts/check\_release.py}) validates pack files; Stage~6 audits matrix columns by inspection. & Zero runtime parser/linter validates \texttt{.persistent-mode/} tables or computes \texttt{confirmation\_fingerprint} deterministically. \\
 Silent scope creep \& false completion & Unrequested features or unverified last-minute edits before DONE. & Closed \texttt{AC Ref} domain (\texttt{AC-n} or named \texttt{Constraint}); zero-edit SHA-256 pass; resume reconciliation. & \texttt{Constraint} lacks \texttt{CON-n} IDs; \texttt{.persistent-mode/} files excluded from hash; external env unhashed; \texttt{.venv/}/\texttt{node\_modules/} hash drift. \\
 Infinite fix \& oscillation loops & Identical or oscillating patches fail across rounds. & Stable \texttt{F-n} \texttt{repeat\_count $\ge$ 2}, \texttt{best\_open} / \texttt{rounds\_since\_improvement $\ge$ 3}, \texttt{different-fix} rule, \texttt{BLOCKED} gate. & Operator fatigue at \texttt{BLOCKED} gates can induce premature \texttt{Accept known issues} (\texttt{Yellow} light). \\
-Knowledge loss \& stale documents & Later runs repeat research, or trust documents that no longer match the code. & Opt-in \texttt{docs/lifecycle/} entries with permanent \texttt{L-} IDs, Stage~2 drift check, Stage~5 index check, manifest-checked close-out publish. & Read budget and drift check are unenforced prompt instructions; entries outside the selected scope can go stale unnoticed; the single-writer rule uses no lock. \\
+Knowledge loss \& stale documents & Later runs repeat research, or trust documents that no longer match the code. & Default-on hybrid \texttt{docs/lifecycle/} master docs + 14 \texttt{L-} namespaces, Stage~2 drift check, Stage~5 10-point/VCRM check, Stage~6 read-cap audit, gate-copy close-out publish. & Read-cap audit is retrospective at Stage~6; untouched entries outside scope can still drift unnoticed; the single-writer rule uses no lock. \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -403,12 +406,12 @@ To catch semantic oscillation when fresh reviewers renumber findings, the orches
 \section{Markdown Architecture and Two-Tier Host Packaging}
 
 Enterprise V-model governance typically requires heavyweight ALM databases and XML interchange schemas whose setup cost dwarfs everyday software tasks.
-\texttt{jgs-persistent-mode} separates \emph{portable plain-text lifecycle principles} (\texttt{AD-1} to \texttt{AD-4} and \texttt{AD-6} to \texttt{AD-11}) from \emph{repository-specific packaging mechanics} (\texttt{AD-5}, \texttt{install.py}, and \texttt{scripts/check\_release.py}).
+\texttt{jgs-persistent-mode} separates \emph{portable plain-text lifecycle principles} (\texttt{AD-1} to \texttt{AD-4} and \texttt{AD-6} to \texttt{AD-14}) from \emph{repository-specific packaging mechanics} (\texttt{AD-5}, \texttt{install.py}, and \texttt{scripts/check\_release.py}).
 
 At the conceptual layer, \texttt{AD-1} stores trace columns directly inside markdown tables so any coding agent can read and write them with native file tools.
 \texttt{AD-2} restricts \texttt{AC Ref} to \texttt{AC-n} or \texttt{Constraint}, while \texttt{AD-3} and \texttt{AD-4} place oracle declarations and cross-boundary classification inside \texttt{plan.md}.
 \texttt{AD-6} encodes witness, triage, and progress-stall rules directly inside existing stage skills.
-\texttt{AD-7} to \texttt{AD-11} define the lifecycle documents as further prose in those skills, adding no script, skill, or agent.
+\texttt{AD-8} to \texttt{AD-14} define default-on hybrid lifecycle master documents, 14 permanent namespaces, conditional UX, and gate-copy VCRM close-out as further prose in those skills (with \texttt{AD-12} superseding \texttt{AD-7}), adding no script, skill, or agent.
 Zero-dependency portability comes at a steep price.
 None of the runtime rules executes in code.
 No parser validates set equality between \texttt{AC-n} and \texttt{REQ-n}, and no shipped helper computes \texttt{confirmation\_fingerprint}, even though \texttt{install.py} already assumes Python~3.9+ on the host.
@@ -429,7 +432,7 @@ Tier~2 hosts fall back to \texttt{inline} execution unless the operator dispatch
 A clean one-round run plus zero-edit confirmation requires seven initial stages plus three confirmation stages, giving a floor of 10 stage dispatches before counting any defect loop.
 That floor includes two to four or more fresh Stage~6 reviewer invocations, two full Verification Matrix executions, and temporary-copy witness runs when new tests were added.
 It also includes repeated SHA-256 hashing over tracked files plus \texttt{.venv/} and \texttt{node\_modules/}.
-Enabling lifecycle documents adds bounded reads before planning, index maintenance in Stages~4 and~5, and two manifest passes at close-out.
+Default-on lifecycle documents add bounded reads before planning, master-doc and index maintenance in Stages~4 and~5, and two manifest passes at close-out (bypassed via \texttt{no-lifecycle}, \texttt{docs/lifecycle/.disabled}, or \texttt{lifecycle: no change}).
 \texttt{/persistent-mode} excludes pure Q\&A and trivial one-line edits; for small bugfixes guarded by strong static types and CI mutation suites, lightweight reactive agents carry lower token and latency cost.
 
 \subsection{Internal, Construct, and External Validity Threats}
@@ -465,7 +468,7 @@ LLM coding agents fail on multi-file engineering because single-context edit-tes
 \texttt{jgs-persistent-mode} (\packversion{}) organises seven composable skills (\texttt{/persistent-elicit} through \texttt{/persistent-retro}, driven by \texttt{/persistent-mode}) onto the left definition leg, implementation vertex, right verification and inspection leg, and spiral closure of the ISO~15288 V-lifecycle.
 Immutable \texttt{AC-n} criteria, EARS requirements, pre-declared oracles with negative-control witnesses, and uncached Stage~6 inspection govern specification and review within plain-text contracts.
 Persistent finding triage and SHA-256 zero-edit confirmation then guard against circular tests, mocked boundaries, context decay, and premature closeout.
-Opt-in lifecycle documents extend the trace beyond a single run by keeping requirements, decisions, known issues, and lessons in version control under permanent identifiers.
+Default-on hybrid lifecycle master documents extend the trace beyond a single run by keeping PRD, research, architecture, conditional UX, Master VCRM test procedures, known issues, and lessons in version control under 14 permanent identifier namespaces with explicit opt-out.
 Distinguishing deterministic release gating from prompt-mediated runtime compliance clarifies remaining limits on shared model weights, coarse witnesses, two-tier host isolation, and dispatch cost.
 Paired with deterministic CI tooling and empirical pilot testing, this structure gives agentic software engineering an inspectable, falsifiable lifecycle.
 

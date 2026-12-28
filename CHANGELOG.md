@@ -16,7 +16,7 @@ uses [Semantic Versioning](https://semver.org/).
 - Fresh-repository `no lifecycle change` zero-file rule: a small task in an enabled repository without `docs/lifecycle/` may record `lifecycle: no change (<reason>)` in `plan.md`, creating zero lifecycle files, staging no close-out payload, and closing with `lifecycle_published: none`.
 - Read budget expanded to `docs/lifecycle/index.md`, at most 3 master documents, at most 3 stage indexes, and at most 5 topic files per enabled root (`M/3 master, I/3 index, T/5 topic`), banning whole-folder listings and recursive searches under `docs/lifecycle/`.
 - `plan.md` lifecycle mapping table gains a `Master Doc(s)` column (`Run-local ID | Permanent ID or topic | Master Doc(s) | Action`), and all seven `pm-*` stage agent mirrors align with the default-on master-document rules.
-- Rationale paper (describes v0.4.0) adds a section and figure on lifecycle documents, covers their cost and limits, and names the MPL-2.0 licence; landing page and loop diagrams add HTML sources under `docs/images/src/` and show the three-round stall rule.
+- Rationale paper (`docs/paper/v-lifecycle-rationale.pdf` / `.tex`, `fig-lifecycle-docs.tex`, `fig-state-machine.tex`), lifecycle diagram (`docs/images/lifecycle-documents-diagram.png` and HTML source under `docs/images/src/`), landing page (`docs/index.html`), and `.ael/system.k` updated for v0.5.0 default-on hybrid lifecycle master documents.
 
 ### Added
 - Five compact top-level master documents under `docs/lifecycle/` (`prd.md`, `research.md`, `architecture.md`, conditional `ux.md`, and `test-procedure.md`) above the seven indexed stage trees (`1-elicit/` to `7-retro/`), each targeting `<= 200` lines and staying link-only without copying topic entry bodies.
