@@ -41,10 +41,10 @@ Use as Stage 1 of `persistent-mode`, or standalone when clarifying an ambiguous 
    - `## Non-Goals`: explicit exclusions to prevent scope creep.
    - `## Resolved Decisions`: user answers verbatim.
 
-## Lifecycle documents (enabled runs only)
+## Lifecycle documents
 
-Apply the Lifecycle documents section of `persistent-mode`. Stage 1 writes no lifecycle file. Its duties: where the user asks in plain language to enable lifecycle documents, record one acceptance criterion in `elicit.md` naming the roots it enables (the cwd root only where none is named), which enables the run from Stage 1 by Route R. Where an index already exists, read only the stage indexes the task scope needs, inside the read cap, and name scope deltas against existing `L-SCP` entries. Where the task plainly changes no behaviour, record a no lifecycle change candidate with its reason for Stage 3 to confirm. Disabled runs skip this section in full.
+Apply the Lifecycle documents section of `persistent-mode`. Stage 1 writes no lifecycle file. Its duties on enabled runs: where `docs/lifecycle/index.md` exists, read only `index.md`, `prd.md`, `ux.md` (if present), and `1-elicit/index.md` inside the pre-Plan read budget, and propose vision, scope (`L-SCP`), actor (`L-ACT`), and use-case (`L-UC`) deltas in `elicit.md`. Record `ux_surface: applicable` or `ux_surface: absent (<reason>)` in `elicit.md` for every enabled run so Stage 3 and Stage 4 know whether `ux.md` and `3-plan/ux/` apply. Where the task plainly changes no behaviour, flag a `no lifecycle change` candidate with its reason for Stage 3 to confirm. Where a later round needs files beyond the read cap named in `research.md`, record explicit widening approval in `elicit.md` when scope requires it. Disabled runs (`no-lifecycle` or `docs/lifecycle/.disabled`) skip this section in full.
 
 ## Exit Gate
 
-`elicit.md` exists with locked acceptance criteria and zero unresolved user-owned scope ambiguity, and any open `elicit_gap` from `review-log.md` is resolved. Non-empty `## Open Questions` blocks exit: resolve via parent relay or `## Resolved Decisions` first. Every acceptance criterion carries an `AC-n` ID.
+`elicit.md` exists with locked acceptance criteria and zero unresolved user-owned scope ambiguity, and any open `elicit_gap` from `review-log.md` is resolved. Non-empty `## Open Questions` blocks exit: resolve via parent relay or `## Resolved Decisions` first. Every acceptance criterion carries an `AC-n` ID. Enabled runs also record `ux_surface: applicable` or `ux_surface: absent (<reason>)` in `elicit.md`.
