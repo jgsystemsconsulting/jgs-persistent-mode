@@ -24,6 +24,11 @@ ael.Requirement("lifecycle_master_docs") {
     statement = "The workflow maintains default-on committed docs under docs/lifecycle/ (opt-out via no-lifecycle or docs/lifecycle/.disabled; zero-file exemption on fresh repos via lifecycle: no change) pairing five compact top-level master docs (prd.md, research.md, architecture.md, conditional ux.md, test-procedure.md with Master VCRM) with 1-elicit/ to 7-retro/ stage trees, 14 permanent L- namespaces, bounded pre-Plan read caps audited at Stage 6, link-only separation from docs/project/, and byte-equal gate-copy close-out publish for test-procedure.md VCRM columns 5 to 7 with zero F-full exclusions."
 }
 
+ael.Requirement("wave_parallel_execute") {
+    title = "Wave-based parallel Stage 4 execution with single-worker fallback"
+    statement = "In subagent mode on dispatch-capable hosts with >= 2 planned tasks, Stage 4 runs Path (a) deterministic waves: validating plan.md Files: allowlists (banning docs/lifecycle/, .persistent-mode/, and ancestor prefixes) and acyclic Depends on: edges, packing disjoint-file tasks up to max-parallel=N (1..6, default 3) into parallel waves of fresh dispatch-free pm-execute workers, guarding each wave with pre/post path and per-path content-digest checks (stray_edit and wave_collision), draining siblings on abort with priority elicit_gap > research_gap > plan_flaw, checkpointing execute_dispatch and execute_completed_tasks in state.md, and appending a final sequential Wave L lifecycle wave when enabled. Single-task, lifecycle-only, inline, and non-dispatch runs automatically fall back to Path (b) single-worker sequential execution."
+}
+
 ael.Requirement("release_parity") {
     title = "Release hygiene and version parity"
     statement = "The release gate enforces exact 9-skill and 7-agent sets, copyright and SPDX headers, secret and local-path hygiene, zero U+2014 in skills, and identical semver across RELEASE-INFO.txt, manifests, CHANGELOG.md, CITATION.cff, README.md, and docs/index.html."
@@ -132,6 +137,19 @@ ael.Decision("default_on_hybrid_lifecycle") {
     }
 }
 
+ael.Decision("shared_tree_disjoint_waves") {
+    title = "Parent-orchestrated disjoint-file waves on shared worktree with dispatch-free workers"
+    statement = "Parallel Stage 4 execution runs on the shared worktree via parent-computed disjoint normalised Files: waves rather than git worktrees, keeping pm-execute strictly dispatch-free and isolating docs/lifecycle/ writes into a final sequential Wave L."
+    rationale = "Matches AD-15 to AD-17: preserves Windows and non-git portability without worktree merge hazards, prevents concurrent L-* ID allocation races, keeps the exact 9-skill and 7-agent surface, and leaves 1-task, inline, and Tier 2 hosts on zero-overhead Path (b)."
+    motivated_by = [ref.requirement("wave_parallel_execute"), ref.constraint("exact_pack_surface")]
+    governs = [ref.component("skills_pack"), ref.component("stage_agents")]
+    rejected_alternatives = {
+        per_task_git_worktrees = "Adds git worktree cleanup hazards, baseline_dirty/multi-root sync complexity, and Windows path/lock friction."
+        nested_execute_dispatch = "Requires granting subagent-dispatch tools to pm-execute, breaking single-level orchestration and host portability."
+        concurrent_lifecycle_writes = "Races monotonic L-* ID allocation, stage index updates, and master-document links across sibling workers."
+    }
+}
+
 ael.Assumption("git_cli_available") {
     title = "Git CLI and repository root context"
     statement = "scripts/check_release.py and scripts/sync_version.py run from the repository root, and check_release.py requires git on PATH to inspect tracked files, modes, commit messages, and tags."
@@ -177,14 +195,14 @@ ael.Component("version_sync") {
 
 ael.Component("skills_pack") {
     title = "Persistent-mode skills pack"
-    statement = "The 9 markdown skills under skills/*/SKILL.md defining the 7-stage elicit-to-retro loop, V-model traceability, cross-stage safety rules, and default-on hybrid lifecycle master documents."
-    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules"), ref.requirement("lifecycle_master_docs")]
+    statement = "The 9 markdown skills under skills/*/SKILL.md defining the 7-stage elicit-to-retro loop, V-model traceability, cross-stage safety rules, default-on hybrid lifecycle master documents, and wave-based parallel Stage 4 execution."
+    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules"), ref.requirement("lifecycle_master_docs"), ref.requirement("wave_parallel_execute")]
 }
 
 ael.Component("stage_agents") {
     title = "Stage subagent mirrors"
     statement = "The 7 optional subagent definitions under agents/pm-*.md mirroring the persistent-mode stages for Claude Code and ZCode."
-    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules"), ref.requirement("lifecycle_master_docs")]
+    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules"), ref.requirement("lifecycle_master_docs"), ref.requirement("wave_parallel_execute")]
 }
 
 # --- Behavior: Operations ---
