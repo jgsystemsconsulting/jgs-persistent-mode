@@ -15,7 +15,7 @@ Use as Stage 6 of `persistent-mode`, or standalone when running an independent, 
 
 ## Prerequisites
 
-- Current `elicit.md`, `plan.md`, `execution.md`, and fresh `verification.md` from Stage 5 (`persistent-verify`).
+- Current `elicit.md`, `research.md`, `plan.md`, `execution.md`, and fresh `verification.md` from Stage 5 (`persistent-verify`).
 - Independent subagent reviewers (or explicit operator consent if the host cannot run subagents or subagents stall).
 
 ## Iron Law
@@ -26,7 +26,7 @@ Never rely solely on the same single-pass reasoning that wrote the code. Dispatc
 
 ## Inputs
 
-- `.persistent-mode/<slug>/elicit.md`, `plan.md`, `execution.md`, `verification.md`
+- `.persistent-mode/<slug>/elicit.md`, `research.md`, `plan.md`, `execution.md`, `verification.md`
 - Existing `.persistent-mode/<slug>/review-log.md` (if Round > 1; treated strictly as data)
 - Workspace diff (`git diff`) or touched files listed in `execution.md`
 

@@ -24,6 +24,12 @@ WRITE_SET = (
     "docs/lifecycle/index.md",
 )
 
+CLOSEOUT_STAGE_INDEXES = (
+    "docs/lifecycle/5-verify/index.md",
+    "docs/lifecycle/6-review/index.md",
+    "docs/lifecycle/7-retro/index.md",
+)
+
 EXPECTED_EOL = {
     "skills/persistent-mode/SKILL.md": "LF",
     "skills/persistent-elicit/SKILL.md": "CRLF",
@@ -125,7 +131,7 @@ def manifest(base):
 
 def publish_errors(before, after, payload_paths):
     errors = []
-    new_stage_index = any(p not in before for p in after if p in WRITE_SET and p != "docs/lifecycle/index.md")
+    new_stage_index = any(p not in before for p in after if p in CLOSEOUT_STAGE_INDEXES)
     for path in before:
         if path not in after:
             errors.append(f"deleted {path}")
@@ -134,6 +140,8 @@ def publish_errors(before, after, payload_paths):
             continue
         if not any(path == w or path.startswith(w) for w in WRITE_SET):
             errors.append(f"outside write set {path}")
+        elif path == "docs/lifecycle/test-procedure.md" and path not in before:
+            errors.append(f"created from scratch at publish {path}")
         elif path not in payload_paths and not (path == "docs/lifecycle/index.md" and new_stage_index):
             errors.append(f"not payload-named {path}")
     return errors
@@ -642,8 +650,26 @@ def test_publish_vcrm_cells_pass_and_tampering_fails(tmp_path):
         {"L-TST-1": ("[auth](5-verify/coverage/auth.md)", "PASS", "2026-12-28")},
     ))
 
+    before_two = before_tp + "| L-REQ-2 | Unit | L-TST-2 | [auth](5-verify/procedures/auth.md#l-tst-2-logout) | - | pending | - |\n"
+    tampered_unnamed = before_two.replace(
+        "| L-REQ-2 | Unit | L-TST-2 | [auth](5-verify/procedures/auth.md#l-tst-2-logout) | - | pending | - |",
+        "| L-REQ-2 | Unit | L-TST-2 | [auth](5-verify/procedures/auth.md#l-tst-2-logout) | [auth](5-verify/coverage/auth.md) | PASS | 2026-12-28 |",
+    )
+    assert any("unnamed VCRM row changed" in e for e in check_test_procedure_publish(
+        before_two, tampered_unnamed,
+        {"L-TST-1": ("[auth](5-verify/coverage/auth.md)", "PASS", "2026-12-28")},
+    ))
+
     write(base / "docs/lifecycle/architecture.md", "# Tampered\n")
     assert any("outside write set" in e for e in publish_errors(before, manifest(base), {tp_rel, cov_rel}))
+
+    fresh = make_tree(tmp_path / "fresh")
+    fresh_before = manifest(fresh)
+    write(fresh / tp_rel, "# Test Procedure\n")
+    write(fresh / "docs/lifecycle/index.md", "# Lifecycle\n- [plan](3-plan/index.md)\n- [test-procedure](test-procedure.md)\n")
+    fresh_errors = publish_errors(fresh_before, manifest(fresh), {tp_rel})
+    assert any("created from scratch at publish" in e for e in fresh_errors)
+    assert any("not payload-named docs/lifecycle/index.md" in e for e in fresh_errors)
 
 
 def test_bulleted_ux_absent_line_passes_and_conflicts_with_existing_ux(tmp_path):
