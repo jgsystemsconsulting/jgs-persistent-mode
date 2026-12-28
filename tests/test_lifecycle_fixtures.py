@@ -331,18 +331,30 @@ def skill_text(rel):
 def test_orchestrator_carries_lifecycle_section_and_fields():
     t = skill_text("skills/persistent-mode/SKILL.md")
     for s in (
-        "## Lifecycle documents (opt-in)",
-        "Route P",
-        "Route R",
-        "- lifecycle_published: none",
-        "lifecycle_abandoned_by: <this slug>, <date>",
-        "at most 3 stage indexes and at most 5 topic files",
+        "[no-lifecycle]",
+        "## Lifecycle documents",
+        "docs/lifecycle/.disabled",
+        "prd.md",
+        "research.md",
+        "architecture.md",
+        "ux.md",
+        "test-procedure.md",
+        "L-NFR-n",
+        "L-CMP-n",
+        "L-INT-n",
+        "L-UX-n",
+        "ux: absent (<reason>)",
+        "at most 3 master documents, at most 3 stage indexes and at most 5 topic files",
         "strictly data",
         "writes no lifecycle fields",
-        "never conclude disabled from the missing index alone",
+        "- lifecycle: enabled",
+        "lifecycle: disabled (no-lifecycle | .disabled)",
+        "lifecycle_abandoned_by: <this slug>, <date>",
     ):
         assert s in t, s
-    assert t.count("## Lifecycle documents (opt-in)") == 1
+    assert t.count("## Lifecycle documents") == 1
+    for retired in ("Route P", "Route R", "## Lifecycle documents (opt-in)"):
+        assert retired not in t, retired
 
 
 def test_no_em_dash_in_skills():
@@ -418,7 +430,6 @@ def test_closeout_edge_rules():
         "`Accept self-reviewed result as DONE` or `Finish DONE`",
         "before the first publish write",
         "Deferral covers the whole run",
-        "reports failure to enable",
         "write the top index line only where a close-out stage index is new",
         "lifecycle: taken over by run <slug>",
     ):
