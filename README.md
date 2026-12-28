@@ -111,7 +111,7 @@ If any shipped `persistent-*` skill blocks an outcome on a repository, run `/per
 
 ## Rationale Paper
 
-The architectural rationale for the seven-stage V-lifecycle model, its ISO 15288 process mapping, default-on hybrid lifecycle master documents, convergence guarantees, and epistemic boundaries is documented in [docs/paper/v-lifecycle-rationale.pdf](docs/paper/v-lifecycle-rationale.pdf) (LaTeX source in [docs/paper/v-lifecycle-rationale.tex](docs/paper/v-lifecycle-rationale.tex), references in [docs/paper/references.bib](docs/paper/references.bib), and TikZ figures under `docs/paper/figures/`). The rationale paper currently describes v0.5.0 until refreshed.
+The architectural rationale for the seven-stage V-lifecycle model, its ISO 15288 process mapping, default-on hybrid lifecycle master documents, wave-based parallel Stage 4 execution, convergence guarantees, and epistemic boundaries is documented in [docs/paper/v-lifecycle-rationale.pdf](docs/paper/v-lifecycle-rationale.pdf) (LaTeX source in [docs/paper/v-lifecycle-rationale.tex](docs/paper/v-lifecycle-rationale.tex), references in [docs/paper/references.bib](docs/paper/references.bib), and TikZ figures under `docs/paper/figures/`). It describes v0.6.0.
 
 ## Licence
 
