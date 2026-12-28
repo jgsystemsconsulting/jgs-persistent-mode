@@ -27,7 +27,7 @@
 <meta name="twitter:description" content="Nine portable AI agent skills running Elicit, Research, Plan, Execute, Verify, Review, and Retro until independent reviewers find zero CRITICAL or MAJOR issues.">
 <meta name="twitter:image" content="https://jgsystemsconsulting.github.io/jgs-persistent-mode/title-card.png">
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "JGS Persistent Mode", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "softwareVersion": "0.4.0", "license": "https://github.com/jgsystemsconsulting/jgs-persistent-mode/blob/main/LICENSE", "url": "https://jgsystemsconsulting.github.io/jgs-persistent-mode/", "codeRepository": "https://github.com/jgsystemsconsulting/jgs-persistent-mode", "author": {"@type": "Organization", "name": "JG Systems Consulting Ltd"}}
+{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "JGS Persistent Mode", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "softwareVersion": "0.5.0", "license": "https://github.com/jgsystemsconsulting/jgs-persistent-mode/blob/main/LICENSE", "url": "https://jgsystemsconsulting.github.io/jgs-persistent-mode/", "codeRepository": "https://github.com/jgsystemsconsulting/jgs-persistent-mode", "author": {"@type": "Organization", "name": "JG Systems Consulting Ltd"}}
 </script>
 </head>
 <body>
@@ -36,7 +36,7 @@
   <span>CLASSIFICATION: <b>PUBLIC</b></span>
   <span>LICENCE: <b>MPL-2.0</b></span>
   <span>DOC-ID: <b>JGS-PERSISTENT-MODE</b></span>
-  <span>REV: <b>0.4.0</b></span>
+  <span>REV: <b>0.5.0</b></span>
 </div></header>
 
 <nav class="site" aria-label="Site"><div class="wrap">
@@ -124,7 +124,7 @@
 
 <section id="what"><div class="wrap">
   <div class="shead"><span class="label">&sect;01 &middot; What it is</span><h2>Convergence checked, not assumed</h2></div>
-  <p class="lead" style="margin-top:1.5rem">Complex agent tasks fail when fixes skip verification or claim completion prematurely. JGS Persistent Mode enforces a seven-stage engineering circle with disk checkpoints under <code>.persistent-mode/</code> so progress survives context compaction. Repositories can also opt in to committed lifecycle documents under <code>docs/lifecycle/</code>, one indexed set per stage with permanent IDs, so what one run learns is still there for the next task.</p>
+  <p class="lead" style="margin-top:1.5rem">Complex agent tasks fail when fixes skip verification or claim completion prematurely. JGS Persistent Mode enforces a seven-stage engineering circle with disk checkpoints under <code>.persistent-mode/</code> so progress survives context compaction. Committed lifecycle documents under <code>docs/lifecycle/</code> are enabled by default using five top-level master documents above seven indexed stage trees with 14 permanent ID namespaces (opt out via <code>no-lifecycle</code> or <code>docs/lifecycle/.disabled</code>), so what one run learns is still there for the next task.</p>
 </div></section>
 
 <section id="pipeline"><div class="wrap">
@@ -168,12 +168,12 @@
 
 <section id="documents"><div class="wrap">
   <div class="shead"><span class="label">&sect;05 &middot; Documents</span><h2>Knowledge that outlives the run</h2></div>
-  <p class="lead" style="margin-top:1.5rem">Run checkpoints serve one task. Lifecycle documents keep what later tasks need, as committed Markdown under <code>docs/lifecycle/</code>. The feature is opt-in, and repositories without it behave as before.</p>
+  <p class="lead" style="margin-top:1.5rem">Run checkpoints serve one task. Lifecycle documents keep what later tasks need, as committed Markdown under <code>docs/lifecycle/</code>: five compact top-level master documents (<code>prd.md</code>, <code>research.md</code>, <code>architecture.md</code>, conditional <code>ux.md</code>, and <code>test-procedure.md</code> with a Master VCRM) above seven indexed stage trees. Enabled by default; opt out with <code>no-lifecycle</code> or <code>docs/lifecycle/.disabled</code>.</p>
   <div class="grid g2" style="margin-top:2rem">
-    <div class="cell"><h3>Opt in with one file</h3><p>Create <code>docs/lifecycle/index.md</code>, or ask a run to enable lifecycle documents. Folders and files appear only when there is real content for them.</p></div>
-    <div class="cell"><h3>Read a little, check it</h3><p>Each run is told to read at most three stage indexes and five topic files. <code>Research</code> compares those entries with the code and reports every difference.</p></div>
-    <div class="cell"><h3>Permanent IDs</h3><p>Entries such as <code>L-REQ-4</code> or <code>L-DEC-2</code> are never renumbered. A change of meaning creates a new entry and marks the old one superseded.</p></div>
-    <div class="cell"><h3>Publish after the final gate</h3><p>Test results, known issues, and lessons wait in <code>retro.md</code>. File hashes taken before and after publishing must show no other change before <code>DONE</code>.</p></div>
+    <div class="cell"><h3>Default-on with clear opt-out</h3><p>Enabled per repository root by default; folders and master documents appear only at first real content. Opt out per run with <code>no-lifecycle</code>, persistently with <code>docs/lifecycle/.disabled</code>, or record <code>lifecycle: no change</code> on a fresh repo to create zero files.</p></div>
+    <div class="cell"><h3>Read a little, check it</h3><p>Each run reads at most three master documents, three stage indexes, and five topic files (audited at Review). <code>Research</code> compares affected entries with the code and reports every difference.</p></div>
+    <div class="cell"><h3>14 permanent ID namespaces</h3><p>Entries across 14 namespaces (including <code>L-REQ</code>, <code>L-NFR</code>, <code>L-CMP</code>, <code>L-INT</code>, <code>L-DEC</code>, and conditional <code>L-UX</code>) are never renumbered. A change of meaning creates a new entry and marks the old one superseded.</p></div>
+    <div class="cell"><h3>Publish after the final gate</h3><p>Coverage, known issues, lessons, and Master VCRM result cells in <code>test-procedure.md</code> wait in <code>retro.md</code>. Gate manifests and gate copies verify no other file or prose changed before <code>DONE</code>.</p></div>
   </div>
   <figure class="figure">
     <img src="images/lifecycle-documents-diagram.png" alt="Lifecycle document folders with their permanent IDs, and the stages that read, map, write, check, stage, and publish them" width="1400" height="640">
@@ -205,7 +205,7 @@
 <footer><div class="wrap">
   <div class="tblock">
       <div class="tcell"><span class="tl">Product</span><b>jgs-persistent-mode</b></div>
-    <div class="tcell"><span class="tl">Rev</span><b>0.4.0</b></div>
+    <div class="tcell"><span class="tl">Rev</span><b>0.5.0</b></div>
     <div class="tcell"><span class="tl">Licence</span><b>MPL-2.0</b></div>
     <div class="tcell"><span class="tl">Repository</span><b>jgsystemsconsulting/jgs-persistent-mode</b></div>
     <div class="tcell"><span class="tl">Engine</span><b>agentskills.io SKILL.md</b></div>

@@ -9,10 +9,22 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Changed
+## [0.5.0] - 2026-12-28
 
-- Rationale paper describes v0.4.0. It adds a section and figure on lifecycle documents, covers their cost and limits, and names the MPL-2.0 licence.
-- Landing page and README explain lifecycle documents with a new diagram. The loop diagram shows the three-round stall rule, and both diagrams now have HTML sources under `docs/images/src/`.
+### Changed
+- **Default-on lifecycle documents (supersedes v0.4.0 opt-in):** fresh runs now enable lifecycle documents under `docs/lifecycle/` by default per baselined repository root. Opt out per run by passing `no-lifecycle` (`/persistent-mode no-lifecycle ...`), or persistently per root by placing `docs/lifecycle/.disabled` (empty file or one-line reason). Deleting `docs/lifecycle/index.md` no longer opts a repository out; the next substantive run recreates it. Resuming a pre-v0.5.0 `state.md` without a `lifecycle:` field stays disabled unless `elicit.md` recorded a prior enabling criterion.
+- Fresh-repository `no lifecycle change` zero-file rule: a small task in an enabled repository without `docs/lifecycle/` may record `lifecycle: no change (<reason>)` in `plan.md`, creating zero lifecycle files, staging no close-out payload, and closing with `lifecycle_published: none`.
+- Read budget expanded to `docs/lifecycle/index.md`, at most 3 master documents, at most 3 stage indexes, and at most 5 topic files per enabled root (`M/3 master, I/3 index, T/5 topic`), banning whole-folder listings and recursive searches under `docs/lifecycle/`.
+- `plan.md` lifecycle mapping table gains a `Master Doc(s)` column (`Run-local ID | Permanent ID or topic | Master Doc(s) | Action`), and all seven `pm-*` stage agent mirrors align with the default-on master-document rules.
+- Rationale paper (describes v0.4.0) adds a section and figure on lifecycle documents, covers their cost and limits, and names the MPL-2.0 licence; landing page and loop diagrams add HTML sources under `docs/images/src/` and show the three-round stall rule.
+
+### Added
+- Five compact top-level master documents under `docs/lifecycle/` (`prd.md`, `research.md`, `architecture.md`, conditional `ux.md`, and `test-procedure.md`) above the seven indexed stage trees (`1-elicit/` to `7-retro/`), each targeting `<= 200` lines and staying link-only without copying topic entry bodies.
+- Four permanent ID namespaces (`L-NFR`, `L-CMP`, `L-INT`, and conditional `L-UX`) bringing the total to 14 namespaces allocated monotonically per stage index without reuse, with legacy `3-plan/architecture/<topic>.md` files remaining valid without forced relocation.
+- Conditional UX invariant: Stage 1 records `ux_surface: applicable` or `ux_surface: absent (<reason>)` in `elicit.md`; non-UI repositories record `ux: absent (<reason>)` in `docs/lifecycle/index.md` without creating `ux.md` or `3-plan/ux/`, while existing `ux.md` files stay intact across later backend-only or CLI-only runs.
+- Master VCRM in `docs/lifecycle/test-procedure.md` (`Req / UC / NFR ID | V-Level | L-TST ID | Procedure | Coverage | Last Result | Last Run`): Stage 4 authors columns 1 to 4 with `- | pending | -` initial close-out cells, and close-out publish updates only `Coverage`, `Last Result`, and `Last Run` cells on payload-named `L-TST` rows under `gate-copies/test-procedure.md` byte-equality protection (`prd.md`, `research.md`, `architecture.md`, and `ux.md` remain forbidden at publish).
+- Stage 6 `lifecycle_read` cap audit verifying `research.md` read counts against `M/3 master, I/3 index, T/5 topic` and flagging unapproved cap breaches or whole-folder scans.
+- Fixture simulation tests in `tests/test_lifecycle_fixtures.py` covering new namespaces, master-document and conditional UX invariants, Master VCRM checks, gate-copy publish tampering guards, and skill/agent contract checks.
 
 ## [0.4.0] - 2026-12-22
 ### Added
