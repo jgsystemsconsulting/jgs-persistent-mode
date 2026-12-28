@@ -4,7 +4,7 @@
 # jgs-persistent-mode
 
 [![License: MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.4.0-informational.svg)](RELEASE-INFO.txt)
+[![Version](https://img.shields.io/badge/version-0.5.0-informational.svg)](RELEASE-INFO.txt)
 [![Skills](https://img.shields.io/badge/skills-9-brightgreen.svg)](SKILLS.md)
 [![Claude Code](https://img.shields.io/badge/tested-Claude%20Code-black.svg)](.claude-plugin/plugin.json)
 [![Rationale Paper](https://img.shields.io/badge/paper-PDF-blue.svg)](docs/paper/v-lifecycle-rationale.pdf)
@@ -56,7 +56,7 @@ See [docs/other-agents.md](docs/other-agents.md) for per-agent paths, `--with-ag
 Copy this prompt into your coding agent (Claude Code, ZCode, Codex CLI, Cursor, etc.):
 
 ```text
-Install jgs-persistent-mode v0.4.0 from https://github.com/jgsystemsconsulting/jgs-persistent-mode.
+Install jgs-persistent-mode v0.5.0 from https://github.com/jgsystemsconsulting/jgs-persistent-mode.
 1. Read README.md and docs/other-agents.md first.
 2. Check that Python 3.9+ is available on PATH.
 3. Run the documented install command: python install.py --dry-run && python install.py (or --agent zcode --with-agents for ZCode).
@@ -97,7 +97,7 @@ Or pass flags for mode, strict restarts, or custom round budgets:
 /persistent-mode subagent strict-full max-rounds=3 Migrate session store to SQLite
 ```
 
-Repositories can opt in to lifecycle documents under `docs/lifecycle/`: committed, indexed knowledge per stage (use cases, facts, requirements, decisions, implementation map, test procedures, known issues and lessons) with permanent `L-` IDs that later runs read under a strict budget and update as work lands. Create `docs/lifecycle/index.md` to opt in, or ask a run to enable lifecycle documents. Without opt-in nothing changes. The full rules live in the `persistent-mode` skill.
+Lifecycle documents under `docs/lifecycle/` are enabled by default per repository root using a hybrid layout: five compact top-level master documents (`prd.md`, `research.md`, `architecture.md`, conditional `ux.md`, and `test-procedure.md` carrying a Master VCRM) above seven indexed stage trees (`1-elicit/` to `7-retro/`), with 14 permanent `L-` ID namespaces (`L-UC`, `L-ACT`, `L-SCP`, `L-RES`, `L-REQ`, `L-NFR`, `L-CMP`, `L-INT`, `L-DEC`, `L-UX`, `L-IMP`, `L-TST`, `L-KI`, `L-LES`). Later runs read under a strict budget (at most 3 master documents, 3 stage indexes, and 5 topic files), update working docs during Execute, and publish close-out results after the final gate. Pass `no-lifecycle` to opt out for a single run, or create `docs/lifecycle/.disabled` to opt a repository root out persistently; a small task on a fresh repository can also record `lifecycle: no change (<reason>)` in `plan.md` to create zero lifecycle files. The full rules live in the `persistent-mode` skill.
 
 ![Lifecycle document folders, their permanent IDs, and the stage that reads, writes, or publishes each](docs/images/lifecycle-documents-diagram.png)
 
@@ -109,7 +109,7 @@ If any shipped `persistent-*` skill blocks an outcome on a repository, run `/per
 
 ## Rationale Paper
 
-The architectural rationale for the seven-stage V-lifecycle model, its ISO 15288 process mapping, opt-in lifecycle documents, convergence guarantees, and epistemic boundaries is documented in [docs/paper/v-lifecycle-rationale.pdf](docs/paper/v-lifecycle-rationale.pdf) (LaTeX source in [docs/paper/v-lifecycle-rationale.tex](docs/paper/v-lifecycle-rationale.tex), references in [docs/paper/references.bib](docs/paper/references.bib), and TikZ figures under `docs/paper/figures/`).
+The architectural rationale for the seven-stage V-lifecycle model, its ISO 15288 process mapping, default-on hybrid lifecycle master documents (v0.5.0), convergence guarantees, and epistemic boundaries is documented in [docs/paper/v-lifecycle-rationale.pdf](docs/paper/v-lifecycle-rationale.pdf) (LaTeX source in [docs/paper/v-lifecycle-rationale.tex](docs/paper/v-lifecycle-rationale.tex), references in [docs/paper/references.bib](docs/paper/references.bib), and TikZ figures under `docs/paper/figures/`).
 
 ## Licence
 
@@ -123,4 +123,4 @@ Bugs and skill gaps: use `/persistent-feedback` or open an issue via the reposit
 
 ## Version
 
-v0.4.0. See [CHANGELOG.md](CHANGELOG.md) and [RELEASE-INFO.txt](RELEASE-INFO.txt).
+v0.5.0. See [CHANGELOG.md](CHANGELOG.md) and [RELEASE-INFO.txt](RELEASE-INFO.txt).

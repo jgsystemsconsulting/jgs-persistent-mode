@@ -4,31 +4,38 @@
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-  doc/.style={rectangle, rounded corners=3pt, draw=black!80, fill=blue!6, thick, minimum width=2.45cm, minimum height=1.5cm, align=center, font=\scriptsize},
-  close/.style={rectangle, rounded corners=3pt, draw=orange!70!black, fill=orange!10, thick, minimum width=2.45cm, minimum height=1.5cm, align=center, font=\scriptsize},
+  doc/.style={rectangle, rounded corners=3pt, draw=black!80, fill=blue!6, thick, minimum width=2.45cm, minimum height=1.55cm, align=center, font=\scriptsize},
+  master/.style={rectangle, rounded corners=3pt, draw=blue!60!black, fill=blue!10, thick, minimum width=3.85cm, minimum height=0.85cm, align=center, font=\scriptsize},
+  mastergold/.style={rectangle, rounded corners=3pt, draw=orange!70!black, fill=orange!10, thick, minimum width=4.15cm, minimum height=0.85cm, align=center, font=\scriptsize},
+  close/.style={rectangle, rounded corners=3pt, draw=orange!70!black, fill=orange!10, thick, minimum width=2.45cm, minimum height=1.55cm, align=center, font=\scriptsize},
   stp/.style={rectangle, rounded corners=3pt, draw=black!80, fill=green!7, thick, minimum width=3.1cm, minimum height=1.35cm, align=center, font=\scriptsize},
   pub/.style={rectangle, rounded corners=3pt, draw=orange!70!black, fill=orange!10, thick, minimum width=3.1cm, minimum height=1.35cm, align=center, font=\scriptsize},
   arr/.style={->, >=Latex, thick, black!80},
   parr/.style={->, >=Latex, thick, orange!70!black}
 ]
-\node[doc] (d1) at (0, 3.2) {\textbf{\texttt{1-elicit/}}\\ Use cases, actors, scope\\ \texttt{L-UC}, \texttt{L-ACT}, \texttt{L-SCP}};
-\node[doc] (d2) at (3.0, 3.2) {\textbf{\texttt{2-research/}}\\ Facts, unknowns\\ \texttt{L-RES}};
-\node[doc] (d3) at (5.9, 3.2) {\textbf{\texttt{3-plan/}}\\ Requirements, decisions\\ \texttt{L-REQ}, \texttt{L-DEC}};
-\node[doc] (d4) at (8.8, 3.2) {\textbf{\texttt{4-execute/}}\\ Implementation map\\ \texttt{L-IMP}};
-\node[doc] (d5) at (11.6, 3.2) {\textbf{\texttt{5-verify/}}\\ Strategy, procedures\\ \texttt{L-TST}};
-\node[close] (d6) at (14.7, 3.2) {\textbf{\texttt{5-verify/}}\\ \textbf{\texttt{coverage/}}\\ Results per procedure};
-\node[close] (d7) at (17.4, 3.2) {\textbf{\texttt{6-review/}}\\ Known issues\\ \texttt{L-KI}};
-\node[close] (d8) at (20.1, 3.2) {\textbf{\texttt{7-retro/}}\\ Lessons\\ \texttt{L-LES}};
+\node[master] (m1) at (0.8, 5.45) {\textbf{\texttt{prd.md}}\\ Problem, scope, reqs, NFRs};
+\node[master] (m2) at (5.05, 5.45) {\textbf{\texttt{research.md}}\\ Findings, trade studies};
+\node[master] (m3) at (9.3, 5.45) {\textbf{\texttt{architecture.md}}\\ Context, \texttt{L-CMP}, \texttt{L-INT}, ADRs};
+\node[master] (m4) at (13.55, 5.45) {\textbf{\texttt{ux.md}} (conditional)\\ Flows, views, states, a11y};
+\node[mastergold] (m5) at (18.2, 5.45) {\textbf{\texttt{test-procedure.md}}\\ Strategy, env, Master VCRM};
+\node[doc] (d1) at (0, 3.15) {\textbf{\texttt{1-elicit/}}\\ Use cases, actors, scope\\ \texttt{L-UC}, \texttt{L-ACT}, \texttt{L-SCP}};
+\node[doc] (d2) at (3.0, 3.15) {\textbf{\texttt{2-research/}}\\ Facts, trade studies\\ \texttt{L-RES}};
+\node[doc] (d3) at (5.95, 3.15) {\textbf{\texttt{3-plan/}}\\ Reqs, NFRs, arch, UX\\ \texttt{L-REQ}, \texttt{L-NFR}, \texttt{L-DEC}\\ \texttt{L-CMP}, \texttt{L-INT}, \texttt{L-UX}};
+\node[doc] (d4) at (8.9, 3.15) {\textbf{\texttt{4-execute/}}\\ Implementation map\\ \texttt{L-IMP}};
+\node[doc] (d5) at (11.75, 3.15) {\textbf{\texttt{5-verify/}}\\ Strategy, procedures\\ \texttt{L-TST}};
+\node[close] (d6) at (14.8, 3.15) {\textbf{\texttt{5-verify/}}\\ \textbf{\texttt{coverage/}}\\ Results + VCRM cols 5--7};
+\node[close] (d7) at (17.5, 3.15) {\textbf{\texttt{6-review/}}\\ Known issues\\ \texttt{L-KI}};
+\node[close] (d8) at (20.2, 3.15) {\textbf{\texttt{7-retro/}}\\ Lessons\\ \texttt{L-LES}};
 \node[draw=black!55, dashed, rounded corners=4pt, inner sep=6pt, fit=(d1)(d5)] (work) {};
 \node[draw=orange!70!black, dashed, rounded corners=4pt, inner sep=6pt, fit=(d6)(d8)] (closeout) {};
-\node[above=2pt of work, font=\footnotesize] {Working content in \texttt{docs/lifecycle/}, written by Stage~4 only};
-\node[above=2pt of closeout, font=\footnotesize] {Close-out content, written by the publish step only};
-\node[stp] (s1) at (0.3, 0) {\textbf{Stages 1 and 2: Read}\\ Top index, $\le 3$ stage\\ indexes, $\le 5$ topic files};
-\node[stp] (s2) at (4.2, 0) {\textbf{Stage 3: Map}\\ \texttt{REQ-n} to \texttt{L-REQ-n}\\ table in \texttt{plan.md}};
-\node[stp] (s3) at (8.1, 0) {\textbf{Stage 4: Write}\\ Entry and index row\\ in the same edit};
-\node[stp] (s4) at (12.0, 0) {\textbf{Stages 5 and 6: Check}\\ Index check, then review\\ of the document diff};
+\node[above=2pt of work, font=\footnotesize] {Working content in \texttt{docs/lifecycle/} + master docs, written by Stage~4 only};
+\node[above=2pt of closeout, font=\footnotesize] {Close-out content + VCRM cols 5--7, written at publish only};
+\node[stp] (s1) at (0.3, 0) {\textbf{Stages 1 and 2: Read}\\ Index, $\le 3$ master docs,\\ $\le 3$ indexes, $\le 5$ topics};
+\node[stp] (s2) at (4.2, 0) {\textbf{Stage 3: Map}\\ 4-col mapping table to\\ 14 \texttt{L-} IDs in \texttt{plan.md}};
+\node[stp] (s3) at (8.1, 0) {\textbf{Stage 4: Write}\\ Master docs, topics, indexes\\ + VCRM cols 1--4 in one edit};
+\node[stp] (s4) at (12.0, 0) {\textbf{Stages 5 and 6: Check}\\ 10-point check, VCRM,\\ read-cap audit, diff review};
 \node[stp] (s5) at (15.9, 0) {\textbf{Stage 7: Stage payload}\\ Held in \texttt{retro.md}\\ until the final gate};
-\node[pub] (s6) at (19.8, 0) {\textbf{Publish, then DONE}\\ Manifest, write, manifest;\\ any mismatch blocks DONE};
+\node[pub] (s6) at (19.8, 0) {\textbf{Publish, then DONE}\\ Manifest + gate copies;\\ any mismatch blocks DONE};
 \draw[arr] (work.south -| s1.north) -- node[right, font=\scriptsize] {Drift check} (s1.north);
 \draw[arr] (s1) -- (s2);
 \draw[arr] (s2) -- (s3);
@@ -36,9 +43,9 @@
 \draw[arr] (s4) -- (s5);
 \draw[arr] (s5) -- (s6);
 \draw[arr] (s3.north) -- node[right, font=\scriptsize] {Create, update, supersede} (work.south -| s3.north);
-\draw[parr] (s6.north) -- node[left, font=\scriptsize] {Staged entries only} (closeout.south -| s6.north);
+\draw[parr] (s6.north) -- node[left, font=\scriptsize] {Staged entries + VCRM cols 5--7} (closeout.south -| s6.north);
 \end{tikzpicture}%
 }
-\caption{Opt-in lifecycle documents in \texttt{jgs-persistent-mode} (\packversion{}). The upper row shows the committed folders and their permanent identifiers. The lower row shows the stage that reads, maps, writes, checks, or publishes them. Close-out content reaches \texttt{docs/lifecycle/} only after the terminal gate decision.}
+\caption{Default-on hybrid lifecycle master documents in \texttt{jgs-persistent-mode} (\packversion{}). Five compact top-level master documents (\texttt{prd.md}, \texttt{research.md}, \texttt{architecture.md}, conditional \texttt{ux.md}, and \texttt{test-procedure.md}) sit above the seven stage trees and 14 permanent \texttt{L-} namespaces. Close-out content and \texttt{test-procedure.md} VCRM columns 5 to 7 publish only after the terminal gate under byte-equal gate-copy verification.}
 \label{fig:lifecycle-docs}
 \end{figure*}

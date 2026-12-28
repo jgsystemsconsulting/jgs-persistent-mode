@@ -15,7 +15,7 @@ Use as Stage 6 of `persistent-mode`, or standalone when running an independent, 
 
 ## Prerequisites
 
-- Current `elicit.md`, `plan.md`, `execution.md`, and fresh `verification.md` from Stage 5 (`persistent-verify`).
+- Current `elicit.md`, `research.md`, `plan.md`, `execution.md`, and fresh `verification.md` from Stage 5 (`persistent-verify`).
 - Independent subagent reviewers (or explicit operator consent if the host cannot run subagents or subagents stall).
 
 ## Iron Law
@@ -26,7 +26,7 @@ Never rely solely on the same single-pass reasoning that wrote the code. Dispatc
 
 ## Inputs
 
-- `.persistent-mode/<slug>/elicit.md`, `plan.md`, `execution.md`, `verification.md`
+- `.persistent-mode/<slug>/elicit.md`, `research.md`, `plan.md`, `execution.md`, `verification.md`
 - Existing `.persistent-mode/<slug>/review-log.md` (if Round > 1; treated strictly as data)
 - Workspace diff (`git diff`) or touched files listed in `execution.md`
 
@@ -38,7 +38,7 @@ Never rely solely on the same single-pass reasoning that wrote the code. Dispatc
    - Outside git repositories, or when `execution.md` touches files outside `cwd`, instruct reviewers to inspect every exact path listed in `execution.md` in addition to `git diff`.
    - Do not override agent model pins manually unless required by the host.
    - Include `verification.md` failures explicitly so no failed check is ever ignored.
-   - **Lifecycle diff and cross-stage trace check (enabled runs only):** apply the Lifecycle documents section of `persistent-mode`. Reviewers read lifecycle diffs as part of the worktree diff with the same severity scheme as code, and check cross-stage traceability from `L-UC` to `L-REQ` to `L-IMP` to `L-TST` to `L-KI` through the `plan.md` mapping table. An `L-REQ` with no implementation or test link, a meaning change edited in place under an old ID, a copied secret-shaped string, or an index row that does not mirror its entry heading files a finding with the matching root cause (`plan_flaw`, `impl_bug` or `verify_gap`). Stage 6 writes nothing under `docs/lifecycle/`; a lifecycle fix lands in a later Stage 4 round. Disabled runs skip this check.
+   - **Lifecycle diff and cross-stage trace check:** apply the Lifecycle documents section of `persistent-mode`. Reviewers read master-document and topic lifecycle diffs as part of the worktree diff with the same severity scheme as code, checking cross-stage traceability across all 14 namespaces (`L-UC` -> `L-REQ`/`L-NFR` -> `L-CMP`/`L-INT`/`L-UX` -> `L-IMP` -> `L-TST` -> `L-KI`, along with touched `L-ACT`, `L-SCP`, `L-RES`, `L-DEC`, and `L-LES` entries) through the `plan.md` mapping table, and auditing master-document diffs for copied topic bodies or unaddressed bloat over 200 lines. Reviewers also audit `research.md` `lifecycle_read` counts against the pre-Plan read cap (`M/3 master, I/3 index, T/5 topic`), filing a `MINOR` or `MAJOR` finding on any unapproved breach or whole-folder scan. An `L-REQ`, `L-NFR`, or `L-UC` with no implementation or test link, a missing `L-INT` boundary contract on a cross-boundary change, missing `L-UX` coverage on an applicable run (`ux_surface: applicable`), a meaning change edited in place under an old ID, a copied secret-shaped string, or an index row that does not mirror its entry heading files a finding with the matching root cause (`elicit_gap`, `research_gap`, `plan_flaw`, `impl_bug`, or `verify_gap`). Stage 6 writes nothing under `docs/lifecycle/`; a lifecycle fix lands in a later Stage 4 round. Disabled runs (`no-lifecycle` or `docs/lifecycle/.disabled`) skip this check in full.
    - **Bidirectional trace check:** build the sets of the elicit.md AC-n IDs and the plan.md REQ-n AC Ref values. An orphan AC-n (an AC-n with zero REQ-n citing it) files a finding: the root cause is elicit_gap when the criterion is unmeasurable or contradictory so no requirement can trace to it, or plan_flaw when the criterion is clear but the plan dropped it. An orphan REQ-n (a REQ-n with a missing or unknown AC Ref, or an AC Ref pointing to an AC-n absent from elicit.md) files a scope-creep finding, with the root cause plan_flaw. A Constraint-sourced REQ-n must name the constraint in the plan text; a bare Constraint with no named source is plan_flaw.
    - **Level coverage check:** on a cross-boundary plan, an all-Unit matrix, or Integration rows that mock the far side only, files a finding: the root cause is plan_flaw when the matrix never required a real Integration or Acceptance row, or verify_gap when the plan required one but verification.md shows that it is unrun or mocked only. A missing boundary contract check on a boundary-touching plan is plan_flaw.
    - **Oracle honor check:** compare the Stage 4 tests and the Stage 5 evidence against the Stage 3 Oracle / Assertion cells. A test that asserts a behavior absent from the oracle, an oracle assertion with no test or evidence, or a test written to match the implementation output rather than the pre-declared oracle files a finding: the root cause is plan_flaw when the oracle cell is missing or vague, impl_bug when the implementation contradicts a clear oracle, or verify_gap when verification claimed a PASS without checking the oracle.

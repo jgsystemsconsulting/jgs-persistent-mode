@@ -19,6 +19,11 @@ ael.Requirement("cross_stage_rules") {
     statement = "The workflow enforces fail-first witness checks, finding triage (accept, reject, or defer) with proof, progress-based stalling after three rounds without improvement, read-only status reporting, and resume reconciliation."
 }
 
+ael.Requirement("lifecycle_master_docs") {
+    title = "Default-on hybrid lifecycle master documents and VCRM"
+    statement = "The workflow maintains default-on committed docs under docs/lifecycle/ (opt-out via no-lifecycle or docs/lifecycle/.disabled; zero-file exemption on fresh repos via lifecycle: no change) pairing five compact top-level master docs (prd.md, research.md, architecture.md, conditional ux.md, test-procedure.md with Master VCRM) with 1-elicit/ to 7-retro/ stage trees, 14 permanent L- namespaces, bounded pre-Plan read caps audited at Stage 6, link-only separation from docs/project/, and byte-equal gate-copy close-out publish for test-procedure.md VCRM columns 5 to 7 with zero F-full exclusions."
+}
+
 ael.Requirement("release_parity") {
     title = "Release hygiene and version parity"
     statement = "The release gate enforces exact 9-skill and 7-agent sets, copyright and SPDX headers, secret and local-path hygiene, zero U+2014 in skills, and identical semver across RELEASE-INFO.txt, manifests, CHANGELOG.md, CITATION.cff, README.md, and docs/index.html."
@@ -113,6 +118,20 @@ ael.Decision("preserve_agent_pins") {
     }
 }
 
+ael.Decision("default_on_hybrid_lifecycle") {
+    title = "Default-on hybrid master docs with gate-copy VCRM close-out"
+    statement = "Supersedes v0.4.0 opt-in (AD-7/req-9) with default-on docs/lifecycle/ (explicit opt-out via no-lifecycle or docs/lifecycle/.disabled), five top-level master docs above 1-elicit/ to 7-retro/, conditional UX via ux_surface, and close-out updates restricted to test-procedure.md VCRM columns 5 to 7 under gate copies without adding F-full exclusions."
+    rationale = "Matches AD-12 to AD-14: gives humans cohesive PRD/Research/Architecture/UX/Test docs while keeping agent reads bounded, preserving v0.4.0 stage trees, keeping docs/project/ untouched, and staying inside the fixed 9-skill and 7-agent surface."
+    motivated_by = [ref.requirement("lifecycle_master_docs"), ref.constraint("exact_pack_surface")]
+    governs = [ref.component("skills_pack"), ref.component("stage_agents")]
+    rejected_alternatives = {
+        silent_opt_in = "Left projects without reusable lifecycle docs unless users remembered to enable them."
+        monolithic_docs_only = "Unbounded master files blow agent context budgets on larger repositories."
+        dual_write_docs_project = "Couples portable MPL-2.0 pack to private Superpowers entry_pins.py contracts."
+        fingerprint_exclusion = "Removing close-out paths from F-full weakens confirmation-pass tree integrity."
+    }
+}
+
 ael.Assumption("git_cli_available") {
     title = "Git CLI and repository root context"
     statement = "scripts/check_release.py and scripts/sync_version.py run from the repository root, and check_release.py requires git on PATH to inspect tracked files, modes, commit messages, and tags."
@@ -158,14 +177,14 @@ ael.Component("version_sync") {
 
 ael.Component("skills_pack") {
     title = "Persistent-mode skills pack"
-    statement = "The 9 markdown skills under skills/*/SKILL.md defining the 7-stage elicit-to-retro loop, V-model traceability, and cross-stage safety rules."
-    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules")]
+    statement = "The 9 markdown skills under skills/*/SKILL.md defining the 7-stage elicit-to-retro loop, V-model traceability, cross-stage safety rules, and default-on hybrid lifecycle master documents."
+    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules"), ref.requirement("lifecycle_master_docs")]
 }
 
 ael.Component("stage_agents") {
     title = "Stage subagent mirrors"
     statement = "The 7 optional subagent definitions under agents/pm-*.md mirroring the persistent-mode stages for Claude Code and ZCode."
-    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules")]
+    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules"), ref.requirement("lifecycle_master_docs")]
 }
 
 # --- Behavior: Operations ---
