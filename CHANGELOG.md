@@ -9,6 +9,24 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-28
+
+### Added
+- **Path (a) wave-parallel Stage 4 execution (`skills/persistent-mode/SKILL.md`):** in `subagent` mode on dispatch-capable hosts with two or more tasks in `plan.md`, the parent orchestrator builds a deterministic task graph, packs independent tasks with disjoint normalised `Files:` allowlists into parallel waves, runs dependent or file-overlapping tasks in sequential waves, and dispatches one fresh, dispatch-free `pm-execute` worker per task returning a structured receipt (`<= 15` lines) for parent merge into `execution.md`.
+- **`[max-parallel=N]` flag (integer `1..6`, default `3`):** controls maximum concurrent workers per wave in `persistent-mode` and is echoed in Phase 0; `max-parallel=1` forces strictly sequential per-task subagents.
+- **Task-graph metadata in `plan.md` (`skills/persistent-plan/SKILL.md`):** mandatory `- Files:` allowlist (rejecting empty lists, `docs/lifecycle/`, `.persistent-mode/`, and ancestor prefixes covering them) and acyclic `- Depends on:` edges per task, serialising tasks that share mutable lockfile, build, migration, or test-port state.
+- **Post-wave stray-edit and wave-collision guard:** pre-wave and post-wave snapshots compare dirty/untracked paths and per-path content digests (plus `.persistent-mode/<slug>/*` digests), flagging out-of-allowlist edits (`stray_edit: <path> (wave W)`) or multi-worker overlaps (`wave_collision: <path> (wave W)`) with `abort_reentry: plan_flaw`.
+- **Drain-on-abort and stall fallback policy:** on `abort_reentry`, `stray_edit`, or `wave_collision`, in-flight sibling workers drain cleanly before halting later waves, merging every receipt, and re-entering via the highest-upstream priority (`elicit_gap` > `research_gap` > `plan_flaw`); stalled workers fall back sequentially (`fallback=wave-<W>-sequential`).
+- **Final sequential Lifecycle wave (`Wave L`):** appends one size-1 sequential lifecycle worker after all code waves pass to author `docs/lifecycle/**` and back-fill permanent IDs into `plan.md` from merged `execution.md` under its own post-wave stray-edit guard; skipped when lifecycle is disabled (`no-lifecycle` / `.disabled`), deferred, or `lifecycle: no change`.
+- **Wave execution checkpointing in `state.md`:** adds `execute_dispatch` and `execute_completed_tasks` (defaulting to `none` on older state files) to support clean between-wave compaction/resume while re-running interrupted mid-wave work sequentially after resume reconciliation.
+- **Wave fixture and contract test suite (`tests/test_wave_execute_fixtures.py`):** deterministic simulations covering DAG validation, normalised path and prefix overlap splitting, `max-parallel` packing, stray-edit and collision detection, drain-on-abort priority, between-wave vs mid-wave resume coherence, `Wave L` gating, and skill/agent contract assertions.
+
+### Changed
+- **Path (b) automatic single-worker fallback (`skills/persistent-mode/SKILL.md`, `skills/persistent-execute/SKILL.md`):** single-task plans, lifecycle-only plans, `inline` mode, and Tier 2 (non-dispatch) hosts automatically take single-worker sequential execution with zero wave overhead; `stage_agents` caches `Execute` only on Path (b) runs, while Path (a) always spawns fresh per-task workers and applies self-edit invalidation across waves.
+- **Stage 6 wave cleanliness and dependency audit (`skills/persistent-review/SKILL.md`):** Path (a) reviews check `plan.md` task metadata for forbidden paths or missing `Depends on:` edges that caused integration defects, and verify merged `execution.md` waves for unaddressed `stray_edit`/`wave_collision` lines or open `F-n` findings missing a `triage:` line.
+- **Stage subagent mirrors (`agents/pm-plan.md`, `agents/pm-execute.md`, `agents/pm-review.md`):** aligned with the v0.6.0 task-graph, Path (a) worker allowlist and `Wave L` boundaries, and wave cleanliness audit while keeping `pm-execute` strictly dispatch-free.
+- **User documentation (`README.md`, `docs/skill-usage.md`, `docs/index.html`):** documented Path (a) wave scheduling, `[max-parallel=N]` (including `max-parallel=1`), Path (b) automatic fallback, and noted that `docs/paper/v-lifecycle-rationale.pdf` currently describes v0.5.0 until refreshed.
+
 ## [0.5.0] - 2026-12-28
 
 ### Changed
