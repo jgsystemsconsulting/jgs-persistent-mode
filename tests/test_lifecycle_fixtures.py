@@ -190,7 +190,7 @@ def check_master_docs(base):
         top_text = top.read_text(encoding="utf-8")
         has_ux = (lc / "ux.md").is_file()
         has_ux_link = "(ux.md)" in top_text
-        has_ux_absent = bool(re.search(r"^ux:\s*absent\s*\(.+\)\s*$", top_text, re.M))
+        has_ux_absent = bool(re.search(r"^(?:-\s+)?ux:\s*absent\s*\(.+\)\s*$", top_text, re.M))
         if has_ux and (not has_ux_link or has_ux_absent):
             errors.append("ux invariant mismatch: ux.md exists")
         if not has_ux and (has_ux_link or not has_ux_absent):
@@ -644,3 +644,35 @@ def test_publish_vcrm_cells_pass_and_tampering_fails(tmp_path):
 
     write(base / "docs/lifecycle/architecture.md", "# Tampered\n")
     assert any("outside write set" in e for e in publish_errors(before, manifest(base), {tp_rel, cov_rel}))
+
+
+def test_bulleted_ux_absent_line_passes_and_conflicts_with_existing_ux(tmp_path):
+    cli_base = make_hybrid_tree(tmp_path / "cli-bullet", include_ux=False)
+    write(cli_base / "docs/lifecycle/index.md",
+          "# Lifecycle\n\n## Master Documents\n- [prd](prd.md)\n- [architecture](architecture.md)\n"
+          "- ux: absent (CLI-only tool)\n- [test-procedure](test-procedure.md)\n"
+          "- [plan](3-plan/index.md)\n- [verify](5-verify/index.md)\n")
+    assert check_master_docs(cli_base) == []
+
+    ui_base = make_hybrid_tree(tmp_path / "ui-bullet", include_ux=True)
+    write(ui_base / "docs/lifecycle/index.md",
+          (ui_base / "docs/lifecycle/index.md").read_text(encoding="utf-8") + "- ux: absent (backend task)\n")
+    assert any("ux invariant" in e for e in check_master_docs(ui_base))
+
+
+def test_class_a_hardening_clarifiers():
+    mode = skill_text("skills/persistent-mode/SKILL.md")
+    elicit = skill_text("skills/persistent-elicit/SKILL.md")
+
+    assert "Req / UC / NFR ID | V-Level | L-TST ID | Procedure | Coverage | Last Result | Last Run" in mode
+
+    transitions = mode.split("`lifecycle_published` transitions.", 1)[1].split("\n\n", 1)[0]
+    assert "lifecycle: no change" in transitions
+    assert "lifecycle_published = none" in transitions and "status = DONE" in transitions
+
+    assert mode.count("no baselined root is enabled") >= 2
+    assert mode.count("at least one baselined root is enabled") >= 2
+
+    elicit_lc = elicit.split("## Lifecycle documents", 1)[1].split("## Exit Gate", 1)[0]
+    assert "elicit.md" in elicit_lc and "M/3 master" in elicit_lc
+
