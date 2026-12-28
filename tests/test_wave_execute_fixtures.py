@@ -404,3 +404,14 @@ def test_stage_skills_carry_wave_contracts_and_keep_existing_tables():
     assert "Files:` allowlist" in x or "`Files:` allowlist" in x
     assert "structured receipt" in x and "targeted checks" in x
     assert "stray_edit" in r and "wave_collision" in r and "Depends on:" in r
+
+
+def test_agent_mirrors_carry_wave_contracts_and_pm_execute_stays_dispatch_free():
+    p = skill_text("agents/pm-plan.md")
+    x = skill_text("agents/pm-execute.md")
+    r = skill_text("agents/pm-review.md")
+    assert "`Files:`" in p and "`Depends on:`" in p
+    assert "tools: Read, Write, Edit, Bash, Grep, Glob, Skill" in x
+    assert "Path (a)" in x and "Wave L" in x and "Files:` allowlist" in x
+    assert "structured receipt" in x and "no secrets or local paths" in x
+    assert "stray_edit" in r and "Depends on:" in r

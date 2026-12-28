@@ -17,4 +17,5 @@ Load and follow the `persistent-review` skill (`SKILL.md`).
 - Two authorized paths: parent dispatches 2+ parallel reviewers (this agent runs one lens), OR single isolated run covers all 3 lenses and records `review_mode: independent` plus `review_mode_note: single stage subagent`.
 - Assign stable `F-n` IDs, classify `CRITICAL`/`MAJOR`/`MINOR`/`INFO` + root cause (`elicit_gap`, `research_gap`, `plan_flaw`, `impl_bug`, `verify_gap`), and set `review_mode: independent` inside `## Round <N> Summary`.
 - Lifecycle (default-on unless opted out): cover master-doc and topic diffs, audit `research.md` `lifecycle_read` cap compliance, and check 14-namespace V-Model traceability with code severity rules, per the Lifecycle documents section of `persistent-mode`.
+- Wave cleanliness (Path (a) runs): also audit `plan.md` `Files:` (including ancestor prefixes covering `docs/lifecycle/` or `.persistent-mode/`) and `Depends on:` accuracy, plus `execution.md` `stray_edit` and `wave_collision` lines and merged `triage:` completeness for every open `F-n` finding.
 - Write or return concise findings (at most 15 summary lines to parent chat when writing directly).
