@@ -407,10 +407,10 @@ def test_writing_stage_skills_state_only_their_duty():
     v = skill_text("skills/persistent-verify/SKILL.md")
     r = skill_text("skills/persistent-review/SKILL.md")
     t = skill_text("skills/persistent-retro/SKILL.md")
-    assert "sole writer" in x and "same edit" in x and "lifecycle deferred: run" in x
-    assert "index check" in v and "writes nothing under `docs/lifecycle/`" in v
-    assert "cross-stage trace" in r and "same severity scheme as code" in r
-    assert "## Lifecycle close-out" in t and "not new authorship" in t
+    assert "sole writer" in x and "same edit" in x and "200 lines" in x and "ux: absent" in x and "lifecycle deferred: run" in x
+    assert "index check" in v and "Master VCRM" in v and "ux: absent" in v and "writes nothing under `docs/lifecycle/`" in v
+    assert "cross-stage trace" in r and "L-NFR" in r and "L-CMP" in r and "L-INT" in r and "L-UX" in r and "lifecycle_read" in r
+    assert "## Lifecycle close-out" in t and "not new authorship" in t and "test-procedure.md" in t and "Last Result" in t
     for s in (x, v, r, t):
         assert "Lifecycle documents section of `persistent-mode`" in s
 
