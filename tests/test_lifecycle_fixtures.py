@@ -416,10 +416,22 @@ def test_writing_stage_skills_state_only_their_duty():
 
 
 def test_agent_mirrors_carry_one_lifecycle_line():
-    for a in ("pm-elicit", "pm-research", "pm-plan", "pm-execute", "pm-verify", "pm-review", "pm-retro"):
+    expected = {
+        "pm-elicit": "ux_surface",
+        "pm-research": "M/3 master",
+        "pm-plan": "Master Doc(s)",
+        "pm-execute": "master documents",
+        "pm-verify": "Master VCRM",
+        "pm-review": "lifecycle_read",
+        "pm-retro": "test-procedure.md",
+    }
+    for a, token in expected.items():
         t = skill_text(f"agents/{a}.md")
-        assert t.count("Lifecycle (enabled runs only):") == 1, a
+        assert t.count("Lifecycle (default-on unless opted out):") == 1, a
         assert "Lifecycle documents section of `persistent-mode`" in t, a
+        assert token in t, (a, token)
+    for a in ("pm-execute", "pm-retro"):
+        assert "no secrets or local paths" in skill_text(f"agents/{a}.md"), a
 
 
 def test_every_finish_done_option_publishes_first():
