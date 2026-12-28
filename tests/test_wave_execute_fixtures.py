@@ -369,3 +369,25 @@ def test_wave_l_skipped_when_disabled_deferred_or_no_change():
 def test_wave_fixture_file_keeps_lf_endings():
     raw = (ROOT / "tests/test_wave_execute_fixtures.py").read_bytes()
     assert b"\r" not in raw
+
+
+def test_orchestrator_carries_wave_execute_rules_and_fields():
+    t = skill_text("skills/persistent-mode/SKILL.md")
+    for s in (
+        "[max-parallel=N]",
+        "max_parallel = 3",
+        "- execute_dispatch: none",
+        "- execute_completed_tasks: none",
+        "## Stage 4 wave execution",
+        "Path (a)",
+        "Path (b)",
+        "Wave L",
+        "stray_edit:",
+        "wave_collision:",
+        "fallback=wave-<W>-sequential",
+        "elicit_gap` > `research_gap` > `plan_flaw",
+        "drain",
+        "unrecorded edits found on resume",
+    ):
+        assert s in t, s
+    assert t.count("## Stage 4 wave execution") == 1
