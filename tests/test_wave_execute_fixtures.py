@@ -7,6 +7,7 @@ adherence; Task 5 covers live integration scenarios.
 """
 import pathlib
 import posixpath
+import re
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -41,10 +42,9 @@ def paths_overlap(a: str, b: str, *, windows: bool = True) -> bool:
 def _is_forbidden_code_path(path: str) -> bool:
     norm = normalize_path(path, windows=True).rstrip("/")
     return (
-        norm == "docs/lifecycle"
-        or norm.startswith("docs/lifecycle/")
-        or norm == ".persistent-mode"
-        or norm.startswith(".persistent-mode/")
+        norm in (".", "")
+        or paths_overlap(norm, "docs/lifecycle", windows=True)
+        or paths_overlap(norm, ".persistent-mode", windows=True)
     )
 
 
@@ -145,39 +145,59 @@ def build_waves(
 
 
 def check_wave_stray_edits(
-    pre_paths: set[str],
-    post_paths: set[str],
+    pre_digests: dict[str, str],
+    post_digests: dict[str, str],
     declared_files: set[str],
     worker_touched_lists: list[set[str]],
     *,
     is_lifecycle_wave: bool = False,
+    slug: str | None = None,
     windows: bool = True,
 ) -> list[str]:
     errors = []
-    norm_pre = {normalize_path(p, windows=windows) for p in pre_paths}
-    new_or_changed = [p for p in sorted(post_paths) if normalize_path(p, windows=windows) not in norm_pre]
+    norm_pre = {normalize_path(p, windows=windows).rstrip("/"): digest for p, digest in pre_digests.items()}
+    norm_post: dict[str, tuple[str, str]] = {}
+    for p in sorted(post_digests):
+        np_key = normalize_path(p, windows=windows).rstrip("/")
+        norm_post[np_key] = (p, post_digests[p])
+
+    changed: list[str] = []
+    for np_key, (orig_p, digest) in norm_post.items():
+        if np_key not in norm_pre or norm_pre[np_key] != digest:
+            changed.append(orig_p)
+    for orig_p in sorted(pre_digests):
+        np_key = normalize_path(orig_p, windows=windows).rstrip("/")
+        if np_key not in norm_post:
+            changed.append(orig_p)
+
     if is_lifecycle_wave:
-        for p in new_or_changed:
-            np = normalize_path(p, windows=True)
-            allowed = np.startswith("docs/lifecycle/") or (np.startswith(".persistent-mode/") and np.endswith("/plan.md"))
+        for p in changed:
+            np = normalize_path(p, windows=True).rstrip("/")
+            if slug is not None:
+                plan_allowed = (
+                    re.fullmatch(r"\.persistent-mode/[^/]+/plan\.md", np) is not None
+                    and np == f".persistent-mode/{slug.casefold()}/plan.md"
+                )
+            else:
+                plan_allowed = re.fullmatch(r"\.persistent-mode/[^/]+/plan\.md", np) is not None
+            allowed = np.startswith("docs/lifecycle/") or plan_allowed
             if not allowed:
                 errors.append(f"stray_edit: {p}")
         return errors
 
-    for p in new_or_changed:
-        np = normalize_path(p, windows=True)
-        if np.startswith(".persistent-mode/"):
-            continue
-        if not any(paths_overlap(p, d, windows=windows) for d in declared_files):
+    norm_declared = [normalize_path(d, windows=windows).rstrip("/") for d in declared_files]
+    for p in changed:
+        np = normalize_path(p, windows=windows).rstrip("/")
+        if not any(np == nd or np.startswith(nd + "/") for nd in norm_declared):
             errors.append(f"stray_edit: {p}")
 
     seen: dict[str, int] = {}
     for w_set in worker_touched_lists:
-        for p in sorted(w_set):
-            np = normalize_path(p, windows=windows)
+        worker_norm = {normalize_path(p, windows=windows).rstrip("/"): p for p in sorted(w_set)}
+        for np, orig_p in worker_norm.items():
             seen[np] = seen.get(np, 0) + 1
             if seen[np] == 2:
-                errors.append(f"wave_collision: {p}")
+                errors.append(f"wave_collision: {orig_p}")
     return errors
 
 
@@ -254,6 +274,20 @@ def test_dag_rejects_cycles_missing_refs_empty_and_forbidden_files():
     forbidden_pm = [{"id": "Task 1", "files": [".persistent-mode/slug/execution.md"], "depends_on": []}]
     assert any("forbidden path" in e for e in validate_task_graph(forbidden_pm))
 
+    forbidden_docs_ancestor = [{"id": "Task 1", "files": ["docs/"], "depends_on": []}]
+    assert any("forbidden path" in e for e in validate_task_graph(forbidden_docs_ancestor))
+
+    forbidden_root = [{"id": "Task 1", "files": ["."], "depends_on": []}]
+    assert any("forbidden path" in e for e in validate_task_graph(forbidden_root))
+
+    dup_ids = [
+        {"id": "Task 1", "files": ["a.py"], "depends_on": []},
+        {"id": "Task 1", "files": ["b.py"], "depends_on": []},
+    ]
+    assert any("duplicate task ID" in e for e in validate_task_graph(dup_ids))
+
+    assert validate_task_graph([{"id": "Task 1", "files": ["docs/other.md"], "depends_on": []}]) == []
+
 
 def test_overlap_splitting_exact_windows_casefold_and_dir_prefix():
     tasks = [
@@ -279,53 +313,113 @@ def test_path_a_vs_path_b_routing():
 
 def test_stray_edit_and_wave_collision_guards():
     assert check_wave_stray_edits(
-        pre_paths={"baseline.py"},
-        post_paths={"baseline.py", "src/a.py", "src/b.py"},
-        declared_files={"src/a.py", "src/b.py"},
-        worker_touched_lists=[{"src/a.py"}, {"src/b.py"}],
+        pre_digests={"baseline.py": "h-base", ".persistent-mode/demo/state.md": "h-st"},
+        post_digests={
+            "baseline.py": "h-base",
+            ".persistent-mode/demo/state.md": "h-st",
+            "src/a.py": "h-a",
+            "src/sub/b.py": "h-b",
+        },
+        declared_files={"src/a.py", "src/sub/"},
+        worker_touched_lists=[{"src/a.py"}, {"src/sub/b.py"}],
     ) == []
 
+    ancestor_edit = check_wave_stray_edits(
+        pre_digests={},
+        post_digests={"src/auth": "h-dir"},
+        declared_files={"src/auth/login.py"},
+        worker_touched_lists=[{"src/auth"}],
+    )
+    assert any("stray_edit: src/auth" in e for e in ancestor_edit)
+
     stray_code = check_wave_stray_edits(
-        pre_paths=set(),
-        post_paths={"src/a.py", "src/undeclared.py"},
+        pre_digests={},
+        post_digests={"src/a.py": "h-a", "src/undeclared.py": "h-u"},
         declared_files={"src/a.py"},
         worker_touched_lists=[{"src/a.py"}],
     )
     assert any("stray_edit: src/undeclared.py" in e for e in stray_code)
 
     stray_lc = check_wave_stray_edits(
-        pre_paths=set(),
-        post_paths={"src/a.py", "docs/lifecycle/prd.md"},
+        pre_digests={},
+        post_digests={"src/a.py": "h-a", "docs/lifecycle/prd.md": "h-lc"},
         declared_files={"src/a.py"},
         worker_touched_lists=[{"src/a.py"}],
     )
     assert any("stray_edit: docs/lifecycle/prd.md" in e for e in stray_lc)
 
+    stray_pm = check_wave_stray_edits(
+        pre_digests={".persistent-mode/demo/execution.md": "h-exec-0"},
+        post_digests={"src/a.py": "h-a", ".persistent-mode/demo/execution.md": "h-exec-1"},
+        declared_files={"src/a.py"},
+        worker_touched_lists=[{"src/a.py"}],
+    )
+    assert any("stray_edit: .persistent-mode/demo/execution.md" in e for e in stray_pm)
+
+    stray_dirty_mut = check_wave_stray_edits(
+        pre_digests={"baseline.py": "h-base-0", "src/wave1.py": "h-w1-0"},
+        post_digests={"baseline.py": "h-base-1", "src/wave1.py": "h-w1-1", "src/wave2.py": "h-w2"},
+        declared_files={"src/wave2.py"},
+        worker_touched_lists=[{"src/wave2.py"}],
+    )
+    assert any("stray_edit: baseline.py" in e for e in stray_dirty_mut)
+    assert any("stray_edit: src/wave1.py" in e for e in stray_dirty_mut)
+
     collision = check_wave_stray_edits(
-        pre_paths=set(),
-        post_paths={"src/a.py"},
+        pre_digests={},
+        post_digests={"src/a.py": "h-a"},
         declared_files={"src/a.py"},
         worker_touched_lists=[{"src/a.py"}, {"src/a.py"}],
     )
     assert any("wave_collision: src/a.py" in e for e in collision)
 
     wave_l_ok = check_wave_stray_edits(
-        pre_paths=set(),
-        post_paths={"docs/lifecycle/prd.md", ".persistent-mode/demo/plan.md"},
+        pre_digests={"src/code.py": "h-code-0", ".persistent-mode/demo/plan.md": "h-plan-0"},
+        post_digests={
+            "src/code.py": "h-code-0",
+            "docs/lifecycle/prd.md": "h-lc",
+            ".persistent-mode/demo/plan.md": "h-plan-1",
+        },
         declared_files=set(),
         worker_touched_lists=[{"docs/lifecycle/prd.md"}],
         is_lifecycle_wave=True,
+        slug="demo",
     )
     assert wave_l_ok == []
 
     wave_l_stray = check_wave_stray_edits(
-        pre_paths=set(),
-        post_paths={"docs/lifecycle/prd.md", "src/code.py"},
+        pre_digests={"src/code.py": "h-code-0"},
+        post_digests={"src/code.py": "h-code-1", "docs/lifecycle/prd.md": "h-lc"},
+        declared_files=set(),
+        worker_touched_lists=[{"docs/lifecycle/prd.md"}],
+        is_lifecycle_wave=True,
+        slug="demo",
+    )
+    assert any("stray_edit: src/code.py" in e for e in wave_l_stray)
+
+    wave_l_stray_pm = check_wave_stray_edits(
+        pre_digests={".persistent-mode/demo/execution.md": "h-exec-0"},
+        post_digests={
+            "docs/lifecycle/prd.md": "h-lc",
+            ".persistent-mode/demo/execution.md": "h-exec-1",
+            ".persistent-mode/other/plan.md": "h-other-plan",
+        },
+        declared_files=set(),
+        worker_touched_lists=[{"docs/lifecycle/prd.md"}],
+        is_lifecycle_wave=True,
+        slug="demo",
+    )
+    assert any("stray_edit: .persistent-mode/demo/execution.md" in e for e in wave_l_stray_pm)
+    assert any("stray_edit: .persistent-mode/other/plan.md" in e for e in wave_l_stray_pm)
+
+    wave_l_nested_plan = check_wave_stray_edits(
+        pre_digests={},
+        post_digests={"docs/lifecycle/prd.md": "h-lc", ".persistent-mode/demo/nested/plan.md": "h-nested"},
         declared_files=set(),
         worker_touched_lists=[{"docs/lifecycle/prd.md"}],
         is_lifecycle_wave=True,
     )
-    assert any("stray_edit: src/code.py" in e for e in wave_l_stray)
+    assert any("stray_edit: .persistent-mode/demo/nested/plan.md" in e for e in wave_l_nested_plan)
 
 
 def test_drain_on_abort_selects_highest_upstream_and_halts_later_waves():
@@ -388,6 +482,12 @@ def test_orchestrator_carries_wave_execute_rules_and_fields():
         "elicit_gap` > `research_gap` > `plan_flaw",
         "drain",
         "unrecorded edits found on resume",
+        "per-path content digests",
+        "never excluding `.persistent-mode/` during Waves `1` to `K`",
+        "pre-`Wave L` snapshot",
+        "ancestor directory prefixes",
+        "**Stage 4 exit check:**",
+        "git status --porcelain -uall",
     ):
         assert s in t, s
     assert t.count("## Stage 4 wave execution") == 1
