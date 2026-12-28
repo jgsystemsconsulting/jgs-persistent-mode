@@ -11,6 +11,8 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
+MASTER_DOCS = ("prd.md", "research.md", "architecture.md", "ux.md", "test-procedure.md")
+
 WRITE_SET = (
     "docs/lifecycle/5-verify/coverage/",
     "docs/lifecycle/6-review/",
@@ -18,6 +20,7 @@ WRITE_SET = (
     "docs/lifecycle/5-verify/index.md",
     "docs/lifecycle/6-review/index.md",
     "docs/lifecycle/7-retro/index.md",
+    "docs/lifecycle/test-procedure.md",
     "docs/lifecycle/index.md",
 )
 
@@ -133,6 +136,133 @@ def publish_errors(before, after, payload_paths):
             errors.append(f"outside write set {path}")
         elif path not in payload_paths and not (path == "docs/lifecycle/index.md" and new_stage_index):
             errors.append(f"not payload-named {path}")
+    return errors
+
+
+def make_hybrid_tree(base, *, include_ux=True, include_vcrm_row=True):
+    ux_line = "- [ux](ux.md)\n" if include_ux else "ux: absent (CLI-only tool)\n"
+    write(base / "docs/lifecycle/index.md",
+          "# Lifecycle\n- [prd](prd.md)\n- [architecture](architecture.md)\n"
+          + ux_line
+          + "- [test-procedure](test-procedure.md)\n- [plan](3-plan/index.md)\n- [verify](5-verify/index.md)\n")
+    write(base / "docs/lifecycle/prd.md",
+          "# PRD\n\n## Functional Requirements Map\n- [auth](3-plan/requirements/auth.md)\n"
+          "## Non-Functional Requirements\n- [perf](3-plan/nfr/perf.md)\n")
+    write(base / "docs/lifecycle/architecture.md",
+          "# Architecture\n\n## Component Decomposition\n- [gateway](3-plan/architecture/components/gateway.md)\n"
+          "## Interface Register\n- [http](3-plan/architecture/interfaces/http.md)\n")
+    if include_ux:
+        write(base / "docs/lifecycle/ux.md", "# UX\n\n## Primary Journeys\n- [login](3-plan/ux/login.md)\n")
+        write(base / "docs/lifecycle/3-plan/ux/login.md", "# Login UX\n\n" + entry("L-UX-1", "Sign-in flow"))
+    write(base / "docs/lifecycle/3-plan/requirements/auth.md", "# Auth\n\n" + entry("L-REQ-1", "Authenticate user"))
+    write(base / "docs/lifecycle/3-plan/nfr/perf.md", "# Perf\n\n" + entry("L-NFR-1", "Latency under 200ms", status="retired", extra="retired-reason: replaced\n"))
+    write(base / "docs/lifecycle/3-plan/architecture/components/gateway.md", "# Gateway\n\n" + entry("L-CMP-1", "API gateway"))
+    write(base / "docs/lifecycle/3-plan/architecture/interfaces/http.md", "# HTTP\n\n" + entry("L-INT-1", "POST /login contract"))
+    ux_row = "| L-UX-1 | Sign-in flow | active | [login](ux/login.md) |\n" if include_ux else ""
+    write(base / "docs/lifecycle/3-plan/index.md",
+          "# Plan index\n\n| ID | Title | Status | Link |\n| --- | --- | --- | --- |\n"
+          "| L-REQ-1 | Authenticate user | active | [auth](requirements/auth.md) |\n"
+          "| L-NFR-1 | Latency under 200ms | retired | [perf](nfr/perf.md) |\n"
+          "| L-CMP-1 | API gateway | active | [gateway](architecture/components/gateway.md) |\n"
+          "| L-INT-1 | POST /login contract | active | [http](architecture/interfaces/http.md) |\n" + ux_row)
+    write(base / "docs/lifecycle/5-verify/procedures/auth.md", "# Auth tests\n\n" + entry("L-TST-1", "Login check"))
+    write(base / "docs/lifecycle/5-verify/index.md",
+          "# Verify index\n\n| ID | Title | Status | Link |\n| --- | --- | --- | --- |\n"
+          "| L-TST-1 | Login check | active | [auth](procedures/auth.md) |\n")
+    nfr_vcrm = (
+        "| L-NFR-1 | System | L-TST-1 | [auth](5-verify/procedures/auth.md#l-tst-1-login) | - | pending | - |\n"
+        if include_vcrm_row else ""
+    )
+    write(base / "docs/lifecycle/test-procedure.md",
+          "# Test Procedure\n\n## Test Strategy\nStrategy text.\n\n## Master VCRM\n\n"
+          "| Req / UC / NFR ID | V-Level | L-TST ID | Procedure | Coverage | Last Result | Last Run |\n"
+          "| --- | --- | --- | --- | --- | --- | --- |\n"
+          "| L-REQ-1 | Integration | L-TST-1 | [auth](5-verify/procedures/auth.md#l-tst-1-login) | - | pending | - |\n"
+          + nfr_vcrm)
+    return base
+
+
+def check_master_docs(base):
+    errors = []
+    lc = base / "docs/lifecycle"
+    top = lc / "index.md"
+    if top.is_file():
+        top_text = top.read_text(encoding="utf-8")
+        has_ux = (lc / "ux.md").is_file()
+        has_ux_link = "(ux.md)" in top_text
+        has_ux_absent = bool(re.search(r"^ux:\s*absent\s*\(.+\)\s*$", top_text, re.M))
+        if has_ux and (not has_ux_link or has_ux_absent):
+            errors.append("ux invariant mismatch: ux.md exists")
+        if not has_ux and (has_ux_link or not has_ux_absent):
+            errors.append("ux invariant mismatch: ux.md absent")
+    for name in MASTER_DOCS:
+        doc = lc / name
+        if not doc.is_file():
+            continue
+        text = doc.read_text(encoding="utf-8")
+        if len(text.splitlines()) > 200:
+            errors.append(f"master doc over 200 lines: {name}")
+        if re.search(r"^## L-[A-Z]+-\d+:", text, re.M):
+            errors.append(f"copied entry heading in {name}")
+        for link in re.findall(r"\]\(([^)#]+)", text):
+            if not (lc / link).is_file():
+                errors.append(f"dead master link in {name}: {link}")
+    return errors
+
+
+def check_vcrm(base, touched_ids):
+    errors = []
+    lc = base / "docs/lifecycle"
+    tp = lc / "test-procedure.md"
+    if not tp.is_file():
+        return [f"missing test-procedure.md for {sorted(touched_ids)}"] if touched_ids else []
+    text = tp.read_text(encoding="utf-8")
+    mapped = set()
+    for line in text.splitlines():
+        if not line.startswith("| L-"):
+            continue
+        cols = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cols) != 7:
+            continue
+        req_id, _lvl, _tst, proc, cov, _res, _date = cols
+        mapped.add(req_id)
+        for m in re.findall(r"\]\(([^)#]+)", proc):
+            if not (lc / m).is_file():
+                errors.append(f"dead procedure link {m}")
+        if cov != "-":
+            for m in re.findall(r"\]\(([^)#]+)", cov):
+                if not (lc / m).is_file():
+                    errors.append(f"dead coverage link {m}")
+    for rid in sorted(touched_ids):
+        if rid not in mapped:
+            errors.append(f"unmapped VCRM {rid}")
+    return errors
+
+
+def check_test_procedure_publish(before_text, after_text, payload_rows):
+    errors = []
+    b_lines = before_text.splitlines()
+    a_lines = after_text.splitlines()
+    if len(b_lines) != len(a_lines):
+        return ["test-procedure.md line count changed outside payload VCRM"]
+    for b, a in zip(b_lines, a_lines):
+        if b == a:
+            continue
+        if not (b.startswith("| L-") and a.startswith("| L-")):
+            errors.append(f"edited line outside payload VCRM: {a}")
+            continue
+        bc = [c.strip() for c in b.strip().strip("|").split("|")]
+        ac = [c.strip() for c in a.strip().strip("|").split("|")]
+        if len(bc) != 7 or len(ac) != 7:
+            errors.append(f"malformed VCRM row: {a}")
+            continue
+        tst_id = bc[2]
+        if tst_id not in payload_rows:
+            errors.append(f"unnamed VCRM row changed: {tst_id}")
+        elif bc[:4] != ac[:4]:
+            errors.append(f"columns 1-4 changed on {tst_id}")
+        elif tuple(ac[4:7]) != payload_rows[tst_id]:
+            errors.append(f"payload mismatch on {tst_id}")
     return errors
 
 
@@ -383,3 +513,86 @@ def test_publish_guards_are_pinned_word_for_word():
         "No other value may appear in skill text, `state",
     ):
         assert s in t, s
+
+
+def test_new_namespaces_allocate_monotonically_without_reuse(tmp_path):
+    base = make_hybrid_tree(tmp_path)
+    plan_idx = (base / "docs/lifecycle/3-plan/index.md").read_text(encoding="utf-8")
+    assert next_id(plan_idx, "L-NFR") == "L-NFR-2"
+    assert next_id(plan_idx, "L-CMP") == "L-CMP-2"
+    assert next_id(plan_idx, "L-INT") == "L-INT-2"
+    assert next_id(plan_idx, "L-UX") == "L-UX-2"
+
+
+def test_clean_hybrid_tree_passes_master_doc_and_vcrm_checks(tmp_path):
+    base = make_hybrid_tree(tmp_path, include_ux=True, include_vcrm_row=True)
+    assert check_index(base) == []
+    assert check_master_docs(base) == []
+    assert check_vcrm(base, {"L-REQ-1", "L-NFR-1"}) == []
+
+
+def test_cli_only_ux_absent_invariant_and_backend_preservation(tmp_path):
+    cli_base = make_hybrid_tree(tmp_path / "cli", include_ux=False)
+    assert check_master_docs(cli_base) == []
+    write(cli_base / "docs/lifecycle/index.md", "# Lifecycle\n- [prd](prd.md)\n")
+    assert any("ux invariant" in e for e in check_master_docs(cli_base))
+
+    ui_base = make_hybrid_tree(tmp_path / "ui", include_ux=True)
+    write(ui_base / "docs/lifecycle/index.md",
+          (ui_base / "docs/lifecycle/index.md").read_text(encoding="utf-8") + "ux: absent (backend task)\n")
+    assert any("ux invariant" in e for e in check_master_docs(ui_base))
+
+
+def test_master_doc_rejects_copied_entry_heading_and_dead_link(tmp_path):
+    base = make_hybrid_tree(tmp_path)
+    write(base / "docs/lifecycle/prd.md",
+          "# PRD\n\n## L-REQ-1: Copied body\n\n- [broken](3-plan/requirements/missing.md)\n")
+    errors = check_master_docs(base)
+    assert any("copied entry heading" in e for e in errors)
+    assert any("dead master link" in e for e in errors)
+
+
+def test_vcrm_fails_when_touched_nfr_unmapped_or_coverage_link_dead(tmp_path):
+    base = make_hybrid_tree(tmp_path, include_vcrm_row=False)
+    errors = check_vcrm(base, {"L-REQ-1", "L-NFR-1"})
+    assert any("unmapped VCRM L-NFR-1" in e for e in errors)
+
+    dead = make_hybrid_tree(tmp_path / "dead", include_vcrm_row=True)
+    tp = dead / "docs/lifecycle/test-procedure.md"
+    tp.write_text(tp.read_text(encoding="utf-8").replace("| - | pending | - |",
+                  "| [missing](5-verify/coverage/missing.md) | pending | - |"), encoding="utf-8", newline="\n")
+    assert any("dead coverage link" in e for e in check_vcrm(dead, {"L-REQ-1", "L-NFR-1"}))
+
+
+def test_publish_vcrm_cells_pass_and_tampering_fails(tmp_path):
+    base = make_hybrid_tree(tmp_path)
+    tp_rel = "docs/lifecycle/test-procedure.md"
+    cov_rel = "docs/lifecycle/5-verify/coverage/auth.md"
+    before = manifest(base)
+    before_tp = (base / tp_rel).read_text(encoding="utf-8")
+    write(base / cov_rel, "# Auth coverage\n\nL-TST-1: PASS 2026-12-28\n")
+    after_tp = before_tp.replace(
+        "| L-REQ-1 | Integration | L-TST-1 | [auth](5-verify/procedures/auth.md#l-tst-1-login) | - | pending | - |",
+        "| L-REQ-1 | Integration | L-TST-1 | [auth](5-verify/procedures/auth.md#l-tst-1-login) | [auth](5-verify/coverage/auth.md) | PASS | 2026-12-28 |",
+    )
+    write(base / tp_rel, after_tp)
+    assert publish_errors(before, manifest(base), {tp_rel, cov_rel}) == []
+    assert check_test_procedure_publish(
+        before_tp, after_tp,
+        {"L-TST-1": ("[auth](5-verify/coverage/auth.md)", "PASS", "2026-12-28")},
+    ) == []
+
+    tampered_prose = after_tp.replace("Strategy text.", "Smuggled text.")
+    assert any("outside payload VCRM" in e for e in check_test_procedure_publish(
+        before_tp, tampered_prose,
+        {"L-TST-1": ("[auth](5-verify/coverage/auth.md)", "PASS", "2026-12-28")},
+    ))
+
+    tampered_col = after_tp.replace("| L-REQ-1 | Integration | L-TST-1 |", "| L-REQ-1 | Unit | L-TST-1 |")
+    assert any("columns 1-4 changed" in e for e in check_test_procedure_publish(
+        before_tp, tampered_col,
+        {"L-TST-1": ("[auth](5-verify/coverage/auth.md)", "PASS", "2026-12-28")},
+    ))
+
+    write(base / "docs/lifecycle/architecture.md", "# Tampered\n")
+    assert any("outside write set" in e for e in publish_errors(before, manifest(base), {tp_rel, cov_rel}))
