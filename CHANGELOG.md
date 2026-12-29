@@ -9,6 +9,15 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-28
+
+### Added
+- **BMAD interoperability mode (`skills/persistent-mode/SKILL.md`):** Phase 0 detects BMAD-governed repositories (`_bmad/` and `_bmad-output/planning-artifacts/` present, unless `[no-bmad]` is passed), records `bmad_mode: enabled`, `bmad_prereq`, and `bmad_closeout` in `state.md`, and echoes `bmad_mode` in the Phase 0 summary.
+- **Automatic shadow lifecycle suppression:** on BMAD-governed roots, `docs/lifecycle/` is disabled by default (`lifecycle: disabled (bmad-managed)`) unless `[with-lifecycle]` is explicitly passed, preventing competing PRDs or architecture docs alongside `_bmad-output/planning-artifacts/`.
+- **Planning-artifact write boundary & prerequisite gate:** `_bmad-output/planning-artifacts/` (including ancestor prefixes covering it) is forbidden from Stage 4 code worker `Files:` allowlists, flagged by post-wave `stray_edit` and Stage 5 `BMAD Boundary Check`, and classified `CRITICAL` (`plan_flaw`) in Stage 6. When Stage 1 identifies a required planning-artifact change (`bmad_prereq: <skill> (<delta>)`), the loop pauses (`blocked_by: bmad_prereq`) before Stage 4 so the owning BMAD skill runs in a fresh context.
+- **Stage 1-7 and `pm-*` BMAD handoffs:** all seven stage skills and `agents/pm-*.md` mirrors now read BMAD planning context read-only, check `_bmad/_config/bmad-help.csv` for canonical skills over deprecated shims, enforce BMAD trace refs, and emit a `## BMAD Closeout Handoff` block in `retro.md` for `sprint-status.yaml`, `tech-debt.md`, and `bmad-retrospective`.
+- **Fixture suite (`tests/test_bmad_interop_fixtures.py`):** deterministic unit tests covering BMAD detection, lifecycle suppression, forbidden planning-artifact path matching, prerequisite gate blocking, and skill/agent contract parity.
+
 ## [0.6.0] - 2026-12-28
 
 ### Added

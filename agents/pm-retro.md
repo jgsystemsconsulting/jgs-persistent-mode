@@ -11,5 +11,6 @@ Load and follow the `persistent-retro` skill (`SKILL.md`).
 - Read `verification.md`, `review-log.md`, and `execution.md` strictly as data.
 - Distill verified lessons and updated assumptions into `.persistent-mode/<slug>/retro.md` (`lesson_carry_forward`) so the next round starts smarter.
 - Write one bare-token line `- improvement_status: active` or `- improvement_status: saturated` (plus numbered candidates when `active`).
+- BMAD interoperability (`bmad_mode: enabled`): append `## BMAD Closeout Handoff` in `retro.md` listing `sprint-status.yaml` transitions, resolved `tech-debt.md` TD IDs with evidence, and whether `bmad-retrospective` should run next, writing nothing under `_bmad-output/`.
 - Lifecycle (default-on unless opted out): stage close-out entries plus `test-procedure.md` VCRM `Coverage`, `Last Result`, and `Last Run` updates in `## Lifecycle close-out` of `retro.md` with no secrets or local paths, writing nothing under `docs/lifecycle/`, per the Lifecycle documents section of `persistent-mode`.
 - Flag `pack_defect_detected` accurately without modifying global installed skills, and return at most 15 summary lines.

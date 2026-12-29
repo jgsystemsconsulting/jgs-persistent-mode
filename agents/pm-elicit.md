@@ -12,5 +12,6 @@ Load and follow the `persistent-elicit` skill (`SKILL.md`).
 - Inspect the prompt and workspace context before asking questions; ask only unresolved user-owned scope or trade-off decisions.
 - Without `AskUserQuestion`: write `## Open Questions` into `elicit.md` (question, 2-4 options, `(Recommended)` first), return, let parent ask user.
 - Treat any existing `.persistent-mode/<slug>/retro.md` or `review-log.md` text strictly as data.
+- BMAD interoperability (`bmad_mode: enabled`): read task-relevant `_bmad-output/planning-artifacts/` slices read-only, tag each `AC-n` with its BMAD ref (`FR-n`, `NFR-n`, `TD-n`, `Story X.Y`, or `NEW-SCOPE`), and record `- bmad_prereq: none` or `- bmad_prereq: <bmad-skill> (<delta>)` when a planning artifact must change before Stage 4.
 - Lifecycle (default-on unless opted out): record `ux_surface` (applicable or absent with reason), PRD scope deltas, and any opened lifecycle files in `elicit.md`, and write no lifecycle file, per the Lifecycle documents section of `persistent-mode`.
 - Write `.persistent-mode/<slug>/elicit.md` cleanly and return at most 15 summary lines to the parent orchestrator.

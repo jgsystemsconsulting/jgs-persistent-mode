@@ -29,6 +29,11 @@ ael.Requirement("wave_parallel_execute") {
     statement = "In subagent mode on dispatch-capable hosts with >= 2 planned tasks, Stage 4 runs Path (a) deterministic waves: validating plan.md Files: allowlists (banning docs/lifecycle/, .persistent-mode/, and ancestor prefixes) and acyclic Depends on: edges, packing disjoint-file tasks up to max-parallel=N (1..6, default 3) into parallel waves of fresh dispatch-free pm-execute workers, guarding each wave with pre/post path and per-path content-digest checks (stray_edit and wave_collision), draining siblings on abort with priority elicit_gap > research_gap > plan_flaw, checkpointing execute_dispatch and execute_completed_tasks in state.md, and appending a final sequential Wave L lifecycle wave when enabled. Single-task, lifecycle-only, inline, and non-dispatch runs automatically fall back to Path (b) single-worker sequential execution."
 }
 
+ael.Requirement("bmad_interoperability") {
+    title = "BMAD repository interoperability and planning-artifact write boundary"
+    statement = "Phase 0 detects BMAD-governed repositories (_bmad/ and _bmad-output/planning-artifacts/, unless no-bmad is passed), sets bmad_mode: enabled, disables shadow docs/lifecycle/ by default unless with-lifecycle is passed, forbids _bmad-output/planning-artifacts/ (and ancestor prefixes) in Stage 4 code worker Files: allowlists, pauses pre-Stage-4 on non-none bmad_prereq, audits BMAD boundaries in Stages 5-6, and emits a BMAD Closeout Handoff in Stage 7."
+}
+
 ael.Requirement("release_parity") {
     title = "Release hygiene and version parity"
     statement = "The release gate enforces exact 9-skill and 7-agent sets, copyright and SPDX headers, secret and local-path hygiene, zero U+2014 in skills, and identical semver across RELEASE-INFO.txt, manifests, CHANGELOG.md, CITATION.cff, README.md, and docs/index.html."
@@ -195,14 +200,14 @@ ael.Component("version_sync") {
 
 ael.Component("skills_pack") {
     title = "Persistent-mode skills pack"
-    statement = "The 9 markdown skills under skills/*/SKILL.md defining the 7-stage elicit-to-retro loop, V-model traceability, cross-stage safety rules, default-on hybrid lifecycle master documents, and wave-based parallel Stage 4 execution."
-    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules"), ref.requirement("lifecycle_master_docs"), ref.requirement("wave_parallel_execute")]
+    statement = "The 9 markdown skills under skills/*/SKILL.md defining the 7-stage elicit-to-retro loop, V-model traceability, cross-stage safety rules, default-on hybrid lifecycle master documents, wave-based parallel Stage 4 execution, and BMAD repository interoperability."
+    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules"), ref.requirement("lifecycle_master_docs"), ref.requirement("wave_parallel_execute"), ref.requirement("bmad_interoperability")]
 }
 
 ael.Component("stage_agents") {
     title = "Stage subagent mirrors"
     statement = "The 7 optional subagent definitions under agents/pm-*.md mirroring the persistent-mode stages for Claude Code and ZCode."
-    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules"), ref.requirement("lifecycle_master_docs"), ref.requirement("wave_parallel_execute")]
+    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules"), ref.requirement("lifecycle_master_docs"), ref.requirement("wave_parallel_execute"), ref.requirement("bmad_interoperability")]
 }
 
 # --- Behavior: Operations ---

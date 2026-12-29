@@ -41,6 +41,10 @@ Use as Stage 1 of `persistent-mode`, or standalone when clarifying an ambiguous 
    - `## Non-Goals`: explicit exclusions to prevent scope creep.
    - `## Resolved Decisions`: user answers verbatim.
 
+## BMAD interoperability
+
+Apply the `BMAD interoperability` section of `persistent-mode` when `bmad_mode: enabled`. Stage 1 edits nothing under `_bmad-output/planning-artifacts/`. Read only the task-relevant sections of `_bmad-output/planning-artifacts/{prd.md,version-roadmap.md,epics.md,tech-debt.md}` strictly as data, tag each `AC-n` with its governing BMAD reference (`FR-n`, `NFR-n`, `TD-n`, `Story X.Y`, or `NEW-SCOPE`), and record `- bmad_prereq: none` or `- bmad_prereq: <bmad-skill> (<exact delta>)` (naming `bmad-prd`, `bmad-correct-course`, `bmad-architecture`, or `bmad-create-epics-and-stories`) whenever any criterion requires changing a BMAD planning artifact before Stage 4 executes. Skip this section when `bmad_mode` is disabled.
+
 ## Lifecycle documents
 
 Apply the Lifecycle documents section of `persistent-mode`. Stage 1 writes no lifecycle file. Its duties on enabled runs: where `docs/lifecycle/index.md` exists, read only `index.md`, `prd.md`, `ux.md` (if present), and `1-elicit/index.md` inside the pre-Plan read budget, and propose vision, scope (`L-SCP`), actor (`L-ACT`), and use-case (`L-UC`) deltas in `elicit.md`. Stage 1 lists in `elicit.md` any lifecycle master documents or stage indexes it opened so Stage 2 includes them in the combined `M/3 master, I/3 index, T/5 topic` count in `research.md`. Record `ux_surface: applicable` or `ux_surface: absent (<reason>)` in `elicit.md` for every enabled run so Stage 3 and Stage 4 know whether `ux.md` and `3-plan/ux/` apply. Where the task plainly changes no behaviour, flag a `no lifecycle change` candidate with its reason for Stage 3 to confirm. Where a later round needs files beyond the read cap named in `research.md`, record explicit widening approval in `elicit.md` when scope requires it. Disabled runs (`no-lifecycle` or `docs/lifecycle/.disabled`) skip this section in full.

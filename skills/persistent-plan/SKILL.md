@@ -36,7 +36,7 @@ Use as Stage 3 of `persistent-mode`, or standalone when a task needs numbered re
    - Reject speculative abstractions or unrequested scope.
 4. **Author Tasks and Check Matrix:**
    - Break work into small, ordered tasks (`Task 1`, `Task 2`, ...) naming exact target files and expected behavior. Directly below each task heading (before the task body), declare two mandatory metadata lines:
-     - `- Files: <exact code/test/config paths>`: non-empty list of exact relative (or canonical external) code, test, or config paths owned by that task. Never list `docs/lifecycle/`, `.persistent-mode/`, or an ancestor directory prefix such as `docs/` covering `docs/lifecycle/` (lifecycle updates are planned in the 4-column lifecycle mapping table and run sequentially in `Wave L`).
+     - `- Files: <exact code/test/config paths>`: non-empty list of exact relative (or canonical external) code, test, or config paths owned by that task. Never list `docs/lifecycle/`, `.persistent-mode/`, or `_bmad-output/planning-artifacts/` (when `bmad_mode: enabled`), or an ancestor directory prefix such as `docs/` or `_bmad-output/` covering them (lifecycle updates are planned in the 4-column lifecycle mapping table and run sequentially in `Wave L`; BMAD planning artifacts are edited only by BMAD skills outside Stage 4).
      - `- Depends on: none | Task M[, ...]`: acyclic dependency list referencing only defined `Task M` IDs in `plan.md` (with no duplicate task IDs). Serialise tasks that share mutable lockfile, build, migration, or test-port/fixture state via `Depends on:` even when their `Files:` lists are disjoint.
    - On Round > 1 re-entry, name the open `F-n` finding IDs owned by each fix task so Stage 4 workers produce complete `triage:` lines.
    - Attach a **Verification Matrix** mapping every `REQ-n` to either a runnable check command or an explicitly declared inspection check (naming target file, selector, or visual artifact). Matrix columns: `Req ID | AC Ref | Level | Oracle / Assertion | Check`. `Check` keeps its current meaning: a runnable command or declared inspection naming a target file, selector, or visual artifact.
@@ -48,6 +48,10 @@ Use as Stage 3 of `persistent-mode`, or standalone when a task needs numbered re
    - **Interface boundary contract rule:** when the plan touches a boundary, the matrix must include an explicit contract check for that boundary: schema fields, CLI flags and exit codes, API payload keys and status codes, or file format structure, as applicable. Each contract check names the expected shape in its `Oracle / Assertion` cell.
    - For multi-file complex plans, you may delegate plan authoring to a planning subagent if supported; if subagent dispatch is unavailable or stalls, author `plan.md` directly.
 5. **Write `plan.md`** with Objective, Requirements, Architecture/Approach, Ordered Tasks, and Verification Matrix.
+
+## BMAD interoperability
+
+Apply the `BMAD interoperability` section of `persistent-mode` when `bmad_mode: enabled`. Stage 3 edits nothing under `_bmad-output/`. Annotate each `REQ-n` with its BMAD reference (`FR-n`, `NFR-n`, `TD-n`, `Story X.Y`, or `Constraint`), forbid `_bmad-output/planning-artifacts/` (and ancestor prefixes covering it) from every task's `Files:` allowlist, separate any pre-loop BMAD skill prerequisite from Stage 4 code tasks, isolate any `_bmad-output/implementation-artifacts/` closeout update into a dedicated sequential task or post-run BMAD skill, and note any required BMAD commit convention from repo `AGENTS.md`. Skip this section when `bmad_mode` is disabled.
 
 ## Lifecycle documents
 
