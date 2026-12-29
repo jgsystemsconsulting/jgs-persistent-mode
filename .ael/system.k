@@ -6,7 +6,7 @@ import ael.ref
 
 ael.Requirement("multi_agent_install") {
     title = "Multi-agent skill and agent installation"
-    statement = "The installer copies the 9-skill pack and optional 7 stage subagents into supported native and transform agent hosts, and uninstalls only files owned by this pack."
+    statement = "The installer copies the 10-skill pack and optional 8 subagents (7 stage subagents plus pm-evolve) into supported native and transform agent hosts, and uninstalls only files owned by this pack."
 }
 
 ael.Requirement("v_model_traceability") {
@@ -34,16 +34,21 @@ ael.Requirement("bmad_interoperability") {
     statement = "Phase 0 detects BMAD-governed repositories (_bmad/ and _bmad-output/planning-artifacts/, unless no-bmad is passed), sets bmad_mode: enabled, disables shadow docs/lifecycle/ by default unless with-lifecycle is passed, forbids _bmad-output/planning-artifacts/ (and ancestor prefixes) in Stage 4 code worker Files: allowlists, pauses pre-Stage-4 on non-none bmad_prereq, audits BMAD boundaries in Stages 5-6, and emits a BMAD Closeout Handoff in Stage 7."
 }
 
+ael.Requirement("capability_evolution") {
+    title = "Opt-in multi-lens capability evolution audit and human-gated recursive execution"
+    statement = "The opt-in persistent-evolve sibling skill performs a multi-lens capability improvement audit: building a CAP-n capability inventory, running 5 read-only parallel lenses (outcome, depth, leverage, experience, enabler) plus an adversarial challenger and opt-in bounded --with-market research (OFF by default), ranking proposals with the [ENHANCE]/[CONNECT]/[NEW] elevate-first rubric across 4 priority tiers, writing a planning report and persistent backlog under .persistent-mode/evolve/ (plus guarded --out), enforcing a hard human approval gate before batch-approved recursive inner persistent-mode execution and re-audit, wiring a thin <= 5-line pre-Phase-0 dispatch hook in persistent-mode/SKILL.md, and respecting read-only docs/lifecycle/ caps and BMAD write-boundary and bmad_prereq interoperability."
+}
+
 ael.Requirement("release_parity") {
     title = "Release hygiene and version parity"
-    statement = "The release gate enforces exact 9-skill and 7-agent sets, copyright and SPDX headers, secret and local-path hygiene, zero U+2014 in skills, and identical semver across RELEASE-INFO.txt, manifests, CHANGELOG.md, CITATION.cff, README.md, and docs/index.html."
+    statement = "The release gate enforces exact 10-skill and 8-agent sets, copyright and SPDX headers, secret and local-path hygiene, zero U+2014 in skills, and identical semver across RELEASE-INFO.txt, manifests, CHANGELOG.md, CITATION.cff, README.md, and docs/index.html."
 }
 
 # --- Intent: Constraints ---
 
 ael.Constraint("exact_pack_surface") {
-    title = "Fixed 9-skill and 7-agent surface"
-    statement = "Changes must keep the exact 9 skills and 7 stage subagents without adding skills, agents, or a separate traceability generator tool."
+    title = "Fixed 10-skill and 8-agent surface"
+    statement = "v0.8.0 intentionally extends the pack by one isolated sibling skill (persistent-evolve) and one optional agent (pm-evolve) to keep persistent-mode lean; changes must keep the exact 10 skills and 8 subagents without adding unapproved skills, agents, or separate traceability generator tools."
     category = "compatibility"
     scope = [ref.component("skills_pack"), ref.component("stage_agents"), ref.component("release_gate")]
 }
@@ -79,7 +84,7 @@ ael.Decision("prose_in_place") {
     governs = [ref.component("skills_pack"), ref.component("stage_agents"), ref.component("version_sync")]
     rejected_alternatives = {
         external_traceability_tool = "Adds a separate schema, generator, and maintenance surface beyond markdown tables."
-        new_skill_or_agent = "Expands the published 9-skill / 7-agent surface."
+        new_skill_or_agent = "Expands the published 10-skill / 8-agent surface beyond the approved v0.8.0 pack."
     }
 }
 
@@ -155,6 +160,19 @@ ael.Decision("shared_tree_disjoint_waves") {
     }
 }
 
+ael.Decision("isolated_evolve_skill") {
+    title = "Isolate persistent-evolve as a sibling skill with single pm-evolve mirror and hard human gate"
+    statement = "Capability evolution lives in the isolated sibling skill persistent-evolve invoked via a thin <= 5-line pre-Phase-0 dispatch hook in persistent-mode/SKILL.md (keeping persistent-mode under 75 KiB), backed by a single pm-evolve agent mirror supporting Path (a)/(b) lens dispatch, a hard human approval gate before batch-approved recursive inner persistent-mode execution, and strictly read-only audit access over product files, docs/lifecycle/, and _bmad-output/planning-artifacts/."
+    rationale = "Keeps the core persistent-mode orchestrator compact for routine runs, avoids multiplying agent mirror files across five lenses plus challenger, prevents autonomous scope creep or unsupervised repo edits, and preserves docs/lifecycle/ and BMAD planning-artifact write boundaries."
+    motivated_by = [ref.requirement("capability_evolution"), ref.constraint("exact_pack_surface")]
+    governs = [ref.component("skills_pack"), ref.component("stage_agents")]
+    rejected_alternatives = {
+        inline_in_persistent_mode = "Bloats persistent-mode/SKILL.md past its 75 KiB context budget for every normal non-evolve run."
+        six_separate_lens_agents = "Proliferates agent mirror files and maintenance surface when one pm-evolve mirror handles Path (a)/(b) lens dispatch."
+        unsupervised_recursive_loop = "Executes unapproved product changes autonomously without human selection, violating scope safety and BMAD write boundaries."
+    }
+}
+
 ael.Assumption("git_cli_available") {
     title = "Git CLI and repository root context"
     statement = "scripts/check_release.py and scripts/sync_version.py run from the repository root, and check_release.py requires git on PATH to inspect tracked files, modes, commit messages, and tags."
@@ -165,7 +183,7 @@ ael.Assumption("git_cli_available") {
 
 ael.Component("installer") {
     title = "Multi-agent installer"
-    statement = "Standalone stdlib CLI that installs and uninstalls the 9 skills (native or TOML/MDC transform) and optional 7 stage subagents across supported agent hosts."
+    statement = "Standalone stdlib CLI that installs and uninstalls the 10 skills (native or TOML/MDC transform) and optional 8 subagents across supported agent hosts."
     uses = [
         ael.Use(ref.component("skills_pack")) {purpose = "Copies or transforms skill directories from skills/"},
         ael.Use(ref.component("stage_agents")) {purpose = "Copies optional pm-*.md subagents from agents/"},
@@ -200,14 +218,14 @@ ael.Component("version_sync") {
 
 ael.Component("skills_pack") {
     title = "Persistent-mode skills pack"
-    statement = "The 9 markdown skills under skills/*/SKILL.md defining the 7-stage elicit-to-retro loop, V-model traceability, cross-stage safety rules, default-on hybrid lifecycle master documents, wave-based parallel Stage 4 execution, and BMAD repository interoperability."
-    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules"), ref.requirement("lifecycle_master_docs"), ref.requirement("wave_parallel_execute"), ref.requirement("bmad_interoperability")]
+    statement = "The 10 markdown skills under skills/*/SKILL.md defining the 7-stage elicit-to-retro loop, V-model traceability, cross-stage safety rules, default-on hybrid lifecycle master documents, wave-based parallel Stage 4 execution, BMAD repository interoperability, and opt-in capability evolution via persistent-evolve."
+    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules"), ref.requirement("lifecycle_master_docs"), ref.requirement("wave_parallel_execute"), ref.requirement("bmad_interoperability"), ref.requirement("capability_evolution")]
 }
 
 ael.Component("stage_agents") {
     title = "Stage subagent mirrors"
-    statement = "The 7 optional subagent definitions under agents/pm-*.md mirroring the persistent-mode stages for Claude Code and ZCode."
-    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules"), ref.requirement("lifecycle_master_docs"), ref.requirement("wave_parallel_execute"), ref.requirement("bmad_interoperability")]
+    statement = "The 8 optional subagent definitions under agents/pm-*.md (7 stage subagents plus pm-evolve) mirroring the persistent-mode stages and opt-in capability evolution for Claude Code and ZCode."
+    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules"), ref.requirement("lifecycle_master_docs"), ref.requirement("wave_parallel_execute"), ref.requirement("bmad_interoperability"), ref.requirement("capability_evolution")]
 }
 
 # --- Behavior: Operations ---

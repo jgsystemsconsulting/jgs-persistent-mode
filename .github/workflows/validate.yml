@@ -40,6 +40,7 @@ jobs:
           fails = []
           expected_skills = [
               "persistent-elicit",
+              "persistent-evolve",
               "persistent-execute",
               "persistent-feedback",
               "persistent-mode",
@@ -51,6 +52,7 @@ jobs:
           ]
           expected_agents = [
               "pm-elicit",
+              "pm-evolve",
               "pm-execute",
               "pm-plan",
               "pm-research",

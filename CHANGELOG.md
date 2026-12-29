@@ -9,6 +9,20 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-29
+
+### Added
+- **Capability evolution skill (`skills/persistent-evolve/SKILL.md`):** opt-in, repo-agnostic multi-lens capability audit, prioritized planning report, persistent `EVO-n` backlog, and batch-approved recursive evolution loop. Detects seven repository archetypes (`web/mobile app`, `CLI`, `API/service`, `library/SDK`, `MCP server`, `skill pack`, `hybrid`), builds a grounded `CAP-n` inventory with verified `file:line` anchors, runs five read-only specialist lenses (`outcome`, `depth`, `leverage`, `experience`, `enabler`) via Path (a) parallel subagents or Path (b) sequential fallback (with honest-zero empty arrays and opt-in bounded `--with-market` caps of `<= 6` queries, `<= 4` fetched sources, and `<= 3` URL-cited proposals), and passes every candidate through an independent adversarial `challenger` pass.
+- **Elevate-first scoring rubric, dependency DAG, and guarded artifacts:** tags surviving proposals `[ENHANCE]`, `[CONNECT]`, or `[NEW]` (`scope_expansion: true`), scores them with `score = round((I * L * C * T) / E, 2)` (`T`: `1.20 / 1.15 / 1.00`), deterministic 5-step tie-breakers, and four priority tiers (`Now`, `Next`, `Later`, `Deferred/Killed`), builds acyclic topological waves, writes `.persistent-mode/evolve/<slug>/` (`state.md`, `report.md`, dated archive `report-<YYYY-MM-DD>-r<N>.md`, non-renumbered `backlog.md`, and per-item planning cards), and blocks `--out <path>` exports targeting protected boundaries (`docs/lifecycle/`, `_bmad-output/planning-artifacts/`, `.ael/`, ancestor prefixes, symlinks, and Windows case-folded variants).
+- **Report-only exit and batch-approved recursive gate:** default report-only mode (`/persistent-evolve` or `/persistent-mode evolve`) stops cleanly with zero edits to repository product code, tests, or configs; `recursive` mode stops at a hard human gate for exact `EVO-n` IDs, runs inner `/persistent-mode` sequentially in dependency-wave order, updates `backlog.md` and `state.md` after every item, halts immediately on `BLOCKED` or user stop without advancing remaining approved items, requires explicit confirmation before round `R+1`, and honors `docs/lifecycle/` read-only caps (`<= 3` master, `<= 3` index, `<= 5` topic) plus BMAD read-only and `bmad_prereq` boundaries.
+- **Optional agent mirror (`agents/pm-evolve.md`):** dispatch-free read-only audit specialist mirroring `persistent-evolve` for Path (b) execution on Claude Code and ZCode (`--with-agents`).
+- **Thin pre-Phase-0 dispatch hook (`skills/persistent-mode/SKILL.md`):** routes `/persistent-mode evolve [flags]` and `/persistent-mode recursive [flags]` directly to `persistent-evolve` before Phase 0 steps 1-6 while leaving default 7-stage runs unchanged.
+- **Fixture and parity test suite (`tests/test_evolve_fixtures.py`):** deterministic stdlib-only tests verifying frontmatter/hygiene, thin-hook size and placement, archetype/inventory grounding, five-lens/challenger/market bounds, elevate-first scoring and tiers, DAG waves and `--out` guards, report-only vs recursive state transitions, lifecycle/BMAD interop, and 7-host installer/CI/release parity.
+
+### Changed
+- **7-host installer, release gate, and read-only CI (`install.py`, `scripts/check_release.py`, `.github/workflows/validate.yml`):** expanded from 9 skills / 7 agents to 10 skills / 8 agents across Claude Code, ZCode, OpenClaw, GitHub Copilot CLI, OpenAI Codex CLI, Gemini CLI, and Cursor while preserving symlink refusal, `PACK_MARKER` ownership checks, ZCode pin preservation, and `permissions: read-all` inline CI checks.
+- **Documentation and release manifests (`README.md`, `SKILLS.md`, `docs/skill-usage.md`, `docs/other-agents.md`, `docs/index.html`, `RELEASE-INFO.txt`, `CITATION.cff`, plugin manifests):** synchronized version `0.8.0` and 10-skill / 8-agent documentation while retaining `It describes v0.6.0.` for the rationale paper.
+
 ## [0.7.0] - 2026-12-28
 
 ### Added

@@ -3,9 +3,9 @@
 
 # JGS Persistent Mode: Skill Index
 
-Auto-generated from each skill's `SKILL.md` frontmatter. 9 skills and 7 optional stage subagents in this release.
+Auto-generated from each skill's `SKILL.md` frontmatter. 10 skills and 8 optional subagents in this release.
 
-Run `/persistent-mode` for the full 7-stage loop, or invoke any stage skill directly.
+Run `/persistent-mode` for the full 7-stage loop, `/persistent-evolve` for read-only capability audits and batch-approved recursive evolution, or invoke any stage skill directly.
 
 The pack carries five cross-stage rules: fail-first witness (a new check must be seen to fail once on a named broken state, or carry a stated waiver), finding triage (accept, reject or defer each finding with checkable proof, reviewed again by the next independent round), progress-based stall with its different-fix rule (track the best open counts, stall after three rounds without improvement, and fix a returning finding a different way), read-only status (a status report that writes nothing, plus a closing green, yellow or red light and a Phase 0 echo), and resume reconciliation (record edits that an interrupted stage left unrecorded, without discarding work).
 
@@ -21,9 +21,10 @@ The pack carries five cross-stage rules: fail-first witness (a new check must be
 | [`persistent-verify`](skills/persistent-verify/SKILL.md) | Use when running Stage 5 of persistent-mode, or when proving implementation meets plan.md requirements by running real tests, builds, and checks into verification.md. |
 | [`persistent-review`](skills/persistent-review/SKILL.md) | Use when running Stage 6 (Review) of persistent-mode, or when running an independent severity-classified review that gates loop exit on zero CRITICAL and zero MAJOR issues. |
 | [`persistent-retro`](skills/persistent-retro/SKILL.md) | Use when running Stage 7 (Retro) of persistent-mode, or when closing a review round by capturing verified lessons and assumption updates into retro.md for the next cycle and offering persistent-feedback on pack defects. |
+| [`persistent-evolve`](skills/persistent-evolve/SKILL.md) | Use when auditing any software repository for capability improvements, producing a prioritized planning report and persistent EVO-n backlog, or running a batch-approved recursive evolution loop over operator-selected items. Not a bug sweep replacement; never mutates product code during audit or runs without explicit human EVO-n approval. |
 | [`persistent-feedback`](skills/persistent-feedback/SKILL.md) | Use when the user asks to report a persistent-mode skill gap or bug, or when persistent-mode hits a pack defect that any user would encounter. Consent-gated; files no telemetry and strips workspace secrets. |
 
-## Optional Stage Subagents (`--with-agents`)
+## Optional Subagents (`--with-agents`)
 
 | Agent | Stage Skill | Purpose |
 |---|---|---|
@@ -34,3 +35,4 @@ The pack carries five cross-stage rules: fail-first witness (a new check must be
 | [`pm-verify`](agents/pm-verify.md) | `persistent-verify` | Stage 5 check execution with AC Ref and Level carried from plan (`verification.md`) |
 | [`pm-review`](agents/pm-review.md) | `persistent-review` | Stage 6 independent adversarial review with trace, level, and oracle checks (`review-log.md`) |
 | [`pm-retro`](agents/pm-retro.md) | `persistent-retro` | Stage 7 round lessons and feedback check (`retro.md`) |
+| [`pm-evolve`](agents/pm-evolve.md) | `persistent-evolve` | Read-only multi-lens capability audit, adversarial challenge, and planning-ready report generation (`report.md`, `backlog.md`) |

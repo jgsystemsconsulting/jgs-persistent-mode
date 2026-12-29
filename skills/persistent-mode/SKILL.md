@@ -1,7 +1,7 @@
 ---
 name: persistent-mode
 description: Use when the user asks for persistent mode, /persistent-mode, or wants a task repeated through Elicit, Research, Plan, Execute, Verify, Review, and Retro until zero CRITICAL and zero MAJOR issues remain. Not for trivial one-line edits, pure Q&A, or active GSD phases unless force is passed.
-argument-hint: "status [slug|all] | [subagent|inline] [plan-circle|strict-full] [no-lifecycle|with-lifecycle] [no-bmad] [max-parallel=N] [improve=N] [max-rounds=N] [force] <task>"
+argument-hint: "status [slug|all] | evolve [flags] | recursive [flags] | [subagent|inline] [plan-circle|strict-full] [no-lifecycle|with-lifecycle] [no-bmad] [max-parallel=N] [improve=N] [max-rounds=N] [force] <task>"
 ---
 <!-- Copyright (c) 2026 JG Systems Consulting Ltd. Source: https://github.com/jgsystemsconsulting/jgs-persistent-mode. See LICENSE. -->
 <!-- SPDX-License-Identifier: MPL-2.0 -->
@@ -44,6 +44,8 @@ Each stage can run standalone, or `persistent-mode` drives the full outer loop. 
 ## Phase 0: Guardrails, Startup Mode, and State Setup
 
 **Read-only status (before Phase 0):** when the first argument token is `status`, run the read-only status path `/persistent-mode status [slug|all]` and stop. The path reads `state.md` (and, for `all`, every `state.md` under `.persistent-mode/`) strictly as data and prints at most six lines per run covering Stage, Done, Next, Open risks and Waiting on user. It writes nothing, creates no state directory and starts no run. The status path writes no lifecycle fields, creates no lifecycle file and never derives lifecycle enablement from file presence; it prints a lifecycle line only where the `state.md` it already read carries a lifecycle field (enabled or disabled). The word `status` never enters Phase 0 steps 3 to 6, because the branch ends before step 1 of this section. A `status` word that appears later in the task text is part of the task and does not trigger the branch. Hosts pick up the new argument hint in a new session. A request whose first word is `status` but whose remaining text is neither a slug, the word `all`, nor empty is an ordinary task, and the `force` argument also disables the status path. With no slug, the path reports the most recently updated run under `.persistent-mode/`.
+
+**Opt-in capability evolution (before Phase 0):** mirroring `status` precedence rules, route `/persistent-mode evolve [flags]` or `/persistent-mode recursive [flags]` directly to `persistent-evolve` (forwarding `recursive` when used, plus any remaining flags) and stop without entering Phase 0 steps 1-6 ONLY when the first argument token is `evolve` or `recursive`, `force` is not passed, and every remaining token is empty or a recognized `persistent-evolve` flag (`recursive`, `--focus <area>`, `--with-market`, `--out <path>`, `no-lifecycle`, `with-lifecycle`, `no-bmad`). A request whose first word is `evolve` or `recursive` followed by ordinary non-flag task text (for example `/persistent-mode recursive descent parser` or `/persistent-mode evolve auth schema`), an `evolve` or `recursive` word appearing later in task text, or any invocation with `force` falls through to Phase 0 as an ordinary task, leaving default `/persistent-mode` runs and Stage 1-7 contracts unchanged.
 
 1. **Trivial skip:** if the ask is a pure question or a one-line edit with no design choice, stop and answer or edit directly.
 2. **GSD and BMAD workflow detection:**

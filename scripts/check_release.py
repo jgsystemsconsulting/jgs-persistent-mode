@@ -13,6 +13,7 @@ fails: list[str] = []
 
 EXPECTED_SKILLS = [
     "persistent-elicit",
+    "persistent-evolve",
     "persistent-execute",
     "persistent-feedback",
     "persistent-mode",
@@ -24,6 +25,7 @@ EXPECTED_SKILLS = [
 ]
 EXPECTED_AGENTS = [
     "pm-elicit",
+    "pm-evolve",
     "pm-execute",
     "pm-plan",
     "pm-research",

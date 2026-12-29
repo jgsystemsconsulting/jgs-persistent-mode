@@ -9,7 +9,7 @@
 
 - An agentskills.io-compatible coding agent (Claude Code, ZCode, Codex CLI, OpenClaw, Copilot CLI, Gemini CLI, or Cursor).
 - Python 3.9+ for `install.py` and `scripts/check_release.py`.
-- Installed skills under your agent's skill directory (`python install.py`, optionally adding `--with-agents` for Claude Code or `--agent zcode --with-agents` for ZCode stage subagents).
+- Installed skills under your agent's skill directory (`python install.py`, optionally adding `--with-agents` for Claude Code or `--agent zcode --with-agents` for ZCode optional subagents including `pm-evolve`).
 
 ## Startup Mode and Compaction Checkpoints
 
@@ -45,6 +45,16 @@ Before planning, Stage 1 and Stage 2 read `docs/lifecycle/index.md`, at most 3 m
 
 Stage 4 is the sole writer of working lifecycle content (top index, master documents, Master VCRM columns 1 to 4 with `- | pending | -` initial close-out cells, and stage 1 to 5 strategy and procedure topic files). Coverage (`5-verify/coverage/`), known issues (`6-review/`), lessons (`7-retro/`), and payload-named Master VCRM `Coverage`, `Last Result`, and `Last Run` cell updates in existing `test-procedure.md` are staged in `retro.md` and published only after the final gate decision, verified by gate manifests and gate copies (leaving `prd.md`, `research.md`, `architecture.md`, `ux.md`, and VCRM columns 1 to 4 byte-equal at publish) so unreviewed text cannot slip into committed docs. Only one writer operates per repository root: a concurrent enabled run defers by default, or takes over by recorded handover when the user picks abandoned. Where `docs/project/` exists, lifecycle entries cite its IDs without copying or writing there.
 
+## Capability Evolution (`persistent-evolve`)
+
+Use `/persistent-evolve [flags]` standalone, or route through `persistent-mode` via `/persistent-mode evolve [flags]` (report-only) or `/persistent-mode recursive [flags]` (batch-approved recursive evolution), to run a grounded capability improvement audit on any software repository. `persistent-evolve` is not a bug-sweep replacement for `persistent-review` and never modifies repository product code during audit.
+
+- **Report-only mode (default):** `/persistent-evolve [--focus <area>] [--with-market] [--out <path>] [no-lifecycle|with-lifecycle] [no-bmad]` or `/persistent-mode evolve [flags]`. Detects repository archetypes (`web/mobile app`, `CLI`, `API/service`, `library/SDK`, `MCP server`, `skill pack`, `hybrid`), constructs an upfront grounded Capability Inventory (`CAP-1`, `CAP-2`, ...) with verified relative `file:line` anchors, writes `.persistent-mode/evolve/<slug>/` (`state.md`, `report.md`, dated archive `report-<YYYY-MM-DD>-r<N>.md`, `backlog.md`), and stops cleanly with zero edits to repository product code, tests, or configs. When `--out <path>` is passed, export proceeds only after refusing symlinks and protected boundaries (`docs/lifecycle/`, `_bmad-output/planning-artifacts/`, `.ael/`, ancestor prefixes, and Windows case-folded backslash variants).
+- **Five read-only specialist lenses, optional `--with-market`, and adversarial challenger:** audits the `CAP-n` inventory through five specialist lenses (`outcome`, `depth`, `leverage`, `experience`, `enabler`) via Path (a) concurrent fresh read-only subagents (`lens-<name>.md`) on dispatch-capable hosts or Path (b) sequential fallback (`pm-evolve` or inline, recorded in `audit_mode`). Each lens outputs one structured JSON payload and MUST emit an honest-zero empty array (`"proposals": []`) with an explicit reason when no grounded gap exists. `--with-market` is strictly OFF by default; when explicitly passed, it runs one bounded external benchmark pass (`<= 6` search queries, `<= 4` fetched sources, `<= 3` URL-cited proposals). An independent adversarial `challenger` verifies every `file:line` citation on disk, merges duplicates by `(capability, scope_signature)`, challenges upgrade-vs-new justification, kills speculative bloat or outcome-free churn, and records every rejection or merge in the Killed and Merged Ledger.
+- **Elevate-first track tags, deterministic scoring rubric, and persistent backlog:** every surviving `EVO-n` carries one track tag: `[ENHANCE]` (`T = 1.20`), `[CONNECT]` (`T = 1.15`), or `[NEW]` (`T = 1.00`, flagged `scope_expansion: true`). Proposals are scored deterministically from challenger-verified integers (`I` in `1..5`, `L` in `1..3`, `C` in `1..3`, `E` in `1..5`) via `score = round((I * L * C * T) / E, 2)`, ranked by 5-step tie-breakers (`[ENHANCE] > [CONNECT] > [NEW]`, higher `I`, lower `E`, higher `C`, lower `EVO-n`), placed into four priority tiers (`Now`, `Next`, `Later`, `Deferred/Killed`), ordered into acyclic dependency DAG waves, and emitted as self-contained planning cards for `/persistent-mode`, BMAD, `/goal-formatter`, or plain planning. `backlog.md` preserves non-renumbered `EVO-n` IDs across rounds with statuses strictly in `{PROPOSED, APPROVED, IN_PROGRESS, DONE, BLOCKED, DEFERRED, KILLED}`.
+- **Batch-approved recursive mode:** `/persistent-evolve recursive [flags]` or `/persistent-mode recursive [flags]` completes the read-only audit, stops at a hard human approval gate requiring exact operator-selected `EVO-n` IDs (refusing empty, unknown, `KILLED`, or `DONE` selections and validating dependency closure), executes inner `/persistent-mode` sequentially in dependency-wave order, updates `backlog.md` and `state.md` after every item, halts immediately on `BLOCKED` or user stop leaving remaining approved items unstarted, and sets `re_audit_pending: true` requiring explicit human confirmation before starting round `R+1`.
+- **Lifecycle and BMAD interoperability:** during audit, `docs/lifecycle/` stays strictly read-only within bounded caps (`<= 3` master, `<= 3` index, `<= 5` topic, zero writes), while inner `/persistent-mode` runs inherit normal lifecycle defaults or opt-out flags. On BMAD-governed repositories (`_bmad/` and `_bmad-output/planning-artifacts/` present, unless `no-bmad` is passed), `bmad_mode: enabled` treats `_bmad-output/planning-artifacts/` strictly as read-only data (forbidding writes during audit, `--out`, and inner code waves) and tags `[NEW]` or PRD/policy-changing proposals with `bmad_prereq` (`BLOCKED:bmad_prereq`) until the named BMAD skill completes.
+
 ## Running Stages Standalone
 
 Each stage skill works on its own when you only need one step:
@@ -56,6 +66,7 @@ Each stage skill works on its own when you only need one step:
 - `/persistent-verify <plan path>`
 - `/persistent-review <target>`
 - `/persistent-retro <slug>`
+- `/persistent-evolve [recursive] [--focus <area>] [--with-market] [--out <path>]`
 
 ## Reporting Pack Gaps
 

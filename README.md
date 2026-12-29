@@ -4,8 +4,8 @@
 # jgs-persistent-mode
 
 [![License: MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.7.0-informational.svg)](RELEASE-INFO.txt)
-[![Skills](https://img.shields.io/badge/skills-9-brightgreen.svg)](SKILLS.md)
+[![Version](https://img.shields.io/badge/version-0.8.0-informational.svg)](RELEASE-INFO.txt)
+[![Skills](https://img.shields.io/badge/skills-10-brightgreen.svg)](SKILLS.md)
 [![Claude Code](https://img.shields.io/badge/tested-Claude%20Code-black.svg)](.claude-plugin/plugin.json)
 [![Rationale Paper](https://img.shields.io/badge/paper-PDF-blue.svg)](docs/paper/v-lifecycle-rationale.pdf)
 
@@ -25,7 +25,7 @@ cd jgs-persistent-mode
 python install.py
 ```
 
-Native skills install under `~/.claude/skills/jgs-persistent-mode/<skill>/SKILL.md` (honours `$CLAUDE_CONFIG_DIR`). Add `--with-agents` to also install the 7 optional stage subagents (`pm-elicit` through `pm-retro`) under `~/.claude/agents/`. For a flat install into `~/.claude/skills/`, pass `--target ~/.claude/skills` (and pass `--target ~/.claude/skills --uninstall` to remove a flat install). Preview any install without writing files using `--dry-run`.
+Native skills install under `~/.claude/skills/jgs-persistent-mode/<skill>/SKILL.md` (honours `$CLAUDE_CONFIG_DIR`). Add `--with-agents` to also install the 8 optional subagents (`pm-elicit` through `pm-retro` plus `pm-evolve`) under `~/.claude/agents/`. For a flat install into `~/.claude/skills/`, pass `--target ~/.claude/skills` (and pass `--target ~/.claude/skills --uninstall` to remove a flat install). Preview any install without writing files using `--dry-run`.
 
 ### Plugin marketplaces & extensions
 
@@ -56,7 +56,7 @@ See [docs/other-agents.md](docs/other-agents.md) for per-agent paths, `--with-ag
 Copy this prompt into your coding agent (Claude Code, ZCode, Codex CLI, Cursor, etc.):
 
 ```text
-Install jgs-persistent-mode v0.7.0 from https://github.com/jgsystemsconsulting/jgs-persistent-mode.
+Install jgs-persistent-mode v0.8.0 from https://github.com/jgsystemsconsulting/jgs-persistent-mode.
 1. Read README.md and docs/other-agents.md first.
 2. Check that Python 3.9+ is available on PATH.
 3. Run the documented install command: python install.py --dry-run && python install.py (or --agent zcode --with-agents for ZCode).
@@ -97,6 +97,16 @@ Or pass flags for mode, strict restarts, parallel wave width, or custom round bu
 /persistent-mode subagent strict-full max-parallel=3 max-rounds=3 Migrate session store to SQLite
 ```
 
+To audit any repository for capability improvements without modifying product code, or run a batch-approved recursive evolution loop over operator-selected `EVO-n` items, invoke `/persistent-evolve` (or route via `persistent-mode`):
+
+```text
+/persistent-evolve --focus billing
+/persistent-mode evolve --with-market --out reports/evolve.md
+/persistent-mode recursive
+```
+
+Report-only audits build a grounded `CAP-n` inventory, run five read-only specialist lenses (`outcome`, `depth`, `leverage`, `experience`, `enabler`) plus an adversarial `challenger` pass, score `[ENHANCE]`, `[CONNECT]`, and `[NEW]` proposals with an elevate-first formula, and persist `.persistent-mode/evolve/<slug>/` (`state.md`, `report.md`, dated archive, `backlog.md`). Recursive mode pauses at a hard human approval gate for exact `EVO-n` IDs, runs inner `/persistent-mode` sequentially in dependency-wave order, halts cleanly on `BLOCKED` or user stop, and requires explicit confirmation before starting any follow-up re-audit round.
+
 Lifecycle documents under `docs/lifecycle/` are enabled by default per repository root using a hybrid layout: five compact top-level master documents (`prd.md`, `research.md`, `architecture.md`, conditional `ux.md`, and `test-procedure.md` carrying a Master VCRM) above seven indexed stage trees (`1-elicit/` to `7-retro/`), with 14 permanent `L-` ID namespaces (`L-UC`, `L-ACT`, `L-SCP`, `L-RES`, `L-REQ`, `L-NFR`, `L-CMP`, `L-INT`, `L-DEC`, `L-UX`, `L-IMP`, `L-TST`, `L-KI`, `L-LES`). Later runs read under a strict budget (at most 3 master documents, 3 stage indexes, and 5 topic files), update working docs during Execute, and publish close-out results after the final gate. Pass `no-lifecycle` to opt out for a single run, or create `docs/lifecycle/.disabled` to opt a repository root out persistently; a small task on a fresh repository can also record `lifecycle: no change (<reason>)` in `plan.md` to create zero lifecycle files. The full rules live in the `persistent-mode` skill.
 
 ![Lifecycle document folders, their permanent IDs, and the stage that reads, writes, or publishes each](docs/images/lifecycle-documents-diagram.png)
@@ -125,4 +135,4 @@ Bugs and skill gaps: use `/persistent-feedback` or open an issue via the reposit
 
 ## Version
 
-v0.7.0. See [CHANGELOG.md](CHANGELOG.md) and [RELEASE-INFO.txt](RELEASE-INFO.txt).
+v0.8.0. See [CHANGELOG.md](CHANGELOG.md) and [RELEASE-INFO.txt](RELEASE-INFO.txt).

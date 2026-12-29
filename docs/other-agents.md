@@ -3,16 +3,16 @@
 
 # Installing for Other Agents
 
-`install.py` ships each skill in native `agentskills.io` `SKILL.md` format for agents that read `SKILL.md` directly, and renders self-contained command or rule files for agents that use another format. It also supports installing 7 optional stage subagents (`pm-elicit` through `pm-retro`) for Claude Code and ZCode via `--with-agents` (preserving existing ZCode frontmatter pins on `--force` overwrite).
+`install.py` ships all 10 skills (including `persistent-evolve`) in native `agentskills.io` `SKILL.md` format for agents that read `SKILL.md` directly, and renders self-contained command or rule files for agents that use another format. It also supports installing 8 optional subagents (`pm-elicit` through `pm-retro` plus `pm-evolve`) for Claude Code and ZCode via `--with-agents` (preserving existing ZCode frontmatter pins on `--force` overwrite).
 
 ## Supported Targets
 
 | Agent | Flag | Target Path | Format |
 |---|---|---|---|
 | Claude Code | `--agent claude` (default) | `~/.claude/skills/jgs-persistent-mode/<skill>/SKILL.md` | Native (`$CLAUDE_CONFIG_DIR` honoured) |
-| Claude Code stage agents | `--with-agents` | `~/.claude/agents/pm-*.md` | Optional portable agent definitions |
+| Claude Code optional agents | `--with-agents` | `~/.claude/agents/pm-*.md` | Optional portable agent definitions (8 agents incl. `pm-evolve`) |
 | ZCode | `--agent zcode` | `~/.zcode/skills/<skill>/SKILL.md` | Native flat (`$ZCODE_CONFIG_DIR` honoured) |
-| ZCode stage agents | `--agent zcode --with-agents` | `~/.zcode/agents/pm-*.md` | Optional agent definitions (pins preserved) |
+| ZCode optional agents | `--agent zcode --with-agents` | `~/.zcode/agents/pm-*.md` | Optional agent definitions (8 agents incl. `pm-evolve`, pins preserved) |
 | OpenClaw | `--agent openclaw` | `~/.openclaw/skills/jgs-persistent-mode/<skill>/SKILL.md` | Native |
 | GitHub Copilot CLI | `--agent copilot` | `~/.copilot/skills/jgs-persistent-mode/<skill>/SKILL.md` | Native |
 | OpenAI Codex CLI | `--agent codex` | `~/.agents/skills/jgs-persistent-mode/<skill>/SKILL.md` | Native |
@@ -31,4 +31,4 @@ python install.py --agent cursor --target /path/to/repo/.cursor/rules
 python install.py --agent claude --with-agents --uninstall
 ```
 
-`--agent all` installs every user-global target (`claude`, `zcode`, `openclaw`, `copilot`, `codex`, `gemini`). Request `--agent cursor` explicitly inside the project repository where you want `.cursor/rules/` created. Pass `--agents-target PATH` with `--with-agents` to override the stage subagent install directory.
+`--agent all` installs every user-global target (`claude`, `zcode`, `openclaw`, `copilot`, `codex`, `gemini`). Request `--agent cursor` explicitly inside the project repository where you want `.cursor/rules/` created. Pass `--agents-target PATH` with `--with-agents` to override the optional subagent install directory.

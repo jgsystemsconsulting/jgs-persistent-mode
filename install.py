@@ -20,8 +20,8 @@ Transform agents:
     cursor    ./.cursor/rules/<skill>.mdc (project-local)
 
 Optional stage subagents (--with-agents, Claude Code and ZCode):
-    ~/.claude/agents/pm-{elicit,research,plan,execute,verify,review,retro}.md
-    ~/.zcode/agents/pm-{elicit,research,plan,execute,verify,review,retro}.md
+    ~/.claude/agents/pm-{elicit,research,plan,execute,verify,review,retro,evolve}.md
+    ~/.zcode/agents/pm-{elicit,research,plan,execute,verify,review,retro,evolve}.md
 
 Usage:
     python install.py
@@ -58,6 +58,7 @@ KIT_SKILLS = [
     "persistent-review",
     "persistent-retro",
     "persistent-feedback",
+    "persistent-evolve",
 ]
 KIT_AGENTS = [
     "pm-elicit",
@@ -67,6 +68,7 @@ KIT_AGENTS = [
     "pm-verify",
     "pm-review",
     "pm-retro",
+    "pm-evolve",
 ]
 VENDOR_NAMESPACE = "jgs-persistent-mode"
 PACK_MARKER = "github.com/jgsystemsconsulting/jgs-persistent-mode"
