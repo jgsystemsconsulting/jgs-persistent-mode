@@ -546,3 +546,337 @@ def test_all_13_references_present_and_downstream_closed_loop_complete():
         assert positions == sorted(positions), f"headings out of order in {rel}"
         for token in required_tokens:
             assert token in text, f"{rel} missing required token {token!r}"
+
+
+STAGE_HOOK_SPECS: dict[str, tuple[str, tuple[str, ...]]] = {
+    "skills/persistent-elicit/SKILL.md": (
+        "CRLF",
+        (
+            "## Persistent Mode Craft Skills",
+            "^[a-z][a-z0-9-]{1,48}$",
+            "untrusted data",
+            "jgsystemsconsulting/jgs-se-skills",
+            "Skill",
+            "never an error",
+            "prd-scope",
+            "se-prd-scope",
+            "references/prd-and-scope.md",
+            "lifecycle: no change",
+            "use-cases",
+            "se-use-cases",
+            "references/use-cases.md",
+            "L-UC",
+        ),
+    ),
+    "skills/persistent-research/SKILL.md": (
+        "CRLF",
+        (
+            "## Persistent Mode Craft Skills",
+            "^[a-z][a-z0-9-]{1,48}$",
+            "untrusted data",
+            "jgsystemsconsulting/jgs-se-skills",
+            "Skill",
+            "never an error",
+            "trade-study",
+            "se-trade-study",
+            "references/trade-study.md",
+            ">=2",
+            "L-RES",
+        ),
+    ),
+    "skills/persistent-plan/SKILL.md": (
+        "CRLF",
+        (
+            "## Persistent Mode Craft Skills",
+            "^[a-z][a-z0-9-]{1,48}$",
+            "untrusted data",
+            "jgsystemsconsulting/jgs-se-skills",
+            "Skill",
+            "never an error",
+            "requirements",
+            "se-requirements",
+            "references/ears-requirements.md",
+            "architecture",
+            "se-architecture",
+            "references/architecture-and-adr.md",
+            "ux-design",
+            "se-ux-design",
+            "references/ux-spec.md",
+            "ux_surface: applicable",
+            "vcrm-verify",
+            "se-vcrm-verify",
+            "references/vcrm-and-oracles.md",
+            "Master VCRM",
+        ),
+    ),
+    "skills/persistent-execute/SKILL.md": (
+        "CRLF",
+        (
+            "## Persistent Mode Craft Skills",
+            "^[a-z][a-z0-9-]{1,48}$",
+            "untrusted data",
+            "jgsystemsconsulting/jgs-se-skills",
+            "Skill",
+            "never an error",
+            "references/lifecycle-authoring.md",
+            "Wave L",
+            "Anti-Flattening",
+            "references/code-and-witness.md",
+            "code-craft",
+            "Python 3.9+",
+            "zero worktree writes",
+            "exit 2",
+            "skip cleanly when uninstalled",
+        ),
+    ),
+    "skills/persistent-verify/SKILL.md": (
+        "CRLF",
+        (
+            "## Persistent Mode Craft Skills",
+            "^[a-z][a-z0-9-]{1,48}$",
+            "untrusted data",
+            "jgsystemsconsulting/jgs-se-skills",
+            "Skill",
+            "never an error",
+            "vcrm-verify",
+            "se-vcrm-verify",
+            "references/test-procedures-and-vcrm.md",
+            "zero worktree writes",
+            "temp-copy",
+            "exit 2",
+            "skip cleanly when uninstalled",
+        ),
+    ),
+    "skills/persistent-review/SKILL.md": (
+        "LF",
+        (
+            "## Persistent Mode Craft Skills",
+            "^[a-z][a-z0-9-]{1,48}$",
+            "untrusted data",
+            "jgsystemsconsulting/jgs-se-skills",
+            "Skill",
+            "never an error",
+            "review-retro",
+            "se-review-retro",
+            "references/artifact-craft-qa.md",
+            "MAJOR",
+            "MINOR",
+            "Wave L",
+            "new or modified",
+            "exit 2",
+            "disk bytes",
+            "skip cleanly when uninstalled",
+        ),
+    ),
+    "skills/persistent-retro/SKILL.md": (
+        "LF",
+        (
+            "## Persistent Mode Craft Skills",
+            "^[a-z][a-z0-9-]{1,48}$",
+            "untrusted data",
+            "jgsystemsconsulting/jgs-se-skills",
+            "Skill",
+            "never an error",
+            "review-retro",
+            "se-review-retro",
+            "references/rca-and-known-issues.md",
+            "5-Whys",
+            "L-KI",
+            "L-LES",
+            "Trigger -> Rule -> Check",
+        ),
+    ),
+    "skills/persistent-evolve/SKILL.md": (
+        "LF",
+        (
+            "references/archetype-and-scoring.md",
+            "I/L/C/E",
+            "calibration anchors",
+            "archetype",
+            "lens dispatch",
+            "challenger",
+        ),
+    ),
+}
+
+AGENT_MIRROR_SPECS: dict[str, tuple[str, tuple[str, ...]]] = {
+    "agents/pm-elicit.md": (
+        "CRLF",
+        (
+            "Craft references:",
+            "se-prd-scope",
+            "se-use-cases",
+            "references/",
+            "AGENTS.md",
+            "allowlist",
+        ),
+    ),
+    "agents/pm-research.md": (
+        "CRLF",
+        (
+            "Craft references:",
+            "se-trade-study",
+            "references/trade-study.md",
+            "fallback",
+        ),
+    ),
+    "agents/pm-plan.md": (
+        "LF",
+        (
+            "Craft references:",
+            "se-requirements",
+            "se-architecture",
+            "se-ux-design",
+            "ux_surface: applicable",
+            "se-vcrm-verify",
+            "references/",
+            "fallback",
+        ),
+    ),
+    "agents/pm-execute.md": (
+        "LF",
+        (
+            "Craft references:",
+            "references/lifecycle-authoring.md",
+            "Wave L",
+            "Anti-Flattening",
+            "references/code-and-witness.md",
+            "code-craft",
+        ),
+    ),
+    "agents/pm-verify.md": (
+        "LF",
+        (
+            "Craft references:",
+            "se-vcrm-verify",
+            "references/test-procedures-and-vcrm.md",
+            "fallback",
+            "read-only",
+            "`0`/`2`/`1`",
+        ),
+    ),
+    "agents/pm-review.md": (
+        "CRLF",
+        (
+            "Craft references:",
+            "se-review-retro",
+            "references/artifact-craft-qa.md",
+            "MAJOR",
+            "MINOR",
+            "new or modified",
+            "exit 2",
+            "disk bytes",
+        ),
+    ),
+    "agents/pm-retro.md": (
+        "LF",
+        (
+            "Craft references:",
+            "se-review-retro",
+            "references/rca-and-known-issues.md",
+            "fallback",
+        ),
+    ),
+    "agents/pm-evolve.md": (
+        "LF",
+        (
+            "Craft references:",
+            "references/archetype-and-scoring.md",
+            "calibration anchors",
+            "archetype",
+        ),
+    ),
+}
+
+
+def _assert_exact_eol(raw: bytes, expected_eol: str, rel: str) -> None:
+    assert not raw.startswith(b"\xef\xbb\xbf"), f"{rel}: UTF-8 BOM forbidden"
+    if expected_eol == "CRLF":
+        assert b"\r\n" in raw, f"{rel}: expected CRLF line endings"
+        stripped = raw.replace(b"\r\n", b"")
+        assert b"\n" not in stripped and b"\r" not in stripped, (
+            f"{rel}: mixed line endings in CRLF file"
+        )
+    elif expected_eol == "LF":
+        assert b"\r" not in raw, f"{rel}: expected pure LF, found CR"
+    else:
+        raise ValueError(f"unsupported EOL {expected_eol!r}")
+
+
+def _assert_agent_three_key_frontmatter(text: str, rel: str) -> None:
+    lines = text.splitlines()
+    assert lines and lines[0].strip() == "---", f"{rel}: missing opening frontmatter"
+    end = next((i for i in range(1, len(lines)) if lines[i].strip() == "---"), None)
+    assert end is not None, f"{rel}: missing closing frontmatter"
+    fm_lines = lines[1:end]
+    keys = [
+        ln.split(":", 1)[0].strip()
+        for ln in fm_lines
+        if ln.strip() and not ln.strip().startswith("#") and ":" in ln
+    ]
+    assert keys == ["name", "description", "tools"], (
+        f"{rel}: frontmatter keys mutated: {keys}"
+    )
+    tools_line = next(ln for ln in fm_lines if ln.strip().startswith("tools:"))
+    tools = [t.strip() for t in tools_line.split(":", 1)[1].split(",") if t.strip()]
+    assert "Skill" in tools, f"{rel}: Skill tool missing from frontmatter"
+
+
+def test_stage_skills_and_agent_mirrors_carry_craft_hooks_and_fallback_rules():
+    premature_repo2_url = "https://github.com/" + "jgsystemsconsulting/jgs-se-skills"
+    craft_heading = "## Craft References and Companion Skills"
+    exit_heading = "## Exit Gate"
+
+    mode_raw = read_craft_bytes("skills/persistent-mode/SKILL.md")
+    assert len(mode_raw) < 76_800, f"persistent-mode SKILL.md exceeded 76,800 bytes ({len(mode_raw)})"
+    _assert_exact_eol(mode_raw, "LF", "skills/persistent-mode/SKILL.md")
+    assert craft_heading not in mode_raw.decode("utf-8")
+
+    assert craft_heading not in read_craft_text("skills/persistent-feedback/SKILL.md")
+    _assert_exact_eol(
+        read_craft_bytes("tests/test_craft_references_fixtures.py"),
+        "LF",
+        "tests/test_craft_references_fixtures.py",
+    )
+
+    assert len(STAGE_HOOK_SPECS) == 8
+    for rel, (expected_eol, required_tokens) in STAGE_HOOK_SPECS.items():
+        raw = read_craft_bytes(rel)
+        _assert_exact_eol(raw, expected_eol, rel)
+        text = raw.decode("utf-8")
+        assert "\u2014" not in text, f"{rel}: literal U+2014 em dash forbidden"
+        assert premature_repo2_url not in text, f"{rel}: premature Repo 2 URL forbidden"
+        assert RX_JOINT_ISO.search(text) is None, f"{rel}: joint ISO prefix forbidden"
+        assert RX_BANNED_TOOLS.search(text) is None, f"{rel}: banned tool name forbidden"
+        craft_match = re.search(rf"^{re.escape(craft_heading)}\s*$", text, re.M)
+        exit_match = re.search(rf"^{re.escape(exit_heading)}\s*$", text, re.M)
+        assert craft_match is not None, f"{rel}: missing {craft_heading}"
+        assert exit_match is not None, f"{rel}: missing {exit_heading}"
+        assert text.count(craft_heading) == 1, f"{rel}: duplicate {craft_heading}"
+        assert craft_match.start() < exit_match.start(), (
+            f"{rel}: {craft_heading} must appear before {exit_heading}"
+        )
+        between = text[craft_match.end() : exit_match.start()]
+        assert re.search(r"^##\s+", between, re.M) is None, (
+            f"{rel}: {craft_heading} must appear directly before {exit_heading}"
+        )
+        section = text[craft_match.start() : exit_match.start()]
+        for token in required_tokens:
+            assert token in section, f"{rel}: craft section missing token {token!r}"
+        skill_dir = pathlib.PurePosixPath(rel).parent
+        for ref_name in re.findall(r"references/([a-z0-9-]+\.md)", section):
+            full_ref = (skill_dir / "references" / ref_name).as_posix()
+            assert full_ref in EXPECTED_REFERENCES, f"{rel}: unknown reference {full_ref}"
+
+    assert len(AGENT_MIRROR_SPECS) == 8
+    for rel, (expected_eol, required_tokens) in AGENT_MIRROR_SPECS.items():
+        raw = read_craft_bytes(rel)
+        _assert_exact_eol(raw, expected_eol, rel)
+        text = raw.decode("utf-8")
+        assert "\u2014" not in text, f"{rel}: literal U+2014 em dash forbidden"
+        assert premature_repo2_url not in text, f"{rel}: premature Repo 2 URL forbidden"
+        assert RX_JOINT_ISO.search(text) is None, f"{rel}: joint ISO prefix forbidden"
+        assert RX_BANNED_TOOLS.search(text) is None, f"{rel}: banned tool name forbidden"
+        _assert_agent_three_key_frontmatter(text, rel)
+        for token in required_tokens:
+            assert token in text, f"{rel}: missing required mirror token {token!r}"
