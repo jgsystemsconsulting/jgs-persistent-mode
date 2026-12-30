@@ -24,7 +24,7 @@
 - **Traceability and boundary coverage:** every `REQ-n` maps to exactly one `AC-n` (or literal `Constraint`). Cross-boundary plans require at least one real `Integration` or `Acceptance` row plus an explicit boundary contract check naming payload fields, CLI flags, or status codes.
 - **Falsifiable `Oracle / Assertion` before code exists:** state exact input + exact expected output, exit code, payload shape, or named invariant. Ban vague assertions ("works", "passes", "looks right", "handles errors").
 - **Fail-first witness (`broken state`):** every check added during the run names a concrete `broken state` inside `Oracle / Assertion` so Stage 4/5 can observe one genuine FAIL before counting any PASS.
-- **7-column `Master VCRM` schema:** plan lifecycle `L-TST` mappings so `docs/lifecycle/test-procedure.md` maintains the exact 7 columns: `Req / UC / NFR ID | V-Level | L-TST ID | Procedure | Coverage | Last Result | Last Run` (Stage 4 writes columns 1-4; close-out publish updates columns 5-7).
+- **7-column `Master VCRM` schema:** plan lifecycle `L-TST` mappings so `docs/lifecycle/test-procedure.md` maintains the exact 7 columns: `Req / UC / NFR ID | V-Level | L-TST ID | Procedure | Coverage | Last Result | Last Run` (one permanent ID per row in column 1; resolving Markdown link with GitHub heading anchor in column 4; Stage 4 writes columns 1-4 with `- | pending | -` initial close-out cells; close-out publish updates columns 5-7).
 
 ## Minimal Skeleton
 
@@ -37,7 +37,7 @@
 ### Master VCRM Row (docs/lifecycle/test-procedure.md)
 | Req / UC / NFR ID | V-Level | L-TST ID | Procedure | Coverage | Last Result | Last Run |
 | --- | --- | --- | --- | --- | --- | --- |
-| L-REQ-1 / L-UC-1 | Integration | L-TST-1 | `5-verify/procedures/orders-auth.md#l-tst-1` | pending | pending | pending |
+| L-REQ-1 | Integration | L-TST-1 | [orders-auth](5-verify/procedures/orders-auth.md#l-tst-1-expired-token) | - | pending | - |
 ```
 
 ## Anti-Patterns and Reviewer Triggers

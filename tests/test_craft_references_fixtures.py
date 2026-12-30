@@ -432,6 +432,7 @@ PRODUCER_REFS_CONTENT: dict[str, tuple[str, ...]] = {
         "Oracle / Assertion",
         "Master VCRM",
         "broken state",
+        "- | pending | -",
     ),
 }
 
