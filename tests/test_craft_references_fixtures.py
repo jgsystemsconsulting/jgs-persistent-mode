@@ -365,3 +365,90 @@ def test_check_reference_file_rejects_oversized_emdash_and_missing_headings(tmp_
         ).encode("utf-8")
     )
     assert check_reference_file(good) == []
+
+
+PRODUCER_REFS_CONTENT: dict[str, tuple[str, ...]] = {
+    "skills/persistent-elicit/references/prd-and-scope.md": (
+        "AC-n",
+        "L-ACT",
+        "L-SCP",
+        "ux_surface: applicable",
+        "ux_surface: absent",
+        "prd.md",
+    ),
+    "skills/persistent-elicit/references/use-cases.md": (
+        "L-UC",
+        "Primary Actor",
+        "Preconditions",
+        "Trigger",
+        "Main Success Flow",
+        "Alternate and Exception Flows",
+        "Postconditions",
+    ),
+    "skills/persistent-research/references/trade-study.md": (
+        "L-RES",
+        "Evaluation Criteria",
+        "Eliminated Alternatives",
+        "missing implementation",
+        "intentional deviation",
+        "unexplained deviation",
+    ),
+    "skills/persistent-plan/references/ears-requirements.md": (
+        "Necessary",
+        "Singular",
+        "Verifiable",
+        "Ubiquitous",
+        "When ",
+        "While ",
+        "Where ",
+        "If ",
+        "L-NFR",
+        "fast",
+        "appropriate",
+    ),
+    "skills/persistent-plan/references/architecture-and-adr.md": (
+        "L-CMP",
+        "L-INT",
+        "L-DEC",
+        "error modes",
+        "trust boundary",
+        "Reversibility",
+        "stdlib",
+    ),
+    "skills/persistent-plan/references/ux-spec.md": (
+        "ux_surface: applicable",
+        "empty",
+        "loading",
+        "error",
+        "success",
+        "WCAG",
+        "L-UX",
+    ),
+    "skills/persistent-plan/references/vcrm-and-oracles.md": (
+        "Test (T)",
+        "Analysis (A)",
+        "Demonstration (D)",
+        "Inspection (I)",
+        "Oracle / Assertion",
+        "Master VCRM",
+        "broken state",
+    ),
+}
+
+
+def test_stage_1_to_3_producer_references_exist_and_meet_hygiene_and_substance():
+    root = craft_root()
+    assert not (root / "skills/persistent-mode/references").exists()
+    premature_repo2_url = "https://github.com/" + "jgsystemsconsulting/jgs-se-skills"
+
+    for rel, required_tokens in PRODUCER_REFS_CONTENT.items():
+        assert rel in EXPECTED_REFERENCES, f"unexpected reference path: {rel}"
+        path = root / rel
+        assert path.is_file(), f"missing producer reference: {rel}"
+        assert check_reference_file(path) == [], f"hygiene failure in {rel}"
+        text = read_craft_text(rel)
+        assert premature_repo2_url not in text, f"premature Repo 2 URL in {rel}"
+        positions = [text.index(h) for h in REQUIRED_REF_HEADINGS]
+        assert positions == sorted(positions), f"headings out of order in {rel}"
+        for token in required_tokens:
+            assert token in text, f"{rel} missing required token {token!r}"
