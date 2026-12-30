@@ -9,6 +9,8 @@ Run `/persistent-mode` for the full 7-stage loop, `/persistent-evolve` for read-
 
 The pack carries five cross-stage rules: fail-first witness (a new check must be seen to fail once on a named broken state, or carry a stated waiver), finding triage (accept, reject or defer each finding with checkable proof, reviewed again by the next independent round), progress-based stall with its different-fix rule (track the best open counts, stall after three rounds without improvement, and fix a returning finding a different way), read-only status (a status report that writes nothing, plus a closing green, yellow or red light and a Phase 0 echo), and resume reconciliation (record edits that an interrupted stage left unrecorded, without discarding work).
 
+The 8 stage and audit skills (`persistent-elicit` through `persistent-retro` plus `persistent-evolve`) also ship 13 bundled stage craft references under `skills/<skill>/references/*.md` (used automatically as zero-error baselines when the optional companion pack `jgsystemsconsulting/jgs-se-skills` or a repo `AGENTS.md` override is not installed), while `persistent-mode` and `persistent-feedback` stay reference-free.
+
 ## Skills
 
 | Skill | Description |

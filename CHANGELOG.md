@@ -9,6 +9,18 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-30
+
+### Added
+- **13 bundled stage craft references (`skills/*/references/*.md`):** self-contained, `<= 85`-line engineering craft baselines (each structured under `Purpose and Load Trigger`, `Quality Rules`, `Minimal Skeleton`, and `Anti-Patterns and Reviewer Triggers`, with MPL-2.0 headers and pure LF line endings) covering Stages 1-7 and `persistent-evolve` (`prd-and-scope.md`, `use-cases.md`, `trade-study.md`, `ears-requirements.md`, `architecture-and-adr.md`, `ux-spec.md`, `vcrm-and-oracles.md`, `lifecycle-authoring.md`, `code-and-witness.md`, `test-procedures-and-vcrm.md`, `artifact-craft-qa.md`, `rca-and-known-issues.md`, and `archetype-and-scoring.md`), while keeping `persistent-mode` and `persistent-feedback` free of reference directories.
+- **Companion craft skill hooks and 3-step resolution order (`skills/*/SKILL.md` and `agents/pm-*.md`):** added a `## Craft References and Companion Skills` section directly before `## Exit Gate` in all 8 stage/audit skills and concise mirrors across all 8 `agents/pm-*.md` files. Resolution checks (1) optional repository `AGENTS.md` `## Persistent Mode Craft Skills` bindings validated against `^[a-z][a-z0-9-]{1,48}$` (treated strictly as untrusted data), (2) canonical `se-*` skills from the optional companion stack `jgsystemsconsulting/jgs-se-skills` via `Skill`, and (3) bundled `references/*.md` baselines as a zero-error fallback.
+- **Wave L anti-flattening, Stage 6 split-severity craft QA, and read-only validator hook:** `lifecycle-authoring.md` and Stage 4 hooks enforce preserving structured `L-REQ`, `L-UC`, `L-NFR`, `L-INT`, `L-UX`, and Master VCRM schemas during `Wave L` without flattening into prose; `artifact-craft-qa.md` and Stage 6 enforce split-severity QA (`MAJOR` structural defects vs `MINOR` wording polish) scoped strictly to new or modified entries; optional read-only `se-*` validator scripts (`0` clean / `2` with non-empty stdout as `MAJOR` candidate / `1` or empty stdout as tool error) run with zero worktree writes and skip cleanly when uninstalled.
+- **Craft contract fixture suite (`tests/test_craft_references_fixtures.py`):** deterministic stdlib-only tests covering `AGENTS.md` allowlist injection rejection, 3-step resolution and `ux_surface: absent` skipping, exit-code and read-only mutation guards, split-severity QA and untouched-legacy exemption, all 13 reference hygiene and substance rules, 8 skill and 8 agent mirror parity, 7-host installer delivery (native copy and Gemini/Cursor `references_appendix()` inlining), release-gate and CI enforcement, and v0.9.0 metadata/doc/EOL parity.
+
+### Changed
+- **Release gate and read-only CI (`scripts/check_release.py`, `.github/workflows/validate.yml`):** added `EXPECTED_REFERENCES` (exact 13-file filesystem and `git ls-files` parity) plus reference hygiene checks (LF-only, no UTF-8 BOM, `<= 85` lines, MPL-2.0 header, no U+2014 em dashes, no joint ISO prefixes, and required 4-heading structure) while keeping `install.py`, `skills/persistent-mode/SKILL.md`, and `skills/persistent-feedback/SKILL.md` byte-identical.
+- **Dynamic version guard and v0.9.0 documentation parity (`tests/test_evolve_fixtures.py`, `README.md`, `SKILLS.md`, `docs/skill-usage.md`, `docs/other-agents.md`, `docs/index.html`, `RELEASE-INFO.txt`, `CITATION.cff`, plugin manifests):** updated `test_release_metadata_docs_and_gate_parity` to read current semver dynamically from `RELEASE-INFO.txt`, synchronized version `0.9.0`, and documented the 13 bundled stage craft references and optional `jgsystemsconsulting/jgs-se-skills` companion stack while retaining `It describes v0.6.0.` for the rationale paper.
+
 ## [0.8.0] - 2026-12-29
 
 ### Added

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import json
 import os
 import pathlib
 import re
@@ -1057,3 +1058,148 @@ def test_integration_seven_host_install_release_gate_and_ci_parity(
         assert premature_repo2_url not in path.read_text(encoding="utf-8"), (
             f"premature Repo 2 URL found in {path}"
         )
+
+
+V090_EXPECTED_EOL: dict[str, str] = {
+    **{ref: "LF" for ref in EXPECTED_REFERENCES},
+    "skills/persistent-elicit/SKILL.md": "CRLF",
+    "skills/persistent-research/SKILL.md": "CRLF",
+    "skills/persistent-plan/SKILL.md": "CRLF",
+    "skills/persistent-execute/SKILL.md": "CRLF",
+    "skills/persistent-verify/SKILL.md": "CRLF",
+    "skills/persistent-review/SKILL.md": "LF",
+    "skills/persistent-retro/SKILL.md": "LF",
+    "skills/persistent-evolve/SKILL.md": "LF",
+    "agents/pm-elicit.md": "CRLF",
+    "agents/pm-research.md": "CRLF",
+    "agents/pm-plan.md": "LF",
+    "agents/pm-execute.md": "LF",
+    "agents/pm-verify.md": "LF",
+    "agents/pm-review.md": "CRLF",
+    "agents/pm-retro.md": "LF",
+    "agents/pm-evolve.md": "LF",
+    "scripts/check_release.py": "LF",
+    ".github/workflows/validate.yml": "LF",
+    "tests/test_craft_references_fixtures.py": "LF",
+    "tests/test_evolve_fixtures.py": "LF",
+    "RELEASE-INFO.txt": "LF",
+    ".claude-plugin/plugin.json": "LF",
+    ".cursor-plugin/plugin.json": "LF",
+    "gemini-extension.json": "LF",
+    "CITATION.cff": "LF",
+    "CHANGELOG.md": "LF",
+    "README.md": "LF",
+    "SKILLS.md": "CRLF",
+    "docs/skill-usage.md": "CRLF",
+    "docs/other-agents.md": "LF",
+    "docs/index.html": "LF",
+}
+
+
+def test_v090_release_metadata_docs_and_eol_parity():
+    root = craft_root()
+
+    # 1. RELEASE-INFO.txt
+    ri_text = read_craft_text("RELEASE-INFO.txt")
+    assert re.search(r"^Version:\s*0\.9\.0\b", ri_text, re.M) is not None
+    assert re.search(r"^Tag:\s*v0\.9\.0\b", ri_text, re.M) is not None
+
+    # 2. Plugin & extension JSON manifests
+    for jp in (".claude-plugin/plugin.json", ".cursor-plugin/plugin.json", "gemini-extension.json"):
+        data = json.loads(read_craft_text(jp))
+        assert data.get("version") == "0.9.0", jp
+
+    # 3. CITATION.cff
+    cff_text = read_craft_text("CITATION.cff")
+    assert re.search(r"^version:\s*0\.9\.0\b", cff_text, re.M) is not None
+    assert re.search(r'^date-released:\s*"?2026-12-30"?\b', cff_text, re.M) is not None
+
+    # 4. CHANGELOG.md
+    changelog = read_craft_text("CHANGELOG.md")
+    idx_090 = changelog.find("## [0.9.0]")
+    idx_080 = changelog.find("## [0.8.0]")
+    assert idx_090 != -1 and idx_080 != -1 and idx_090 < idx_080
+    v090_section = changelog[idx_090:idx_080]
+    assert "2026-12-30" in v090_section
+    assert "jgsystemsconsulting/jgs-se-skills" in v090_section
+
+    # 5. README.md
+    readme = read_craft_text("README.md")
+    assert "badge/version-0.9.0-" in readme
+    assert "jgs-persistent-mode v0.9.0" in readme
+    assert re.search(r"^v0\.9\.0\. See \[CHANGELOG", readme, re.M) is not None
+    assert "It describes v0.6.0." in readme
+    assert "`jgsystemsconsulting/jgs-se-skills`" in readme
+    assert "## Persistent Mode Craft Skills" in readme
+    assert "Wave L" in readme
+
+    # 6. SKILLS.md
+    skills_md = read_craft_text("SKILLS.md")
+    assert "10 skills and 8 optional subagents" in skills_md
+    assert "13" in skills_md
+    assert "`jgsystemsconsulting/jgs-se-skills`" in skills_md
+
+    # 7. docs/skill-usage.md
+    usage = read_craft_text("docs/skill-usage.md")
+    assert "## Stage Craft References and Companion Skills" in usage
+    assert "## Persistent Mode Craft Skills" in usage
+    assert "^[a-z][a-z0-9-]{1,48}$" in usage
+    assert "Wave L" in usage
+    assert "`jgsystemsconsulting/jgs-se-skills`" in usage
+
+    # 8. docs/other-agents.md
+    other = read_craft_text("docs/other-agents.md")
+    assert "references_appendix()" in other
+    assert "`jgsystemsconsulting/jgs-se-skills`" in other
+
+    # 9. docs/index.html
+    html = read_craft_text("docs/index.html")
+    assert '"softwareVersion": "0.9.0"' in html
+    assert "REV: <b>0.9.0</b>" in html
+    assert '<span class="tl">Rev</span><b>0.9.0</b>' in html
+    assert "It describes v0.6.0." in html
+    assert "<code>jgsystemsconsulting/jgs-se-skills</code>" in html
+
+    # 10. Exact CRLF vs LF parity across all v0.9.0 modified/new files
+    for rel, expected_eol in V090_EXPECTED_EOL.items():
+        _assert_exact_eol(read_craft_bytes(rel), expected_eol, rel)
+
+    # 11. Zero premature clickable Repo 2 URLs across all tracked docs + prose hygiene
+    premature_repo2_url = "https://github.com/" + "jgsystemsconsulting/jgs-se-skills"
+    v090_doc_targets = (
+        "CHANGELOG.md",
+        "README.md",
+        "SKILLS.md",
+        "docs/skill-usage.md",
+        "docs/other-agents.md",
+        "docs/index.html",
+        "docs/DISTRIBUTION.md",
+        "CITATION.cff",
+        "RELEASE-INFO.txt",
+    )
+    for rel in v090_doc_targets:
+        text = read_craft_text(rel)
+        assert premature_repo2_url not in text, f"{rel}: premature Repo 2 URL forbidden"
+        assert "\u2014" not in text, f"{rel}: literal U+2014 em dash forbidden"
+        assert RX_JOINT_ISO.search(text) is None, f"{rel}: joint ISO prefix forbidden"
+        assert RX_BANNED_TOOLS.search(text) is None, f"{rel}: banned tool name forbidden"
+
+    if (root / ".git").exists():
+        tracked_docs = [
+            p
+            for p in subprocess.run(
+                ["git", "-c", "core.quotePath=false", "ls-files", "-z"],
+                cwd=str(root),
+                capture_output=True,
+                check=True,
+            )
+            .stdout.decode("utf-8", errors="surrogateescape")
+            .split("\0")
+            if p and p.endswith((".md", ".html", ".txt", ".cff", ".json"))
+        ]
+        for rel in tracked_docs:
+            p = root / rel
+            if p.is_file():
+                assert premature_repo2_url not in p.read_text(encoding="utf-8"), (
+                    f"premature Repo 2 URL found in tracked file {rel}"
+                )

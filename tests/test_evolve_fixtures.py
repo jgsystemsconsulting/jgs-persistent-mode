@@ -2832,19 +2832,21 @@ def test_agent_mirror_seven_host_installer_and_ci_parity(tmp_path: pathlib.Path)
 def test_release_metadata_docs_and_gate_parity(tmp_path: pathlib.Path):
     root = repo_root()
 
-    # 1. RELEASE-INFO.txt
+    # 1. RELEASE-INFO.txt (read current release semver dynamically)
     ri_text = read_repo_text("RELEASE-INFO.txt")
-    assert re.search(r"^Version:\s*0\.8\.0\b", ri_text, re.M) is not None
-    assert re.search(r"^Tag:\s*v0\.8\.0\b", ri_text, re.M) is not None
+    m_ver = re.search(r"^Version:\s*(\d+\.\d+\.\d+)\b", ri_text, re.M)
+    assert m_ver is not None, "RELEASE-INFO.txt missing semver Version: line"
+    cur_ver = m_ver.group(1)
+    assert re.search(rf"^Tag:\s*v{re.escape(cur_ver)}\b", ri_text, re.M) is not None
 
     # 2-4. Plugin & extension JSON manifests
     for jp in (".claude-plugin/plugin.json", ".cursor-plugin/plugin.json", "gemini-extension.json"):
         data = json.loads(read_repo_text(jp))
-        assert data.get("version") == "0.8.0", jp
+        assert data.get("version") == cur_ver, jp
 
     # 5. CITATION.cff
     cff_text = read_repo_text("CITATION.cff")
-    assert re.search(r"^version:\s*0\.8\.0\b", cff_text, re.M) is not None
+    assert re.search(rf"^version:\s*{re.escape(cur_ver)}\b", cff_text, re.M) is not None
 
     # 6. SKILLS.md
     skills_md = read_repo_text("SKILLS.md")
@@ -2858,16 +2860,17 @@ def test_release_metadata_docs_and_gate_parity(tmp_path: pathlib.Path):
 
     # 7. README.md
     readme = read_repo_text("README.md")
-    assert "badge/version-0.8.0-" in readme
+    assert f"badge/version-{cur_ver}-" in readme
     assert "badge/skills-10-" in readme
-    assert "jgs-persistent-mode v0.8.0" in readme
-    assert re.search(r"^v0\.8\.0\. See \[CHANGELOG", readme, re.M) is not None
+    assert f"jgs-persistent-mode v{cur_ver}" in readme
+    assert re.search(rf"^v{re.escape(cur_ver)}\. See \[CHANGELOG", readme, re.M) is not None
     assert "8 optional subagents" in readme
     assert "/persistent-evolve" in readme and "/persistent-mode evolve" in readme and "/persistent-mode recursive" in readme
     assert "It describes v0.6.0." in readme
 
     # 8. CHANGELOG.md
     changelog = read_repo_text("CHANGELOG.md")
+    assert f"## [{cur_ver}]" in changelog
     idx_080 = changelog.find("## [0.8.0]")
     idx_070 = changelog.find("## [0.7.0]")
     assert idx_080 != -1 and idx_070 != -1 and idx_080 < idx_070
@@ -2885,9 +2888,9 @@ def test_release_metadata_docs_and_gate_parity(tmp_path: pathlib.Path):
 
     # 11. docs/index.html
     html = read_repo_text("docs/index.html")
-    assert '"softwareVersion": "0.8.0"' in html
-    assert "REV: <b>0.8.0</b>" in html
-    assert '<span class="tl">Rev</span><b>0.8.0</b>' in html
+    assert f'"softwareVersion": "{cur_ver}"' in html
+    assert f"REV: <b>{cur_ver}</b>" in html
+    assert f'<span class="tl">Rev</span><b>{cur_ver}</b>' in html
     assert "Ten portable SKILL.md files plus eight optional subagents" in html
     assert "optional <code>--with-agents</code> subagents" in html
     assert "stage subagents" not in html

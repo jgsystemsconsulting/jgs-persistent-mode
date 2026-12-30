@@ -4,7 +4,7 @@
 # jgs-persistent-mode
 
 [![License: MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.8.0-informational.svg)](RELEASE-INFO.txt)
+[![Version](https://img.shields.io/badge/version-0.9.0-informational.svg)](RELEASE-INFO.txt)
 [![Skills](https://img.shields.io/badge/skills-10-brightgreen.svg)](SKILLS.md)
 [![Claude Code](https://img.shields.io/badge/tested-Claude%20Code-black.svg)](.claude-plugin/plugin.json)
 [![Rationale Paper](https://img.shields.io/badge/paper-PDF-blue.svg)](docs/paper/v-lifecycle-rationale.pdf)
@@ -56,7 +56,7 @@ See [docs/other-agents.md](docs/other-agents.md) for per-agent paths, `--with-ag
 Copy this prompt into your coding agent (Claude Code, ZCode, Codex CLI, Cursor, etc.):
 
 ```text
-Install jgs-persistent-mode v0.8.0 from https://github.com/jgsystemsconsulting/jgs-persistent-mode.
+Install jgs-persistent-mode v0.9.0 from https://github.com/jgsystemsconsulting/jgs-persistent-mode.
 1. Read README.md and docs/other-agents.md first.
 2. Check that Python 3.9+ is available on PATH.
 3. Run the documented install command: python install.py --dry-run && python install.py (or --agent zcode --with-agents for ZCode).
@@ -115,6 +115,8 @@ The pack prints live `[Round R/M | Stage S/7 | ...]` progress banners, flushes `
 
 In `subagent` mode on hosts with subagent dispatch, Stage 4 uses **Path (a)** parent-orchestrated wave execution whenever `plan.md` has two or more tasks: independent tasks with disjoint `Files:` allowlists run in parallel waves (up to `[max-parallel=N]`, `1..6`, default `3`; pass `max-parallel=1` to force strictly sequential per-task subagents), dependent or file-overlapping tasks run in sequential waves, a post-wave content-digest guard blocks stray edits and collisions, and an enabled lifecycle run appends one final sequential `Wave L` Lifecycle wave after all code waves pass. Single-task plans, lifecycle-only plans, `inline` mode, and Tier 2 (non-dispatch) hosts automatically fall back to **Path (b)** single-worker sequential execution with zero wave overhead.
 
+All 8 stage and audit skills ship with 13 bundled stage craft references (`skills/*/references/*.md`, each `<= 85` lines) covering PRD scope, use cases, trade studies, EARS requirements, architecture and ADRs, conditional UX specs, VCRM and oracles, `Wave L` lifecycle authoring (anti-flattening rules that keep structured `L-*` schemas intact), code and witness discipline, verification procedures, artifact craft QA, 5-Whys RCA, and `persistent-evolve` scoring calibration. At run time, each stage resolves craft guidance in a 3-step order: (1) an optional repository `AGENTS.md` `## Persistent Mode Craft Skills` binding validated against `^[a-z][a-z0-9-]{1,48}$` (treated as untrusted data), (2) the matching `se-*` skill from the optional companion stack `jgsystemsconsulting/jgs-se-skills` when installed, or (3) the bundled `references/*.md` baseline with zero error when no companion skill is installed. Stage 4 applies `Wave L` anti-flattening when authoring `docs/lifecycle/`, and Stage 6 runs split-severity craft QA (`MAJOR` structural defects vs `MINOR` wording polish) scoped strictly to new or modified entries.
+
 Five rules keep the loop honest. The fail-first witness rule makes a new check fail once on a named broken state before a pass counts, or carry a stated waiver. The finding triage rule makes Stage 4 accept, reject or defer each finding with checkable proof, and lets the next independent review round decide the rejects. The progress-based stall rule tracks the best open counts seen so far and stops the loop after three rounds with no improvement, and its different-fix rule makes a returning finding get reproduced and then fixed another way. The read-only status rule adds a short status report that writes nothing, a closing green, yellow or red light on the final report, and a Phase 0 echo of the parsed arguments. The resume reconciliation rule logs edits that an interrupted stage left unrecorded, without discarding any work.
 
 If any shipped `persistent-*` skill blocks an outcome on a repository, run `/persistent-feedback` to draft a sanitized, consent-gated GitHub issue.
@@ -135,4 +137,4 @@ Bugs and skill gaps: use `/persistent-feedback` or open an issue via the reposit
 
 ## Version
 
-v0.8.0. See [CHANGELOG.md](CHANGELOG.md) and [RELEASE-INFO.txt](RELEASE-INFO.txt).
+v0.9.0. See [CHANGELOG.md](CHANGELOG.md) and [RELEASE-INFO.txt](RELEASE-INFO.txt).

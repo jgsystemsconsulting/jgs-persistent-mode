@@ -32,3 +32,7 @@ python install.py --agent claude --with-agents --uninstall
 ```
 
 `--agent all` installs every user-global target (`claude`, `zcode`, `openclaw`, `copilot`, `codex`, `gemini`). Request `--agent cursor` explicitly inside the project repository where you want `.cursor/rules/` created. Pass `--agents-target PATH` with `--with-agents` to override the optional subagent install directory.
+
+## Stage Craft References
+
+All five native hosts (`claude`, `zcode`, `openclaw`, `copilot`, `codex`) copy each skill's `skills/<stage>/references/*.md` directory automatically during install (13 bundled craft references across the 8 stage and audit skills; `persistent-mode` and `persistent-feedback` have none). The two transform hosts (`gemini` TOML commands and `cursor` MDC rules) inline those same references automatically via `references_appendix()` in `install.py`. The optional companion stack `jgsystemsconsulting/jgs-se-skills` works across all 7 hosts when installed, and every stage falls back cleanly to its bundled reference when uninstalled.

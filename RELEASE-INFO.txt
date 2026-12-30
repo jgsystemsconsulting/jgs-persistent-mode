@@ -1,4 +1,4 @@
 Product: jgs-persistent-mode
-Version: 0.8.0
-Built: 2026-12-29T20:00:00Z
-Tag: v0.8.0
+Version: 0.9.0
+Built: 2026-12-30T21:45:00Z
+Tag: v0.9.0
