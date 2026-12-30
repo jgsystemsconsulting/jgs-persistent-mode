@@ -453,3 +453,96 @@ def test_stage_1_to_3_producer_references_exist_and_meet_hygiene_and_substance()
         assert positions == sorted(positions), f"headings out of order in {rel}"
         for token in required_tokens:
             assert token in text, f"{rel} missing required token {token!r}"
+
+
+DOWNSTREAM_REFS_CONTENT: dict[str, tuple[str, ...]] = {
+    "skills/persistent-execute/references/lifecycle-authoring.md": (
+        "Wave L",
+        "Anti-Flattening",
+        "200",
+        "L-REQ",
+        "L-UC",
+        "L-NFR",
+        "L-INT",
+        "L-UX",
+        "Master VCRM",
+        "- | pending | -",
+    ),
+    "skills/persistent-execute/references/code-and-witness.md": (
+        "Files:",
+        "witness: FAIL observed",
+        "triage: F-n",
+        "different fix",
+        "temp",
+    ),
+    "skills/persistent-verify/references/test-procedures-and-vcrm.md": (
+        "L-TST",
+        "Method:",
+        "Preconditions",
+        "Byte-Exact Oracle",
+        "Fail-First Witness",
+        "K=3",
+        "Master VCRM",
+    ),
+    "skills/persistent-review/references/artifact-craft-qa.md": (
+        "MAJOR",
+        "MINOR",
+        "new or modified",
+        "Wave L",
+        "compound",
+        "L-NFR",
+        "L-UC",
+        "L-INT",
+        "L-UX",
+        "T/A/D/I",
+        "exit 2",
+        "trust boundary",
+    ),
+    "skills/persistent-retro/references/rca-and-known-issues.md": (
+        "5-Whys",
+        "L-KI",
+        "Revisit Trigger",
+        "L-LES",
+        "Trigger -> Rule -> Check",
+    ),
+    "skills/persistent-evolve/references/archetype-and-scoring.md": (
+        "I=",
+        "L=",
+        "C=",
+        "E=",
+        "web/mobile app",
+        "CLI",
+        "API/service",
+        "library/SDK",
+        "MCP server",
+        "skill pack",
+    ),
+}
+
+
+def test_all_13_references_present_and_downstream_closed_loop_complete():
+    root = craft_root()
+    assert not (root / "skills/persistent-mode/references").exists()
+    assert sorted((*PRODUCER_REFS_CONTENT.keys(), *DOWNSTREAM_REFS_CONTENT.keys())) == EXPECTED_REFERENCES
+    found = sorted(
+        p.relative_to(root).as_posix()
+        for p in (root / "skills").glob("*/references/*.md")
+    )
+    assert found == EXPECTED_REFERENCES
+    premature_repo2_url = "https://github.com/" + "jgsystemsconsulting/jgs-se-skills"
+
+    for rel, required_tokens in DOWNSTREAM_REFS_CONTENT.items():
+        assert rel in EXPECTED_REFERENCES, f"unexpected reference path: {rel}"
+        path = root / rel
+        assert path.is_file(), f"missing downstream reference: {rel}"
+        assert check_reference_file(path) == [], f"hygiene failure in {rel}"
+        text = read_craft_text(rel)
+        assert premature_repo2_url not in text, f"premature Repo 2 URL in {rel}"
+        positions: list[int] = []
+        for h in REQUIRED_REF_HEADINGS:
+            match = re.search(rf"^{re.escape(h)}\s*$", text, re.M)
+            assert match is not None, f"{rel} missing heading {h}"
+            positions.append(match.start())
+        assert positions == sorted(positions), f"headings out of order in {rel}"
+        for token in required_tokens:
+            assert token in text, f"{rel} missing required token {token!r}"
