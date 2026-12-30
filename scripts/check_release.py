@@ -33,6 +33,21 @@ EXPECTED_AGENTS = [
     "pm-review",
     "pm-verify",
 ]
+EXPECTED_REFERENCES = [
+    "skills/persistent-elicit/references/prd-and-scope.md",
+    "skills/persistent-elicit/references/use-cases.md",
+    "skills/persistent-evolve/references/archetype-and-scoring.md",
+    "skills/persistent-execute/references/code-and-witness.md",
+    "skills/persistent-execute/references/lifecycle-authoring.md",
+    "skills/persistent-plan/references/architecture-and-adr.md",
+    "skills/persistent-plan/references/ears-requirements.md",
+    "skills/persistent-plan/references/ux-spec.md",
+    "skills/persistent-plan/references/vcrm-and-oracles.md",
+    "skills/persistent-research/references/trade-study.md",
+    "skills/persistent-retro/references/rca-and-known-issues.md",
+    "skills/persistent-review/references/artifact-craft-qa.md",
+    "skills/persistent-verify/references/test-procedures-and-vcrm.md",
+]
 SKILLS = sorted(p.parent.name for p in pathlib.Path("skills").glob("*/SKILL.md"))
 if SKILLS != EXPECTED_SKILLS:
     fails.append(f"skill set mismatch: got {SKILLS}, expected {EXPECTED_SKILLS}")
@@ -40,6 +55,9 @@ AGENT_FILES = sorted(str(p).replace("\\", "/") for p in pathlib.Path("agents").r
 EXPECTED_AGENT_FILES = [f"agents/{a}.md" for a in EXPECTED_AGENTS]
 if AGENT_FILES != EXPECTED_AGENT_FILES:
     fails.append(f"agent set mismatch: got {AGENT_FILES}, expected {EXPECTED_AGENT_FILES}")
+REF_FILES = sorted(str(p).replace("\\", "/") for p in pathlib.Path("skills").glob("*/references/*.md"))
+if REF_FILES != EXPECTED_REFERENCES:
+    fails.append(f"reference set mismatch: got {REF_FILES}, expected {EXPECTED_REFERENCES}")
 
 REQUIRED = [
     "LICENSE", "COPYRIGHT", "NOTICE", "TRADEMARKS.md", "README.md", "CHANGELOG.md",
@@ -58,7 +76,7 @@ REQUIRED = [
     ".github/ISSUE_TEMPLATE/config.yml",
     ".github/pull_request_template.md",
     ".github/workflows/validate.yml",
-] + [f"skills/{s}/SKILL.md" for s in EXPECTED_SKILLS] + [f"agents/{a}.md" for a in EXPECTED_AGENTS]
+] + [f"skills/{s}/SKILL.md" for s in EXPECTED_SKILLS] + [f"agents/{a}.md" for a in EXPECTED_AGENTS] + EXPECTED_REFERENCES
 
 for f in REQUIRED:
     if not pathlib.Path(f).is_file():
@@ -90,6 +108,9 @@ for f in ignored_tracked:
 tracked_agents = sorted(f for f in tracked if f.startswith("agents/"))
 if tracked_agents != EXPECTED_AGENT_FILES:
     fails.append(f"tracked agent set mismatch: got {tracked_agents}, expected {EXPECTED_AGENT_FILES}")
+tracked_refs = sorted(f for f in tracked if "/references/" in f and f.startswith("skills/"))
+if tracked_refs != EXPECTED_REFERENCES:
+    fails.append(f"tracked reference set mismatch: got {tracked_refs}, expected {EXPECTED_REFERENCES}")
 
 FORBIDDEN_PARTS = {"__pycache__", ".venv", ".worktrees", ".pytest_cache", ".ruff_cache"}
 NEVER_TRACK = (
@@ -217,6 +238,7 @@ for path in [
     pathlib.Path("SECURITY.md"), pathlib.Path("SKILLS.md"), pathlib.Path("TRADEMARKS.md"),
     *sorted(pathlib.Path("docs").glob("*.md")),
     *sorted(pathlib.Path("skills").glob("*/SKILL.md")),
+    *sorted(pathlib.Path("skills").glob("*/references/*.md")),
     *sorted(pathlib.Path("agents").glob("*.md")),
 ]:
     if not path.is_file():
@@ -283,6 +305,34 @@ for a in EXPECTED_AGENTS:
     for banned in ("model:", "mcp:", "hooks:", "permissionMode:", "mcp__"):
         if banned in fm:
             fails.append(f"{md}: banned frontmatter token {banned}")
+
+RX_JOINT_ISO = re.compile(r"\b(?:ISO/IEC/IEEE|ISO/IEC|IEC/IEEE|IEEE/ISO)\b")
+REQUIRED_REF_HEADINGS = (
+    "## Purpose and Load Trigger",
+    "## Quality Rules",
+    "## Minimal Skeleton",
+    "## Anti-Patterns and Reviewer Triggers",
+)
+for ref in EXPECTED_REFERENCES:
+    md = pathlib.Path(ref)
+    if not md.is_file():
+        continue
+    raw = md.read_bytes()
+    if raw.startswith(b"\xef\xbb\xbf"):
+        fails.append(f"{md}: UTF-8 BOM forbidden")
+    if b"\r" in raw:
+        fails.append(f"{md}: CRLF forbidden (must be LF)")
+    text = raw.decode("utf-8")
+    lines = text.splitlines()
+    if len(lines) > 85:
+        fails.append(f"{md}: {len(lines)} lines exceeds 85-line cap")
+    if "\u2014" in text:
+        fails.append(f"{md}: literal U+2014 em dash forbidden")
+    if RX_JOINT_ISO.search(text):
+        fails.append(f"{md}: joint ISO prefix forbidden")
+    for heading in REQUIRED_REF_HEADINGS:
+        if re.search(rf"^{re.escape(heading)}\s*$", text, re.M) is None:
+            fails.append(f"{md}: missing required heading {heading}")
 
 # Version consistency (RR-S-11)
 ri = pathlib.Path("RELEASE-INFO.txt")

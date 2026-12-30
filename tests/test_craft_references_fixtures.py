@@ -8,9 +8,15 @@ Honors optional PM_CRAFT_ROOT for isolated temp-copy fail-first witnesses.
 """
 from __future__ import annotations
 
+import ast
+import importlib.util
 import os
 import pathlib
 import re
+import shutil
+import subprocess
+import sys
+import textwrap
 
 import pytest
 
@@ -880,3 +886,174 @@ def test_stage_skills_and_agent_mirrors_carry_craft_hooks_and_fallback_rules():
         _assert_agent_three_key_frontmatter(text, rel)
         for token in required_tokens:
             assert token in text, f"{rel}: missing required mirror token {token!r}"
+
+
+def _extract_assigned_list(source: str, var_name: str) -> list[str]:
+    tree = ast.parse(source)
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id == var_name:
+                    val = ast.literal_eval(node.value)
+                    assert isinstance(val, list) and all(isinstance(x, str) for x in val)
+                    return val
+        elif isinstance(node, ast.AnnAssign):
+            if isinstance(node.target, ast.Name) and node.target.id == var_name and node.value is not None:
+                val = ast.literal_eval(node.value)
+                assert isinstance(val, list) and all(isinstance(x, str) for x in val)
+                return val
+    raise AssertionError(f"list assignment {var_name!r} not found")
+
+
+def _extract_validate_yml_python(yml_text: str) -> str:
+    match = re.search(r"python3 -I - <<'PY'\r?\n(.*?)\r?\n[ \t]*PY(?:\r?\n|\Z)", yml_text, re.S)
+    assert match is not None, "inline python3 -I heredoc missing in .github/workflows/validate.yml"
+    return textwrap.dedent(match.group(1))
+
+
+def test_integration_seven_host_install_release_gate_and_ci_parity(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+):
+    root = craft_root()
+
+    # 1. Release gate and read-only CI enforce EXPECTED_REFERENCES and reference hygiene
+    cr_raw = read_craft_bytes("scripts/check_release.py")
+    _assert_exact_eol(cr_raw, "LF", "scripts/check_release.py")
+    cr_text = cr_raw.decode("utf-8")
+    assert "EXPECTED_REFERENCES" in cr_text
+    assert _extract_assigned_list(cr_text, "EXPECTED_REFERENCES") == EXPECTED_REFERENCES
+    assert "tracked_refs" in cr_text
+    for heading in REQUIRED_REF_HEADINGS:
+        assert heading in cr_text, f"scripts/check_release.py missing heading guard {heading}"
+
+    ci_raw = read_craft_bytes(".github/workflows/validate.yml")
+    _assert_exact_eol(ci_raw, "LF", ".github/workflows/validate.yml")
+    ci_text = ci_raw.decode("utf-8")
+    assert re.search(r"^permissions:\s*read-all\s*$", ci_text, re.M) is not None
+    assert "python3 -I - <<'PY'" in ci_text
+    assert "python install.py" not in ci_text
+    assert "python scripts/check_release.py" not in ci_text
+    ci_py = _extract_validate_yml_python(ci_text)
+    assert _extract_assigned_list(ci_py, "expected_references") == EXPECTED_REFERENCES
+    assert "tracked_refs" in ci_py
+    for heading in REQUIRED_REF_HEADINGS:
+        assert heading in ci_py, f"validate.yml missing heading guard {heading}"
+
+    if (root / ".git").exists():
+        ci_proc = subprocess.run(
+            [sys.executable, "-I", "-"],
+            input=ci_py,
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        assert ci_proc.returncode == 0, ci_proc.stdout + ci_proc.stderr
+        assert "CI gate PASS" in ci_proc.stdout
+
+    # 2. Real 7-host install.py execution in tmp_path (byte-identical installer)
+    spec = importlib.util.spec_from_file_location("pm_craft_install_under_test", root / "install.py")
+    assert spec is not None and spec.loader is not None
+    inst = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(inst)
+    monkeypatch.setattr(inst, "SKILLS_SRC", root / "skills")
+    monkeypatch.setattr(inst, "AGENTS_SRC", root / "agents")
+    monkeypatch.setattr(inst, "RELEASE_INFO", root / "RELEASE-INFO.txt")
+
+    plan_appendix = inst.references_appendix(root / "skills/persistent-plan")
+    assert inst.references_appendix(root / "skills/persistent-mode") == ""
+    plan_refs = (
+        "architecture-and-adr.md",
+        "ears-requirements.md",
+        "ux-spec.md",
+        "vcrm-and-oracles.md",
+    )
+    for ref_name in plan_refs:
+        assert f"## Appendix: references/{ref_name}" in plan_appendix
+
+    # Native hosts (5)
+    for host in ("claude", "zcode", "openclaw", "copilot", "codex"):
+        target = tmp_path / f"native-{host}"
+        assert inst.install_for_agent(host, target, force=False, dry_run=False) == 0
+        for rel in EXPECTED_REFERENCES:
+            sub = rel[len("skills/") :]
+            assert (target / sub).is_file(), f"{host}: missing reference {sub}"
+        assert not (target / "persistent-mode" / "references").exists()
+        assert not (target / "persistent-feedback" / "references").exists()
+        assert inst.install_for_agent(host, target, force=True, dry_run=False) == 0
+        for rel in EXPECTED_REFERENCES:
+            sub = rel[len("skills/") :]
+            assert (target / sub).is_file(), f"{host}: missing reference after --force: {sub}"
+        assert inst.uninstall_for_agent(host, target, dry_run=False) == 0
+        assert not (target / "persistent-plan").exists(), f"{host}: persistent-plan survived uninstall"
+        assert list(target.glob("*/SKILL.md")) == [], f"{host}: leftover skills after uninstall"
+
+    # Transform hosts (2: gemini .toml, cursor .mdc)
+    for host, ext in (("gemini", ".toml"), ("cursor", ".mdc")):
+        target = tmp_path / f"transform-{host}"
+        assert inst.install_for_agent(host, target, force=False, dry_run=False) == 0
+        plan_file = target / f"persistent-plan{ext}"
+        assert plan_file.is_file(), f"{host}: missing persistent-plan{ext}"
+        plan_raw = plan_file.read_bytes()
+        assert len(plan_raw) < 40_000, f"{host}: persistent-plan{ext} exceeded 40,000 bytes ({len(plan_raw)})"
+        plan_text = plan_raw.decode("utf-8")
+        for ref_name in plan_refs:
+            assert f"## Appendix: references/{ref_name}" in plan_text, (
+                f"{host}: persistent-plan{ext} missing appendix references/{ref_name}"
+            )
+        for rel in EXPECTED_REFERENCES:
+            parts = pathlib.PurePosixPath(rel).parts
+            skill_name, ref_name = parts[1], parts[3]
+            rendered_text = (target / f"{skill_name}{ext}").read_text(encoding="utf-8")
+            assert f"## Appendix: references/{ref_name}" in rendered_text, (
+                f"{host}: {skill_name}{ext} missing appendix references/{ref_name}"
+            )
+        mode_file = target / f"persistent-mode{ext}"
+        assert mode_file.is_file(), f"{host}: missing persistent-mode{ext}"
+        assert "## Appendix: references/" not in mode_file.read_text(encoding="utf-8")
+        assert "## Appendix: references/" not in (target / f"persistent-feedback{ext}").read_text(encoding="utf-8")
+        assert inst.install_for_agent(host, target, force=True, dry_run=False) == 0
+        assert inst.uninstall_for_agent(host, target, dry_run=False) == 0
+        assert not plan_file.exists() and not mode_file.exists()
+
+    # Optional stage subagents (8 mirrors)
+    agents_dir = tmp_path / "agents-target"
+    ins, skp, ovw, refused = inst.install_agents(agents_dir, force=False, dry_run=False, label="Integration")
+    assert (ins, skp, ovw, refused) == (8, 0, 0, False)
+    for rel in AGENT_MIRROR_SPECS:
+        agent_dst = agents_dir / pathlib.Path(rel).name
+        assert agent_dst.is_file()
+        assert "Craft references:" in agent_dst.read_text(encoding="utf-8")
+    ins2, skp2, ovw2, refused2 = inst.install_agents(agents_dir, force=True, dry_run=False, label="Integration")
+    assert (ins2, skp2, ovw2, refused2) == (8, 0, 8, False)
+    assert inst.uninstall_agents(agents_dir, dry_run=False, label="Integration") == 0
+    assert list(agents_dir.glob("*.md")) == []
+
+    # 3. Temp-copy fail-first witness (zero worktree writes)
+    witness_copy = tmp_path / "ears-witness.md"
+    shutil.copy2(root / "skills/persistent-plan/references/ears-requirements.md", witness_copy)
+    assert check_reference_file(witness_copy) == []
+    witness_copy.write_bytes(witness_copy.read_bytes() + (b"extra witness line\n" * 40))
+    assert any("line cap" in e for e in check_reference_file(witness_copy))
+
+    # 4. Zero premature clickable Repo 2 URLs across all skills, agents, and docs
+    premature_repo2_url = "https://github.com/" + "jgsystemsconsulting/jgs-se-skills"
+    doc_targets = (
+        "README.md",
+        "SKILLS.md",
+        "CHANGELOG.md",
+        "docs/skill-usage.md",
+        "docs/other-agents.md",
+        "docs/index.html",
+    )
+    url_scan_paths = [
+        *sorted((root / "skills").rglob("*.md")),
+        *sorted((root / "agents").glob("*.md")),
+        *(root / rel for rel in doc_targets),
+    ]
+    for path in url_scan_paths:
+        assert path.is_file(), f"missing URL scan target: {path}"
+        assert premature_repo2_url not in path.read_text(encoding="utf-8"), (
+            f"premature Repo 2 URL found in {path}"
+        )
