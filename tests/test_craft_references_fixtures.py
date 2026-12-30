@@ -554,6 +554,10 @@ def test_all_13_references_present_and_downstream_closed_loop_complete():
         for token in required_tokens:
             assert token in text, f"{rel} missing required token {token!r}"
 
+    assert "#l-tst-1-expired-token" in read_craft_text("skills/persistent-plan/references/vcrm-and-oracles.md")
+    assert "#l-tst-1-expired-token" in read_craft_text("skills/persistent-execute/references/lifecycle-authoring.md")
+    assert "\n## L-TST-1: Expired Token\n" in read_craft_text("skills/persistent-verify/references/test-procedures-and-vcrm.md")
+
 
 STAGE_HOOK_SPECS: dict[str, tuple[str, tuple[str, ...]]] = {
     "skills/persistent-elicit/SKILL.md": (
@@ -1012,7 +1016,11 @@ def test_integration_seven_host_install_release_gate_and_ci_parity(
             )
         mode_file = target / f"persistent-mode{ext}"
         assert mode_file.is_file(), f"{host}: missing persistent-mode{ext}"
-        assert "## Appendix: references/" not in mode_file.read_text(encoding="utf-8")
+        mode_text = mode_file.read_text(encoding="utf-8")
+        assert "## Appendix: references/" not in mode_text
+        if host == "gemini" and sys.version_info >= (3, 11):
+            import tomllib
+            assert "prompt" in tomllib.loads(plan_text) and "prompt" in tomllib.loads(mode_text)
         assert "## Appendix: references/" not in (target / f"persistent-feedback{ext}").read_text(encoding="utf-8")
         assert inst.install_for_agent(host, target, force=True, dry_run=False) == 0
         assert inst.uninstall_for_agent(host, target, dry_run=False) == 0

@@ -22,7 +22,7 @@
 
 ```markdown
 ### Test Procedure Entry (docs/lifecycle/5-verify/procedures/orders-auth.md)
-## L-TST-1: Expired Bearer Token Rejection
+## L-TST-1: Expired Token
 status: active
 source: run orders-auth, REQ-1, YYYY-MM-DD
 links: L-REQ-1, L-INT-1

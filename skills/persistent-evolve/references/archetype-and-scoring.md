@@ -10,7 +10,7 @@
 
 ## Quality Rules
 
-- **Calibrated integer scoring anchors (`score = round((I * L * C * T) / E, 2)`):**
+- **Calibrated integer scoring anchors (`score = round((I * L * C * T) / E, 2)`; `T`: `[ENHANCE]=1.20`, `[CONNECT]=1.15`, `[NEW]=1.00`):**
   - `I` (`Outcome Impact`, `1..5`): `I=1` cosmetic polish; `I=2` small ergonomic win; `I=3` meaningful workflow lift; `I=4` major workflow or reliability leap; `I=5` unlocks a blocked core outcome (rare).
   - `L` (`Leverage / Corroboration`, `1..3`): `L=1` single spot (1 lens and 1 `CAP-n`); `L=2` multi-module (2 lenses or 2 `CAP-n`s); `L=3` repo-wide multiplier (`>= 3` lenses or `>= 3` `CAP-n`s).
   - `C` (`Confidence`, `1..3`): `C=1` speculative or partial evidence with open unknowns; `C=2` grounded in code (`file:line` read on disk); `C=3` verified by code+tests/issues with bounded blast radius.
