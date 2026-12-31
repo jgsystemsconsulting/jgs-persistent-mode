@@ -66,7 +66,7 @@ REQUIRED = [
     "install.py", "install.sh", "install.ps1",
     "scripts/check_release.py",
     ".ael/kcl.mod", ".ael/system.k", ".ael/ael.pins", ".ael/.gitignore",
-    "docs/skill-usage.md", "docs/other-agents.md", "docs/DISTRIBUTION.md",
+    "docs/guide.md", "docs/skill-usage.md", "docs/other-agents.md", "docs/DISTRIBUTION.md",
     "docs/index.html",
     ".claude-plugin/marketplace.json", ".claude-plugin/plugin.json",
     ".cursor-plugin/marketplace.json", ".cursor-plugin/plugin.json",

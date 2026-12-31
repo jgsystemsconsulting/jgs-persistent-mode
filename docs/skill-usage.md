@@ -3,7 +3,7 @@
 
 # Usage Guide: jgs-persistent-mode
 
-`jgs-persistent-mode` drives non-trivial engineering work through a 7-stage full circle until an independent review round finds zero `CRITICAL` and zero `MAJOR` issues.
+`jgs-persistent-mode` drives non-trivial engineering work through a 7-stage full circle until an independent review round finds zero `CRITICAL` and zero `MAJOR` issues. For copy-paste prompt templates, flag defaults, and quick-start examples, see [docs/guide.md](guide.md).
 
 ## Prerequisites
 
