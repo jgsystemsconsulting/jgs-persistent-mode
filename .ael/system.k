@@ -39,9 +39,14 @@ ael.Requirement("capability_evolution") {
     statement = "The opt-in persistent-evolve sibling skill performs a multi-lens capability improvement audit: building a CAP-n capability inventory, running 5 read-only parallel lenses (outcome, depth, leverage, experience, enabler) plus an adversarial challenger and opt-in bounded --with-market research (OFF by default), ranking proposals with the [ENHANCE]/[CONNECT]/[NEW] elevate-first rubric across 4 priority tiers, writing a planning report and persistent backlog under .persistent-mode/evolve/ (plus guarded --out), enforcing a hard human approval gate before batch-approved recursive inner persistent-mode execution and re-audit, wiring a thin <= 5-line pre-Phase-0 dispatch hook in persistent-mode/SKILL.md, and respecting read-only docs/lifecycle/ caps and BMAD write-boundary and bmad_prereq interoperability."
 }
 
+ael.Requirement("stage_craft_references") {
+    title = "Stage-owned engineering craft references and companion skill hooks"
+    statement = "The 8 stage and audit skills ship 13 compact (<= 85-line) bundled engineering craft references under skills/<stage>/references/*.md (zero files under skills/persistent-mode/references/) paired with uniform Craft References and Companion Skills hooks and 8 pm-* agent mirrors enforcing a 3-step resolution order (data-only repo AGENTS.md binding allowlisted by ^[a-z][a-z0-9-]{1,48}$ -> installed jgs-se-skills se-* canonical skill -> bundled references/ fallback), conditional ux_surface loading, Wave L anti-flattening lossless transcription, Stage 6 split-severity (MAJOR/MINOR) craft QA scoped to new or modified entries, an optional read-only 0/2/1 companion validator script contract, and plain code-span pre-publication naming of jgsystemsconsulting/jgs-se-skills inside the fixed 10-skill / 8-agent pack surface."
+}
+
 ael.Requirement("release_parity") {
     title = "Release hygiene and version parity"
-    statement = "The release gate enforces exact 10-skill and 8-agent sets, copyright and SPDX headers, secret and local-path hygiene, zero U+2014 in skills, and identical semver across RELEASE-INFO.txt, manifests, CHANGELOG.md, CITATION.cff, README.md, and docs/index.html."
+    statement = "The release gate enforces exact 10-skill, 8-agent, and 13-reference sets, copyright and SPDX headers, secret and local-path hygiene, zero U+2014 in skills and references, and identical semver across RELEASE-INFO.txt, manifests, CHANGELOG.md, CITATION.cff, README.md, and docs/index.html."
 }
 
 # --- Intent: Constraints ---
@@ -173,6 +178,19 @@ ael.Decision("isolated_evolve_skill") {
     }
 }
 
+ael.Decision("stage_owned_craft_and_companion_hooks") {
+    title = "Stage-owned bundled craft references with tiered companion hooks and byte-identical installer"
+    statement = "Engineering craft baselines live as 13 compact (<= 85-line) files under skills/<stage>/references/*.md owned by the 8 stage and audit skills, paired with 3-step companion skill hooks targeting optional sibling repo jgsystemsconsulting/jgs-se-skills (8 canonical se-* slots), leaving install.py, skills/persistent-mode/SKILL.md (< 75 KiB), and the exact 10-skill / 8-agent surface unchanged."
+    rationale = "Reuses install.py native copytree and references_appendix() transforms with zero installer changes, keeps standalone stage skills self-contained across flat and nested host layouts, prevents host skill-catalog eviction, and closes the Stage 1-3 -> Wave L -> Stage 6 quality loop without hard external dependencies."
+    motivated_by = [ref.requirement("stage_craft_references"), ref.constraint("exact_pack_surface")]
+    governs = [ref.component("skills_pack"), ref.component("stage_agents"), ref.component("release_gate")]
+    rejected_alternatives = {
+        centralized_orchestrator_references = "Breaks standalone stage skills across flat/nested host layouts and inflates persistent-mode Gemini/Cursor transforms."
+        new_top_level_doc_skills = "Expands the published 10-skill / 8-agent surface, crowds host skill budgets, and multiplies 7-host manifest maintenance."
+        hard_external_skill_dependency = "Breaks public portability when users install jgs-persistent-mode without jgs-se-skills."
+    }
+}
+
 ael.Assumption("git_cli_available") {
     title = "Git CLI and repository root context"
     statement = "scripts/check_release.py and scripts/sync_version.py run from the repository root, and check_release.py requires git on PATH to inspect tracked files, modes, commit messages, and tags."
@@ -218,14 +236,14 @@ ael.Component("version_sync") {
 
 ael.Component("skills_pack") {
     title = "Persistent-mode skills pack"
-    statement = "The 10 markdown skills under skills/*/SKILL.md defining the 7-stage elicit-to-retro loop, V-model traceability, cross-stage safety rules, default-on hybrid lifecycle master documents, wave-based parallel Stage 4 execution, BMAD repository interoperability, and opt-in capability evolution via persistent-evolve."
-    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules"), ref.requirement("lifecycle_master_docs"), ref.requirement("wave_parallel_execute"), ref.requirement("bmad_interoperability"), ref.requirement("capability_evolution")]
+    statement = "The 10 markdown skills under skills/*/SKILL.md plus 13 stage-owned bundled craft references under skills/*/references/*.md defining the 7-stage elicit-to-retro loop, V-model traceability, cross-stage safety rules, default-on hybrid lifecycle master documents, wave-based parallel Stage 4 execution, BMAD repository interoperability, opt-in capability evolution via persistent-evolve, and tiered companion craft hooks."
+    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules"), ref.requirement("lifecycle_master_docs"), ref.requirement("wave_parallel_execute"), ref.requirement("bmad_interoperability"), ref.requirement("capability_evolution"), ref.requirement("stage_craft_references")]
 }
 
 ael.Component("stage_agents") {
     title = "Stage subagent mirrors"
-    statement = "The 8 optional subagent definitions under agents/pm-*.md (7 stage subagents plus pm-evolve) mirroring the persistent-mode stages and opt-in capability evolution for Claude Code and ZCode."
-    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules"), ref.requirement("lifecycle_master_docs"), ref.requirement("wave_parallel_execute"), ref.requirement("bmad_interoperability"), ref.requirement("capability_evolution")]
+    statement = "The 8 optional subagent definitions under agents/pm-*.md (7 stage subagents plus pm-evolve) mirroring the persistent-mode stages, companion craft hooks, and opt-in capability evolution for Claude Code and ZCode."
+    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules"), ref.requirement("lifecycle_master_docs"), ref.requirement("wave_parallel_execute"), ref.requirement("bmad_interoperability"), ref.requirement("capability_evolution"), ref.requirement("stage_craft_references")]
 }
 
 # --- Behavior: Operations ---
