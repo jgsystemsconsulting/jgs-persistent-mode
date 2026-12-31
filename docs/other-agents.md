@@ -3,7 +3,7 @@
 
 # Installing for Other Agents
 
-`install.py` ships all 10 skills (including `persistent-evolve`) in native `agentskills.io` `SKILL.md` format for agents that read `SKILL.md` directly, and renders self-contained command or rule files for agents that use another format. It also supports installing 8 optional subagents (`pm-elicit` through `pm-retro` plus `pm-evolve`) for Claude Code and ZCode via `--with-agents` (preserving existing ZCode frontmatter pins on `--force` overwrite).
+`install.py` ships all 11 skills (including `persistent-evolve` and `persistent-setup`) in native `agentskills.io` `SKILL.md` format for agents that read `SKILL.md` directly, and renders self-contained command or rule files for agents that use another format. It also supports installing 8 optional subagents (`pm-elicit` through `pm-retro` plus `pm-evolve`) for Claude Code and ZCode via `--with-agents` (preserving existing ZCode frontmatter pins on `--force` overwrite).
 
 ## Supported Targets
 
@@ -35,4 +35,4 @@ python install.py --agent claude --with-agents --uninstall
 
 ## Stage Craft References
 
-All five native hosts (`claude`, `zcode`, `openclaw`, `copilot`, `codex`) copy each skill's `skills/<stage>/references/*.md` directory automatically during install (13 bundled craft references across the 8 stage and audit skills; `persistent-mode` and `persistent-feedback` have none). The two transform hosts (`gemini` TOML commands and `cursor` MDC rules) inline those same references automatically via `references_appendix()` in `install.py`. The optional companion stack `jgsystemsconsulting/jgs-se-skills` works across all 7 hosts when installed, and every stage falls back cleanly to its bundled reference when uninstalled.
+All five native hosts (`claude`, `zcode`, `openclaw`, `copilot`, `codex`) copy each skill's `skills/<stage>/references/*.md` directory automatically during install (13 bundled craft references across the 8 stage and audit skills; `persistent-mode`, `persistent-feedback`, and `persistent-setup` have none). The two transform hosts (`gemini` TOML commands and `cursor` MDC rules) inline those same references automatically via `references_appendix()` in `install.py`. The optional companion stack `jgsystemsconsulting/jgs-se-skills` works across all 7 hosts when installed, and every stage falls back cleanly to its bundled reference when uninstalled.

@@ -5,7 +5,7 @@
 
 [![License: MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-0.9.0-informational.svg)](RELEASE-INFO.txt)
-[![Skills](https://img.shields.io/badge/skills-10-brightgreen.svg)](SKILLS.md)
+[![Skills](https://img.shields.io/badge/skills-11-brightgreen.svg)](SKILLS.md)
 [![Claude Code](https://img.shields.io/badge/tested-Claude%20Code-black.svg)](.claude-plugin/plugin.json)
 [![Rationale Paper](https://img.shields.io/badge/paper-PDF-blue.svg)](docs/paper/v-lifecycle-rationale.pdf)
 
@@ -105,7 +105,7 @@ To audit any repository for capability improvements without modifying product co
 /persistent-mode recursive
 ```
 
-For fill-in-the-blank prompt templates, every flag and default, and interactive gate replies, see [docs/guide.md](docs/guide.md).
+For fill-in-the-blank prompt templates, every flag and default, and interactive gate replies, see [docs/guide.md](docs/guide.md). For interactive setup in chat, run bare `/persistent-mode`, `/persistent-mode setup`, or `/persistent-setup` to walk through mode, flags, and an optional structured brief before launching or copying the command.
 
 Report-only audits build a grounded `CAP-n` inventory, run five read-only specialist lenses (`outcome`, `depth`, `leverage`, `experience`, `enabler`) plus an adversarial `challenger` pass, score `[ENHANCE]`, `[CONNECT]`, and `[NEW]` proposals with an elevate-first formula, and persist `.persistent-mode/evolve/<slug>/` (`state.md`, `report.md`, dated archive, `backlog.md`). Recursive mode pauses at a hard human approval gate for exact `EVO-n` IDs, runs inner `/persistent-mode` sequentially in dependency-wave order, halts cleanly on `BLOCKED` or user stop, and requires explicit confirmation before starting any follow-up re-audit round.
 

@@ -21,6 +21,7 @@ EXPECTED_SKILLS = [
     "persistent-research",
     "persistent-retro",
     "persistent-review",
+    "persistent-setup",
     "persistent-verify",
 ]
 EXPECTED_AGENTS = [

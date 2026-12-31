@@ -59,6 +59,7 @@ KIT_SKILLS = [
     "persistent-retro",
     "persistent-feedback",
     "persistent-evolve",
+    "persistent-setup",
 ]
 KIT_AGENTS = [
     "pm-elicit",

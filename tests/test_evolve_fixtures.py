@@ -70,6 +70,7 @@ EXPECTED_SKILLS_V080 = [
     "persistent-research",
     "persistent-retro",
     "persistent-review",
+    "persistent-setup",
     "persistent-verify",
 ]
 EXPECTED_AGENTS_V080 = [
@@ -2689,7 +2690,7 @@ def test_agent_mirror_seven_host_installer_and_ci_parity(tmp_path: pathlib.Path)
     ):
         assert tok in body, tok
 
-    # 2. Load install.py from repo_root() and verify 10 skills / 8 agents + real 7-host install & uninstall
+    # 2. Load install.py from repo_root() and verify 11 skills / 8 agents + real 7-host install & uninstall
     spec = importlib.util.spec_from_file_location("pm_install_under_test", root / "install.py")
     assert spec is not None and spec.loader is not None
     install_mod = importlib.util.module_from_spec(spec)
@@ -2791,7 +2792,7 @@ def test_agent_mirror_seven_host_installer_and_ci_parity(tmp_path: pathlib.Path)
         check=False,
     )
     assert run_ins.returncode == 0, run_ins.stdout + run_ins.stderr
-    assert len(list(cli_skills.glob("*/SKILL.md"))) == 10
+    assert len(list(cli_skills.glob("*/SKILL.md"))) == 11
     assert len(list(cli_agents.glob("*.md"))) == 8
 
     run_un = subprocess.run(
@@ -2815,7 +2816,7 @@ def test_agent_mirror_seven_host_installer_and_ci_parity(tmp_path: pathlib.Path)
     assert list(cli_skills.glob("*/SKILL.md")) == []
     assert list(cli_agents.glob("*.md")) == []
 
-    # 3. Alphabetical 10-skill / 8-agent parity across scripts/check_release.py & validate.yml
+    # 3. Alphabetical 11-skill / 8-agent parity across scripts/check_release.py & validate.yml
     check_rel_text = read_repo_text("scripts/check_release.py")
     assert extract_assigned_list(check_rel_text, "EXPECTED_SKILLS") == EXPECTED_SKILLS_V080
     assert extract_assigned_list(check_rel_text, "EXPECTED_AGENTS") == EXPECTED_AGENTS_V080
@@ -2850,7 +2851,7 @@ def test_release_metadata_docs_and_gate_parity(tmp_path: pathlib.Path):
 
     # 6. SKILLS.md
     skills_md = read_repo_text("SKILLS.md")
-    assert "10 skills and 8 optional subagents" in skills_md
+    assert "11 skills and 8 optional subagents" in skills_md
     assert "## Optional Subagents (`--with-agents`)" in skills_md
     assert "Optional Stage Subagents" not in skills_md
     for s in EXPECTED_SKILLS_V080:
@@ -2861,7 +2862,7 @@ def test_release_metadata_docs_and_gate_parity(tmp_path: pathlib.Path):
     # 7. README.md
     readme = read_repo_text("README.md")
     assert f"badge/version-{cur_ver}-" in readme
-    assert "badge/skills-10-" in readme
+    assert "badge/skills-11-" in readme
     assert f"jgs-persistent-mode v{cur_ver}" in readme
     assert re.search(rf"^v{re.escape(cur_ver)}\. See \[CHANGELOG", readme, re.M) is not None
     assert "8 optional subagents" in readme
@@ -2883,7 +2884,7 @@ def test_release_metadata_docs_and_gate_parity(tmp_path: pathlib.Path):
 
     # 10. docs/other-agents.md
     other = read_repo_text("docs/other-agents.md")
-    for tok in ("10 skills", "8 optional subagents", "persistent-evolve", "pm-evolve"):
+    for tok in ("11 skills", "8 optional subagents", "persistent-evolve", "pm-evolve"):
         assert tok in other, tok
 
     # 11. docs/index.html
@@ -2891,7 +2892,7 @@ def test_release_metadata_docs_and_gate_parity(tmp_path: pathlib.Path):
     assert f'"softwareVersion": "{cur_ver}"' in html
     assert f"REV: <b>{cur_ver}</b>" in html
     assert f'<span class="tl">Rev</span><b>{cur_ver}</b>' in html
-    assert "Ten portable SKILL.md files plus eight optional subagents" in html
+    assert "Eleven portable SKILL.md files plus eight optional subagents" in html
     assert "optional <code>--with-agents</code> subagents" in html
     assert "stage subagents" not in html
     assert '<span class="num">10</span><h3>persistent-evolve</h3>' in html

@@ -1143,7 +1143,7 @@ def test_v090_release_metadata_docs_and_eol_parity():
 
     # 6. SKILLS.md
     skills_md = read_craft_text("SKILLS.md")
-    assert "10 skills and 8 optional subagents" in skills_md
+    assert "11 skills and 8 optional subagents" in skills_md
     assert "13" in skills_md
     assert "`jgsystemsconsulting/jgs-se-skills`" in skills_md
 

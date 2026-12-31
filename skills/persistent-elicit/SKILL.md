@@ -31,6 +31,7 @@ Use as Stage 1 of `persistent-mode`, or standalone when clarifying an ambiguous 
 2. **Extract scope and gaps:**
    - Identify target files/repositories, explicit requirements, constraints (security, compatibility, licence, location), and non-goals.
    - Check whether codebase inspection alone can resolve an unknown; never ask the user what a file read or test can answer.
+   - When the prompt already includes a structured brief (`Goal`, `Scope`, `Acceptance criteria`, `Constraints and non-goals`, `Checks`, from `persistent-setup` or `docs/guide.md`), map those fields directly into `elicit.md` and ask follow-up questions only for genuine remaining ambiguities instead of re-asking answered fields.
 3. **Clarify only true user-owned decisions:** if product semantics, scope boundaries, or trade-offs remain ambiguous on Round 1 (or an `elicit_gap` reopened scope), ask concise multi-choice questions (with a recommended default first) and wait for the answer before proceeding. Subagent without `AskUserQuestion`: write `## Open Questions` into `elicit.md` (one row per question: question, 2-4 options with `(Recommended)` first), return, let parent ask user and re-dispatch or patch `## Resolved Decisions` before Stage 2.
 4. **Write `elicit.md`:**
    - `## Goal`: one-sentence objective.

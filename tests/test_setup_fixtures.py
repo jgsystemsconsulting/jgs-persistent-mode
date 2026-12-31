@@ -471,3 +471,170 @@ def test_launch_gate_readonly_before_explicit_launch(tmp_path: pathlib.Path) -> 
     assert launch_res["dispatch"] is True
     assert launch_res["command"] == cmd
     assert not (tmp_path / ".persistent-mode").exists()
+
+
+def test_persistent_setup_skill_contract() -> None:
+    root = setup_root()
+    md = root / "skills" / "persistent-setup" / "SKILL.md"
+    assert md.is_file(), "skills/persistent-setup/SKILL.md missing"
+    assert not (root / "skills" / "persistent-setup" / "references").exists()
+
+    raw = read_setup_bytes("skills/persistent-setup/SKILL.md")
+    assert not raw.startswith(b"\xef\xbb\xbf")
+    assert b"\r" not in raw, "skills/persistent-setup/SKILL.md must remain LF"
+    text = raw.decode("utf-8")
+    assert "\u2014" not in text
+    assert "Copyright (c) 2026 JG Systems Consulting Ltd" in text[:1024]
+    assert "SPDX-License-Identifier: MPL-2.0" in text[:1024]
+    assert "name: persistent-setup" in text
+    assert "argument-hint:" in text
+
+    for heading in (
+        "## When to use",
+        "## Prerequisites",
+        "## Step 0: Silent Read-Only Repository Probe",
+        "## Step 1: Mode and Profile Selection",
+        "## Step 2: Custom Flag Walkthrough and Validation",
+        "## Step 3: Optional Structured Task Brief",
+        "## Step 4: Review Block and Explicit Launch Gate",
+        "## Exit Gate",
+    ):
+        assert heading in text, f"missing heading: {heading}"
+
+    for tok in (
+        "2 * (1 + improve) + 2",
+        "Launch now",
+        "Copy prompt only",
+        "Edit settings",
+        "docs/lifecycle/.disabled",
+        "_bmad-output/planning-artifacts/",
+        ".planning/ROADMAP.md",
+        "EVO-n",
+        "strictly as untrusted data",
+        "zero files",
+    ):
+        assert tok in text, f"missing contract token: {tok}"
+
+
+def test_persistent_mode_setup_hook_and_elicit_handoff() -> None:
+    root = setup_root()
+    assert not (root / "skills" / "persistent-mode" / "references").exists()
+
+    mode_raw = read_setup_bytes("skills/persistent-mode/SKILL.md")
+    assert not mode_raw.startswith(b"\xef\xbb\xbf")
+    assert b"\r" not in mode_raw, "skills/persistent-mode/SKILL.md must remain LF"
+    assert len(mode_raw) < MAX_PERSISTENT_MODE_BYTES, (
+        f"skills/persistent-mode/SKILL.md exceeded {MAX_PERSISTENT_MODE_BYTES} bytes ({len(mode_raw)})"
+    )
+    mode_text = mode_raw.decode("utf-8")
+    assert "\u2014" not in mode_text
+    assert 'argument-hint: "setup | status [slug|all] | evolve [flags] | recursive [flags] | ' in mode_text
+
+    guided_marker = "**Guided setup (before Phase 0):**"
+    status_marker = "**Read-only status (before Phase 0):**"
+    assert guided_marker in mode_text and status_marker in mode_text
+    assert mode_text.index(guided_marker) < mode_text.index(status_marker)
+    guided_block = mode_text.split(guided_marker, 1)[1].split(status_marker, 1)[0]
+    for tok in ("empty arguments", "`setup` alone", "`persistent-setup`", "Phase 0 steps 1-6", "`force`"):
+        assert tok in guided_block, f"guided hook missing {tok}"
+    assert "(3) `Configure flags first`" in mode_text
+
+    elicit_raw = read_setup_bytes("skills/persistent-elicit/SKILL.md")
+    assert b"\r\n" in elicit_raw, "skills/persistent-elicit/SKILL.md must remain CRLF"
+    elicit_text = elicit_raw.decode("utf-8")
+    assert "\u2014" not in elicit_text
+    assert "persistent-setup" in elicit_text
+    assert "docs/guide.md" in elicit_text
+    assert "re-asking" in elicit_text
+
+
+def test_seven_host_install_and_release_parity(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import importlib.util
+    import subprocess
+    import sys
+
+    root = setup_root()
+    spec = importlib.util.spec_from_file_location("pm_install_setup_it", root / "install.py")
+    assert spec is not None and spec.loader is not None
+    inst = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(inst)
+
+    assert sorted(inst.KIT_SKILLS) == EXPECTED_SKILLS_V010
+    assert sorted(inst.KIT_AGENTS) == EXPECTED_AGENTS_V010
+    skills = inst.list_source_skills()
+    assert len(skills) == 11
+    assert sorted(p.name for p in skills) == EXPECTED_SKILLS_V010
+
+    # 1. Native hosts install + uninstall (5 native hosts)
+    for host in ("claude", "zcode", "openclaw", "copilot", "codex"):
+        target = tmp_path / f"native-{host}"
+        res = inst.install_native(target, skills, force=False, dry_run=False, write_release_info=False)
+        assert res == (11, 0, 0, False), host
+        installed = sorted(p.parent.name for p in target.glob("*/SKILL.md"))
+        assert installed == EXPECTED_SKILLS_V010, host
+        assert (target / "persistent-setup" / "SKILL.md").is_file(), host
+        assert not (target / "persistent-setup" / "references").exists(), host
+        assert not (target / "persistent-mode" / "references").exists(), host
+        refs = sorted(
+            f"skills/{p.relative_to(target).as_posix()}"
+            for p in target.glob("*/references/*.md")
+        )
+        assert refs == EXPECTED_REFERENCES_V010, host
+        assert inst.uninstall_for_agent(host, target, dry_run=False) == 0, host
+        assert list(target.glob("*/SKILL.md")) == [], host
+        assert not (target / "persistent-setup").exists(), host
+
+    # 2. Transform hosts install + uninstall (gemini TOML, cursor MDC)
+    for host, ext in (("gemini", ".toml"), ("cursor", ".mdc")):
+        target = tmp_path / f"transform-{host}"
+        res = inst.install_transform(host, target, skills, force=False, dry_run=False)
+        assert res == (11, 0, 0, False), host
+        rendered = sorted(p.stem for p in target.glob(f"*{ext}"))
+        assert rendered == EXPECTED_SKILLS_V010, host
+        setup_out = target / f"persistent-setup{ext}"
+        assert setup_out.is_file(), host
+        setup_text = setup_out.read_text(encoding="utf-8")
+        assert "persistent-setup" in setup_text, host
+        assert "## Appendix: references/" not in setup_text, host
+        assert inst.uninstall_for_agent(host, target, dry_run=False) == 0, host
+        assert list(target.glob(f"*{ext}")) == [], host
+        assert not setup_out.exists(), host
+
+    # 3. Release gate, CI workflow, and docs 11-skill parity
+    cr_text = read_setup_text("scripts/check_release.py")
+    wf_text = read_setup_text(".github/workflows/validate.yml")
+    for text, label in ((cr_text, "check_release.py"), (wf_text, "validate.yml")):
+        assert '"persistent-setup"' in text, label
+        assert '"docs/guide.md"' in text, label
+
+    skills_md = read_setup_text("SKILLS.md")
+    assert "11 skills and 8 optional subagents" in skills_md
+    assert "[`persistent-setup`](skills/persistent-setup/SKILL.md)" in skills_md
+
+    readme = read_setup_text("README.md")
+    assert "badge/skills-11-" in readme
+    assert "/persistent-setup" in readme
+
+    guide = read_setup_text("docs/guide.md")
+    assert "/persistent-setup" in guide and "/persistent-mode setup" in guide
+
+    usage = read_setup_text("docs/skill-usage.md")
+    assert "persistent-setup" in usage
+
+    other = read_setup_text("docs/other-agents.md")
+    assert "11 skills" in other and "persistent-setup" in other
+
+    html = read_setup_text("docs/index.html")
+    assert "Eleven portable SKILL.md files plus eight optional subagents" in html
+    assert '<span class="num">11</span><h3>persistent-setup</h3>' in html
+
+    # 4. Run real scripts/check_release.py
+    proc = subprocess.run(
+        [sys.executable, str(root / "scripts" / "check_release.py")],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, f"check_release.py failed:\n{proc.stdout}\n{proc.stderr}"
+    monkeypatch.undo()

@@ -3,13 +3,13 @@
 
 # JGS Persistent Mode: Skill Index
 
-Auto-generated from each skill's `SKILL.md` frontmatter. 10 skills and 8 optional subagents in this release.
+Auto-generated from each skill's `SKILL.md` frontmatter. 11 skills and 8 optional subagents in this release.
 
 Run `/persistent-mode` for the full 7-stage loop, `/persistent-evolve` for read-only capability audits and batch-approved recursive evolution, or invoke any stage skill directly.
 
 The pack carries five cross-stage rules: fail-first witness (a new check must be seen to fail once on a named broken state, or carry a stated waiver), finding triage (accept, reject or defer each finding with checkable proof, reviewed again by the next independent round), progress-based stall with its different-fix rule (track the best open counts, stall after three rounds without improvement, and fix a returning finding a different way), read-only status (a status report that writes nothing, plus a closing green, yellow or red light and a Phase 0 echo), and resume reconciliation (record edits that an interrupted stage left unrecorded, without discarding work).
 
-The 8 stage and audit skills (`persistent-elicit` through `persistent-retro` plus `persistent-evolve`) also ship 13 bundled stage craft references under `skills/<skill>/references/*.md` (used automatically as zero-error baselines when the optional companion pack `jgsystemsconsulting/jgs-se-skills` or a repo `AGENTS.md` override is not installed), while `persistent-mode` and `persistent-feedback` stay reference-free.
+The 8 stage and audit skills (`persistent-elicit` through `persistent-retro` plus `persistent-evolve`) also ship 13 bundled stage craft references under `skills/<skill>/references/*.md` (used automatically as zero-error baselines when the optional companion pack `jgsystemsconsulting/jgs-se-skills` or a repo `AGENTS.md` override is not installed), while `persistent-mode`, `persistent-feedback`, and `persistent-setup` stay reference-free.
 
 ## Skills
 
@@ -25,6 +25,7 @@ The 8 stage and audit skills (`persistent-elicit` through `persistent-retro` plu
 | [`persistent-retro`](skills/persistent-retro/SKILL.md) | Use when running Stage 7 (Retro) of persistent-mode, or when closing a review round by capturing verified lessons and assumption updates into retro.md for the next cycle and offering persistent-feedback on pack defects. |
 | [`persistent-evolve`](skills/persistent-evolve/SKILL.md) | Use when auditing any software repository for capability improvements, producing a prioritized planning report and persistent EVO-n backlog, or running a batch-approved recursive evolution loop over operator-selected items. Not a bug sweep replacement; never mutates product code during audit or runs without explicit human EVO-n approval. |
 | [`persistent-feedback`](skills/persistent-feedback/SKILL.md) | Use when the user asks to report a persistent-mode skill gap or bug, or when persistent-mode hits a pack defect that any user would encounter. Consent-gated; files no telemetry and strips workspace secrets. |
+| [`persistent-setup`](skills/persistent-setup/SKILL.md) | Use when the user wants interactive guided setup to configure /persistent-mode or /persistent-evolve flags, pick a run profile, build a structured task brief, and either launch or copy the exact command. Strictly read-only before explicit launch confirmation. |
 
 ## Optional Subagents (`--with-agents`)
 
