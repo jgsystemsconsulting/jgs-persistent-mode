@@ -6,7 +6,7 @@ import ael.ref
 
 ael.Requirement("multi_agent_install") {
     title = "Multi-agent skill and agent installation"
-    statement = "The installer copies the 10-skill pack and optional 8 subagents (7 stage subagents plus pm-evolve) into supported native and transform agent hosts, and uninstalls only files owned by this pack."
+    statement = "The installer copies the 11-skill pack and optional 8 subagents (7 stage subagents plus pm-evolve) into supported native and transform agent hosts, and uninstalls only files owned by this pack."
 }
 
 ael.Requirement("v_model_traceability") {
@@ -44,16 +44,21 @@ ael.Requirement("stage_craft_references") {
     statement = "The 8 stage and audit skills ship 13 compact (<= 85-line) bundled engineering craft references under skills/<stage>/references/*.md (zero files under skills/persistent-mode/references/) paired with uniform Craft References and Companion Skills hooks and 8 pm-* agent mirrors enforcing a 3-step resolution order (data-only repo AGENTS.md binding allowlisted by ^[a-z][a-z0-9-]{1,48}$ -> installed jgs-se-skills se-* canonical skill -> bundled references/ fallback), conditional ux_surface loading, Wave L anti-flattening lossless transcription, Stage 6 split-severity (MAJOR/MINOR) craft QA scoped to new or modified entries, an optional read-only 0/2/1 companion validator script contract, and plain code-span pre-publication naming of jgsystemsconsulting/jgs-se-skills inside the fixed 10-skill / 8-agent pack surface."
 }
 
+ael.Requirement("guided_prompt_setup") {
+    title = "Interactive read-only guided setup and prompt builder"
+    statement = "The isolated 11th sibling skill persistent-setup (with zero bundled references/ and no pm-setup agent mirror) guides operators through run mode, profiles, custom flags, and an optional structured task brief via a strictly read-only pre-launch repository probe and explicit Launch now / Copy prompt only gate, wired from skills/persistent-mode/SKILL.md (kept strictly < 76,800 bytes) via a thin pre-Phase-0 setup/empty-args dispatch hook plus Phase 0 bare-task option (3), enforcing automatic max-rounds headroom (2*(1+improve)+2), safe token ordering, and persistent-evolve --out protected-boundary validation, and handing pre-seeded briefs directly into Stage 1 (persistent-elicit) without re-asking answered fields."
+}
+
 ael.Requirement("release_parity") {
     title = "Release hygiene and version parity"
-    statement = "The release gate enforces exact 10-skill, 8-agent, and 13-reference sets, copyright and SPDX headers, secret and local-path hygiene, zero U+2014 in skills and references, and identical semver across RELEASE-INFO.txt, manifests, CHANGELOG.md, CITATION.cff, README.md, and docs/index.html."
+    statement = "The release gate enforces exact 11-skill, 8-agent, and 13-reference sets, copyright and SPDX headers, secret and local-path hygiene, zero U+2014 in skills and references, and identical semver across RELEASE-INFO.txt, manifests, CHANGELOG.md, CITATION.cff, README.md, and docs/index.html."
 }
 
 # --- Intent: Constraints ---
 
 ael.Constraint("exact_pack_surface") {
-    title = "Fixed 10-skill and 8-agent surface"
-    statement = "v0.8.0 intentionally extends the pack by one isolated sibling skill (persistent-evolve) and one optional agent (pm-evolve) to keep persistent-mode lean; changes must keep the exact 10 skills and 8 subagents without adding unapproved skills, agents, or separate traceability generator tools."
+    title = "Fixed 11-skill and 8-agent surface"
+    statement = "The pack intentionally extends the v0.8.0 surface (which added persistent-evolve and pm-evolve) by one isolated interactive sibling skill (persistent-setup, with zero bundled references and no pm-setup agent) to keep persistent-mode lean; changes must keep the exact 11 skills, 8 subagents, and 13 bundled craft references without adding unapproved skills, agents, or separate traceability generator tools."
     category = "compatibility"
     scope = [ref.component("skills_pack"), ref.component("stage_agents"), ref.component("release_gate")]
 }
@@ -191,6 +196,18 @@ ael.Decision("stage_owned_craft_and_companion_hooks") {
     }
 }
 
+ael.Decision("isolated_setup_skill") {
+    title = "Isolate persistent-setup as an 11th sibling skill with no references or pm-setup agent"
+    statement = "Guided prompt setup lives in the isolated sibling skill persistent-setup (zero references/ files, no pm-setup agent mirror) invoked directly or via a thin pre-Phase-0 setup/empty-args hook and bare-task option (3) in persistent-mode/SKILL.md, keeping persistent-mode strictly under 76,800 bytes and keeping the 8-agent and 13-reference surfaces unchanged."
+    rationale = "Preserves persistent-mode context budget on normal runs, requires no subagent mirror because setup runs interactively in the parent host session, and enforces read-only pre-launch validation before Phase 0 creates any .persistent-mode/ state."
+    motivated_by = [ref.requirement("guided_prompt_setup"), ref.constraint("exact_pack_surface")]
+    governs = [ref.component("skills_pack"), ref.component("installer"), ref.component("release_gate")]
+    rejected_alternatives = {
+        inline_wizard_in_persistent_mode = "Inflates persistent-mode/SKILL.md toward or past the 76,800-byte context budget for every routine non-setup invocation."
+        add_ninth_pm_setup_agent = "Expands the fixed 8-agent mirror surface unnecessarily because guided setup is an interactive parent-session wizard that never dispatches stage workers."
+    }
+}
+
 ael.Assumption("git_cli_available") {
     title = "Git CLI and repository root context"
     statement = "scripts/check_release.py and scripts/sync_version.py run from the repository root, and check_release.py requires git on PATH to inspect tracked files, modes, commit messages, and tags."
@@ -201,7 +218,7 @@ ael.Assumption("git_cli_available") {
 
 ael.Component("installer") {
     title = "Multi-agent installer"
-    statement = "Standalone stdlib CLI that installs and uninstalls the 10 skills (native or TOML/MDC transform) and optional 8 subagents across supported agent hosts."
+    statement = "Standalone stdlib CLI that installs and uninstalls the 11 skills (native or TOML/MDC transform) and optional 8 subagents across supported agent hosts."
     uses = [
         ael.Use(ref.component("skills_pack")) {purpose = "Copies or transforms skill directories from skills/"},
         ael.Use(ref.component("stage_agents")) {purpose = "Copies optional pm-*.md subagents from agents/"},
@@ -236,8 +253,8 @@ ael.Component("version_sync") {
 
 ael.Component("skills_pack") {
     title = "Persistent-mode skills pack"
-    statement = "The 10 markdown skills under skills/*/SKILL.md plus 13 stage-owned bundled craft references under skills/*/references/*.md defining the 7-stage elicit-to-retro loop, V-model traceability, cross-stage safety rules, default-on hybrid lifecycle master documents, wave-based parallel Stage 4 execution, BMAD repository interoperability, opt-in capability evolution via persistent-evolve, and tiered companion craft hooks."
-    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules"), ref.requirement("lifecycle_master_docs"), ref.requirement("wave_parallel_execute"), ref.requirement("bmad_interoperability"), ref.requirement("capability_evolution"), ref.requirement("stage_craft_references")]
+    statement = "The 11 markdown skills under skills/*/SKILL.md plus 13 stage-owned bundled craft references under skills/*/references/*.md defining the 7-stage elicit-to-retro loop, V-model traceability, cross-stage safety rules, default-on hybrid lifecycle master documents, wave-based parallel Stage 4 execution, BMAD repository interoperability, opt-in capability evolution via persistent-evolve, tiered companion craft hooks, and interactive read-only guided setup via persistent-setup."
+    satisfies = [ref.requirement("v_model_traceability"), ref.requirement("cross_stage_rules"), ref.requirement("lifecycle_master_docs"), ref.requirement("wave_parallel_execute"), ref.requirement("bmad_interoperability"), ref.requirement("capability_evolution"), ref.requirement("stage_craft_references"), ref.requirement("guided_prompt_setup")]
 }
 
 ael.Component("stage_agents") {
