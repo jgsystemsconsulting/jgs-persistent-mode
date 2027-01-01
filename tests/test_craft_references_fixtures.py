@@ -1107,23 +1107,26 @@ V090_EXPECTED_EOL: dict[str, str] = {
 def test_v090_release_metadata_docs_and_eol_parity():
     root = craft_root()
 
-    # 1. RELEASE-INFO.txt
+    # 1. RELEASE-INFO.txt (dynamic current semver matching test_evolve_fixtures.py)
     ri_text = read_craft_text("RELEASE-INFO.txt")
-    assert re.search(r"^Version:\s*0\.9\.0\b", ri_text, re.M) is not None
-    assert re.search(r"^Tag:\s*v0\.9\.0\b", ri_text, re.M) is not None
+    m_ver = re.search(r"^Version:\s*(\d+\.\d+\.\d+)\b", ri_text, re.M)
+    assert m_ver is not None, "RELEASE-INFO.txt missing Version:"
+    cur_ver = m_ver.group(1)
+    assert re.search(rf"^Tag:\s*v{re.escape(cur_ver)}\b", ri_text, re.M) is not None
 
     # 2. Plugin & extension JSON manifests
     for jp in (".claude-plugin/plugin.json", ".cursor-plugin/plugin.json", "gemini-extension.json"):
         data = json.loads(read_craft_text(jp))
-        assert data.get("version") == "0.9.0", jp
+        assert data.get("version") == cur_ver, jp
 
     # 3. CITATION.cff
     cff_text = read_craft_text("CITATION.cff")
-    assert re.search(r"^version:\s*0\.9\.0\b", cff_text, re.M) is not None
-    assert re.search(r'^date-released:\s*"?2026-12-30"?\b', cff_text, re.M) is not None
+    assert re.search(rf"^version:\s*{re.escape(cur_ver)}\b", cff_text, re.M) is not None
+    assert re.search(r'^date-released:\s*"?\d{4}-\d{2}-\d{2}"?\b', cff_text, re.M) is not None
 
     # 4. CHANGELOG.md
     changelog = read_craft_text("CHANGELOG.md")
+    assert f"## [{cur_ver}]" in changelog
     idx_090 = changelog.find("## [0.9.0]")
     idx_080 = changelog.find("## [0.8.0]")
     assert idx_090 != -1 and idx_080 != -1 and idx_090 < idx_080
@@ -1133,9 +1136,9 @@ def test_v090_release_metadata_docs_and_eol_parity():
 
     # 5. README.md
     readme = read_craft_text("README.md")
-    assert "badge/version-0.9.0-" in readme
-    assert "jgs-persistent-mode v0.9.0" in readme
-    assert re.search(r"^v0\.9\.0\. See \[CHANGELOG", readme, re.M) is not None
+    assert f"badge/version-{cur_ver}-" in readme
+    assert f"jgs-persistent-mode v{cur_ver}" in readme
+    assert re.search(rf"^v{re.escape(cur_ver)}\. See \[CHANGELOG", readme, re.M) is not None
     assert "It describes v0.6.0." in readme
     assert "`jgsystemsconsulting/jgs-se-skills`" in readme
     assert "## Persistent Mode Craft Skills" in readme
@@ -1162,9 +1165,9 @@ def test_v090_release_metadata_docs_and_eol_parity():
 
     # 9. docs/index.html
     html = read_craft_text("docs/index.html")
-    assert '"softwareVersion": "0.9.0"' in html
-    assert "REV: <b>0.9.0</b>" in html
-    assert '<span class="tl">Rev</span><b>0.9.0</b>' in html
+    assert f'"softwareVersion": "{cur_ver}"' in html
+    assert f"REV: <b>{cur_ver}</b>" in html
+    assert f'<span class="tl">Rev</span><b>{cur_ver}</b>' in html
     assert "It describes v0.6.0." in html
     assert "<code>jgsystemsconsulting/jgs-se-skills</code>" in html
 

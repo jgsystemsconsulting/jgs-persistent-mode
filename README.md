@@ -4,7 +4,7 @@
 # jgs-persistent-mode
 
 [![License: MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.9.0-informational.svg)](RELEASE-INFO.txt)
+[![Version](https://img.shields.io/badge/version-0.10.0-informational.svg)](RELEASE-INFO.txt)
 [![Skills](https://img.shields.io/badge/skills-11-brightgreen.svg)](SKILLS.md)
 [![Claude Code](https://img.shields.io/badge/tested-Claude%20Code-black.svg)](.claude-plugin/plugin.json)
 [![Rationale Paper](https://img.shields.io/badge/paper-PDF-blue.svg)](docs/paper/v-lifecycle-rationale.pdf)
@@ -56,7 +56,7 @@ See [docs/other-agents.md](docs/other-agents.md) for per-agent paths, `--with-ag
 Copy this prompt into your coding agent (Claude Code, ZCode, Codex CLI, Cursor, etc.):
 
 ```text
-Install jgs-persistent-mode v0.9.0 from https://github.com/jgsystemsconsulting/jgs-persistent-mode.
+Install jgs-persistent-mode v0.10.0 from https://github.com/jgsystemsconsulting/jgs-persistent-mode.
 1. Read README.md and docs/other-agents.md first.
 2. Check that Python 3.9+ is available on PATH.
 3. Run the documented install command: python install.py --dry-run && python install.py (or --agent zcode --with-agents for ZCode).
@@ -139,4 +139,4 @@ Bugs and skill gaps: use `/persistent-feedback` or open an issue via the reposit
 
 ## Version
 
-v0.9.0. See [CHANGELOG.md](CHANGELOG.md) and [RELEASE-INFO.txt](RELEASE-INFO.txt).
+v0.10.0. See [CHANGELOG.md](CHANGELOG.md) and [RELEASE-INFO.txt](RELEASE-INFO.txt).

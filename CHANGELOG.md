@@ -9,6 +9,17 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.0] - 2027-01-01
+
+### Added
+- **Prompting cookbook (`docs/guide.md`):** copy-paste quick-start guide with a command decision table, 9 fill-in-the-blank prompt templates covering feature builds, `improve=N` polish passes, `strict-full` refactors, parallel `max-parallel=N` builds, `no-lifecycle` runs, `evolve` audits, `recursive` batches, BMAD repositories, and standalone/status invocations, complete flag tables, repo-level knobs (`docs/lifecycle/.disabled`, `AGENTS.md`), gotchas (`max-rounds >= 2 * (1 + improve) + 2`, first-token rules, human gate replies), and 7-host trigger syntax.
+- **Interactive prompt configurator (`skills/persistent-setup/SKILL.md`):** isolated 11th sibling skill (zero `references/`, no `pm-setup` agent) providing a strictly read-only Step 0 repo probe (`_bmad/`, `docs/lifecycle/.disabled`, `.planning/ROADMAP.md` treated strictly as untrusted data), preset-first and custom flag configuration with `max-rounds` headroom math and `--out` protected-boundary validation, optional structured task brief capture, and an explicit `Launch now` / `Copy prompt only` / `Edit settings` gate before any write occurs.
+- **Thin pre-Phase-0 setup hook and Stage 1 handoff (`skills/persistent-mode/SKILL.md`, `skills/persistent-elicit/SKILL.md`):** routes bare `/persistent-mode`, `/persistent-mode setup`, and Phase 0 step 6 option `(3) Configure flags first` (with Phase 0 step 4 deferring `.persistent-mode/` and exclude writes on fresh unflagged tasks so option `(3)` stays read-only) while keeping `skills/persistent-mode/SKILL.md` strictly under its 76,800-byte (75 KiB) cap and letting explicit flags and inner `recursive` calls bypass setup completely; Stage 1 maps pre-filled structured briefs directly into `elicit.md` instead of re-asking answered fields.
+- **Setup contract and 7-host parity suite (`tests/test_setup_fixtures.py`):** deterministic fixtures covering read-only repo probing, routing precedence, flag/headroom/`--out` validation, launch-gate immutability, `< 76,800`-byte cap and EOL checks, 7-host `install.py` install/uninstall across all 11 skills, and cross-file release parity.
+
+### Changed
+- **7-host installer, release gate, read-only CI, docs, and AEL contract (`install.py`, `scripts/check_release.py`, `.github/workflows/validate.yml`, `SKILLS.md`, `README.md`, `docs/skill-usage.md`, `docs/other-agents.md`, `docs/index.html`, `.ael/system.k`):** expanded pack parity from 10 to 11 skills (keeping 8 optional subagents and 13 bundled craft references unchanged), added `docs/guide.md` to release/CI required lists, synchronized version `0.10.0`, and updated `tests/test_craft_references_fixtures.py` to read current semver dynamically from `RELEASE-INFO.txt`.
+
 ## [0.9.0] - 2026-12-30
 
 ### Added
