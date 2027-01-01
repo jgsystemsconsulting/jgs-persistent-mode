@@ -127,7 +127,7 @@ def _all_evolve_flags(tokens: list[str]) -> bool:
         if tok in EVOLVE_BOOL_FLAGS:
             i += 1
         elif tok in EVOLVE_VALUE_FLAGS:
-            if i + 1 >= len(tokens):
+            if i + 1 >= len(tokens) or tokens[i + 1].startswith("--"):
                 return False
             i += 2
         else:
@@ -383,6 +383,7 @@ def test_routing_precedence_and_explicit_flag_bypass() -> None:
     assert route_setup_invocation("/persistent-mode status all") == "status"
     assert route_setup_invocation("/persistent-mode evolve --focus api") == "persistent-evolve"
     assert route_setup_invocation("/persistent-mode recursive --with-market") == "persistent-evolve"
+    assert route_setup_invocation("/persistent-mode evolve --focus --with-market") == "phase_0_startup_menu"
 
 
 def test_max_rounds_headroom_and_flag_validation() -> None:
@@ -401,7 +402,9 @@ def test_max_rounds_headroom_and_flag_validation() -> None:
     assert any("max-rounds" in e for e in errs)
 
 
-def test_out_path_protected_boundary_refusal(tmp_path: pathlib.Path) -> None:
+def test_out_path_protected_boundary_refusal(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     (tmp_path / "reports").mkdir()
     ok, norm = validate_out_path(tmp_path, "reports/evolve-api.md")
     assert ok and norm == "reports/evolve-api.md"
@@ -422,6 +425,11 @@ def test_out_path_protected_boundary_refusal(tmp_path: pathlib.Path) -> None:
     ):
         ok, reason = validate_out_path(tmp_path, bad)
         assert not ok and reason, f"expected refusal for {bad!r}"
+
+    target_seg = tmp_path / "reports" / "link-dir"
+    monkeypatch.setitem(globals(), "_is_link_or_reparse", lambda p: p == target_seg)
+    ok, reason = validate_out_path(tmp_path, "reports/link-dir/evolve-api.md")
+    assert not ok and "symlink" in reason
 
 
 def test_command_assembly_token_order_and_brief(tmp_path: pathlib.Path) -> None:
@@ -454,6 +462,17 @@ def test_command_assembly_token_order_and_brief(tmp_path: pathlib.Path) -> None:
 
     assert build_setup_command("status", status_target="all") == "/persistent-mode status all"
     assert build_setup_command("status") == "/persistent-mode status"
+
+    with pytest.raises(ValueError, match="max-parallel"):
+        build_setup_command("build", task="Add webhook retries", max_parallel=9)
+    with pytest.raises(ValueError, match="invalid --out path"):
+        build_setup_command("evolve", out_path="docs/lifecycle/out.md", repo_dir=tmp_path)
+
+    ok_ws, reason_ws = validate_out_path(tmp_path, " /etc/passwd")
+    assert not ok_ws and reason_ws
+
+    ok_bool, errs_bool = validate_setup_flags(max_parallel=True)
+    assert not ok_bool and any("max-parallel" in e for e in errs_bool)
 
 
 def test_launch_gate_readonly_before_explicit_launch(tmp_path: pathlib.Path) -> None:
@@ -539,8 +558,15 @@ def test_persistent_mode_setup_hook_and_elicit_handoff() -> None:
         assert tok in guided_block, f"guided hook missing {tok}"
     assert "(3) `Configure flags first`" in mode_text
 
+    step4_marker = "4. **Multi-root git hygiene & baseline:**"
+    step5_marker = "5. **Resume / lifecycle check:**"
+    assert step4_marker in mode_text and step5_marker in mode_text
+    step4_block = mode_text.split(step4_marker, 1)[1].split(step5_marker, 1)[0]
+    assert "ask step 6 before writing" in step4_block
+    assert "stays read-only" in step4_block
+
     elicit_raw = read_setup_bytes("skills/persistent-elicit/SKILL.md")
-    assert b"\r\n" in elicit_raw, "skills/persistent-elicit/SKILL.md must remain CRLF"
+    assert not elicit_raw.startswith(b"\xef\xbb\xbf") and b"\r\n" in elicit_raw and b"\n" not in elicit_raw.replace(b"\r\n", b"")
     elicit_text = elicit_raw.decode("utf-8")
     assert "\u2014" not in elicit_text
     assert "persistent-setup" in elicit_text
@@ -548,7 +574,7 @@ def test_persistent_mode_setup_hook_and_elicit_handoff() -> None:
     assert "re-asking" in elicit_text
 
 
-def test_seven_host_install_and_release_parity(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_seven_host_install_and_release_parity(tmp_path: pathlib.Path) -> None:
     import importlib.util
     import subprocess
     import sys
@@ -637,4 +663,3 @@ def test_seven_host_install_and_release_parity(tmp_path: pathlib.Path, monkeypat
         check=False,
     )
     assert proc.returncode == 0, f"check_release.py failed:\n{proc.stdout}\n{proc.stderr}"
-    monkeypatch.undo()
