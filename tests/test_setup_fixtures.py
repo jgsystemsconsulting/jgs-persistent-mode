@@ -176,9 +176,19 @@ def route_setup_invocation(raw_command: str) -> str:
 def compute_recommended_max_rounds(improve: int) -> tuple[int, int]:
     if improve < 0:
         raise ValueError("improve must be >= 0")
-    min_required = 2 * (1 + improve)
-    recommended = 5 if improve == 0 else min_required + 2
+    min_required = improve + 2
+    recommended = 5 if improve == 0 else improve + 4
     return recommended, min_required
+
+
+def max_rounds_headroom_warning(improve: int, max_rounds: int) -> str | None:
+    _, min_required = compute_recommended_max_rounds(improve)
+    if max_rounds < min_required:
+        return (
+            f"max-rounds={max_rounds} is below minimum clean rounds improve + 2 ({min_required}); "
+            "stopping unconfirmed stays BLOCKED (red) unless resumed or closed via Accept known issues (yellow)"
+        )
+    return None
 
 
 def validate_out_path(repo_dir: pathlib.Path, raw_out: str) -> tuple[bool, str]:
@@ -388,12 +398,16 @@ def test_routing_precedence_and_explicit_flag_bypass() -> None:
 
 def test_max_rounds_headroom_and_flag_validation() -> None:
     assert compute_recommended_max_rounds(0) == (5, 2)
-    assert compute_recommended_max_rounds(1) == (6, 4)
-    assert compute_recommended_max_rounds(2) == (8, 6)
-    assert compute_recommended_max_rounds(3) == (10, 8)
+    assert compute_recommended_max_rounds(1) == (5, 3)
+    assert compute_recommended_max_rounds(2) == (6, 4)
+    assert compute_recommended_max_rounds(3) == (7, 5)
 
-    ok, errs = validate_setup_flags(max_parallel=3, improve=2, max_rounds=8)
+    ok, errs = validate_setup_flags(max_parallel=3, improve=2, max_rounds=6)
     assert ok and errs == []
+    assert max_rounds_headroom_warning(2, 6) is None
+    assert max_rounds_headroom_warning(2, 4) is None
+    warn = max_rounds_headroom_warning(2, 3)
+    assert warn is not None and "improve + 2" in warn and "BLOCKED" in warn
 
     ok, errs = validate_setup_flags(max_parallel=7, improve=-1, max_rounds=0)
     assert not ok
@@ -438,10 +452,10 @@ def test_command_assembly_token_order_and_brief(tmp_path: pathlib.Path) -> None:
         task="Add webhook retries",
         execution_mode="subagent",
         improve=2,
-        max_rounds=8,
+        max_rounds=6,
         brief={"Scope": "src/webhooks/", "Checks": "pytest tests/test_webhooks.py"},
     )
-    assert cmd.startswith("/persistent-mode subagent improve=2 max-rounds=8 Add webhook retries")
+    assert cmd.startswith("/persistent-mode subagent improve=2 max-rounds=6 Add webhook retries")
     assert "Scope: src/webhooks/" in cmd
     assert "Checks: pytest tests/test_webhooks.py" in cmd
 
@@ -521,7 +535,9 @@ def test_persistent_setup_skill_contract() -> None:
         assert heading in text, f"missing heading: {heading}"
 
     for tok in (
-        "2 * (1 + improve) + 2",
+        "improve + 2",
+        "improve + 4",
+        "improve=2 max-rounds=6",
         "Launch now",
         "Copy prompt only",
         "Edit settings",
@@ -533,6 +549,7 @@ def test_persistent_setup_skill_contract() -> None:
         "zero files",
     ):
         assert tok in text, f"missing contract token: {tok}"
+    assert "2 * (1 + improve)" not in text, "stale headroom formula remains in persistent-setup/SKILL.md"
 
 
 def test_persistent_mode_setup_hook_and_elicit_handoff() -> None:

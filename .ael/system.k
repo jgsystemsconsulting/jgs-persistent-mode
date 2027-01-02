@@ -16,7 +16,7 @@ ael.Requirement("v_model_traceability") {
 
 ael.Requirement("cross_stage_rules") {
     title = "Cross-stage loop safety rules"
-    statement = "The workflow enforces fail-first witness checks, finding triage (accept, reject, or defer) with proof, progress-based stalling after three rounds without improvement, read-only status reporting, and resume reconciliation."
+    statement = "The workflow enforces fail-first witness checks, finding triage (accept, reject, or defer) with proof, progress-based stalling after three rounds without improvement, read-only status reporting, resume reconciliation, an unconditional Operator Journey Debrief in the Completion Report (with fixed-budget retro.md entries, strictly read-only Try-3 probes re-validated on confirmation, and [STAGE 7 BYPASSED - PROVISIONAL] fallback), single final zero-edit confirmation for improve=N with unconfirmed_circles tracking and BLOCKED/red vs Accept known issues/yellow early-stop gating, and depth-1 real-directory root-anchored <root>/coverage/ and <root>/htmlcov/ F-full exclusions banning mid-run agent self-exemption."
 }
 
 ael.Requirement("lifecycle_master_docs") {
@@ -26,7 +26,7 @@ ael.Requirement("lifecycle_master_docs") {
 
 ael.Requirement("wave_parallel_execute") {
     title = "Wave-based parallel Stage 4 execution with single-worker fallback"
-    statement = "In subagent mode on dispatch-capable hosts with >= 2 planned tasks, Stage 4 runs Path (a) deterministic waves: validating plan.md Files: allowlists (banning docs/lifecycle/, .persistent-mode/, and ancestor prefixes) and acyclic Depends on: edges, packing disjoint-file tasks up to max-parallel=N (1..6, default 3) into parallel waves of fresh dispatch-free pm-execute workers, guarding each wave with pre/post path and per-path content-digest checks (stray_edit and wave_collision), draining siblings on abort with priority elicit_gap > research_gap > plan_flaw, checkpointing execute_dispatch and execute_completed_tasks in state.md, and appending a final sequential Wave L lifecycle wave when enabled. Single-task, lifecycle-only, inline, and non-dispatch runs automatically fall back to Path (b) single-worker sequential execution."
+    statement = "In subagent mode on dispatch-capable hosts with >= 2 planned tasks, Stage 4 runs Path (a) deterministic waves: validating plan.md Files: allowlists (banning docs/lifecycle/, .persistent-mode/, and ancestor prefixes) and acyclic Depends on: edges, packing disjoint-file tasks up to max-parallel=N (1..6, default 3) into parallel waves of fresh dispatch-free pm-execute workers, enforcing the 3-step pre-wave ordering (parent flushes execution.md and state.md first, captures pre-wave snapshot second, dispatches wave workers third), guarding each wave with pre/post path and per-path content-digest checks (stray_edit and wave_collision), draining siblings on abort with priority elicit_gap > research_gap > plan_flaw, checkpointing execute_dispatch and execute_completed_tasks in state.md, and appending a final sequential Wave L lifecycle wave when enabled (recording flat depth-1 supersessions in execution.md, requiring human authorization for elicit.md narrowing, and tolerating expected active-to-superseded links in untouched 6-review/ and 7-retro/ close-out files pending terminal publish). Single-task, lifecycle-only, inline, and non-dispatch runs automatically fall back to Path (b) single-worker sequential execution."
 }
 
 ael.Requirement("bmad_interoperability") {
@@ -46,7 +46,7 @@ ael.Requirement("stage_craft_references") {
 
 ael.Requirement("guided_prompt_setup") {
     title = "Interactive read-only guided setup and prompt builder"
-    statement = "The isolated 11th sibling skill persistent-setup (with zero bundled references/ and no pm-setup agent mirror) guides operators through run mode, profiles, custom flags, and an optional structured task brief via a strictly read-only pre-launch repository probe and explicit Launch now / Copy prompt only gate, wired from skills/persistent-mode/SKILL.md (kept strictly < 76,800 bytes) via a thin pre-Phase-0 setup/empty-args dispatch hook plus Phase 0 bare-task option (3), enforcing automatic max-rounds headroom (2*(1+improve)+2), safe token ordering, and persistent-evolve --out protected-boundary validation, and handing pre-seeded briefs directly into Stage 1 (persistent-elicit) without re-asking answered fields."
+    statement = "The isolated 11th sibling skill persistent-setup (with zero bundled references/ and no pm-setup agent mirror) guides operators through run mode, profiles, custom flags, and an optional structured task brief via a strictly read-only pre-launch repository probe and explicit Launch now / Copy prompt only gate, wired from skills/persistent-mode/SKILL.md (kept <= 66,000 bytes LF and <= 76,800 bytes worst-case CRLF) via a thin pre-Phase-0 setup/empty-args dispatch hook plus Phase 0 bare-task option (3), enforcing automatic max-rounds headroom (minimum clean rounds improve + 2; recommended 5 when improve == 0 and improve + 4 when improve > 0; Iterative polish preset improve=2 max-rounds=6), safe token ordering, and persistent-evolve --out protected-boundary validation, and handing pre-seeded briefs directly into Stage 1 (persistent-elicit) without re-asking answered fields."
 }
 
 ael.Requirement("release_parity") {

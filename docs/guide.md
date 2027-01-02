@@ -11,7 +11,7 @@ Copy a template below, replace the `<angle-bracket>` placeholders, and send it t
 |---|---|
 | Configure flags and build a prompt interactively | `/persistent-mode` (no args), `/persistent-mode setup`, or `/persistent-setup` |
 | Build a feature or fix a bug until review is clean | `/persistent-mode subagent <task>` |
-| Build a task and run extra polish passes after a clean review | `/persistent-mode subagent improve=2 max-rounds=8 <task>` |
+| Build a task and run extra polish passes after a clean review | `/persistent-mode subagent improve=2 max-rounds=6 <task>` |
 | Audit a repo for capability upgrades without editing code | `/persistent-mode evolve --focus <area>` |
 | Audit a repo, pick exact `EVO-n` items, and build them in order | `/persistent-mode recursive --focus <area>` |
 | Check progress of running or blocked tasks without writing files | `/persistent-mode status [slug\|all]` |
@@ -39,10 +39,10 @@ Checks:
 
 ### 2. Iterative polish on one task (`improve=N`)
 
-Use `improve=N` when you want automatic `Plan -> Retro` refinement passes after the first clean confirmation round. Size `max-rounds` high enough to cover the initial build, confirmation, each improvement pass, and final confirmation.
+Use `improve=N` when you want automatic direct intermediate `Plan -> Retro` refinement circles after a clean independent review, followed by one single final zero-edit confirmation pass before `DONE`. Size `max-rounds` to at least `improve + 2` minimum clean rounds (`improve + 4` recommended when `improve > 0`) to cover the initial build, each polish circle, and the final confirmation pass.
 
 ```text
-/persistent-mode subagent improve=2 max-rounds=8 <Short task title>
+/persistent-mode subagent improve=2 max-rounds=6 <Short task title>
 
 Goal: <What to build and what quality bar to raise on polish passes>
 Scope: <Directories or files in scope>
@@ -196,8 +196,8 @@ Run a single stage on its own when you do not need the full 7-stage loop:
 | `no-lifecycle` \| `with-lifecycle` | Enabled per root (disabled on BMAD repos) | `no-lifecycle`, `with-lifecycle` | Turns `docs/lifecycle/` reads, writes, and publish off for one run, or forces lifecycle on inside a BMAD repo. |
 | `no-bmad` | Auto-detect `_bmad/` + `_bmad-output/planning-artifacts/` | `no-bmad` | Disables BMAD detection and write-boundary rules for this run. |
 | `max-parallel=N` | `3` | Integer `1..6` | Caps concurrent disjoint-file Stage 4 workers per wave in `subagent` mode. `1` forces strictly sequential per-task subagents. |
-| `improve=N` | `0` | Integer `>= 0` | Runs up to `N` automatic `Plan -> Retro` polish circles after a clean confirmation pass while Stage 7 reports `improvement_status: active`. |
-| `max-rounds=N` | `5` | Integer `>= 1` | Caps total rounds before the cap gate pauses (`BLOCKED`). Includes confirmation passes and improvement passes. |
+| `improve=N` | `0` | Integer `>= 0` | Runs up to `N` direct intermediate `Plan -> Retro` polish circles after a clean independent review while Stage 7 reports `improvement_status: active`, followed by one single final zero-edit confirmation pass (`improve + 2` minimum clean rounds; `improve + 4` recommended when `improve > 0`). |
+| `max-rounds=N` | `5` | Integer `>= 1` | Caps total rounds before the cap gate pauses (`BLOCKED`). Includes improvement circles and the single final zero-edit confirmation pass. |
 | `force` | Off | `force` | Bypasses an open GSD `.planning/ROADMAP.md` guard and forces tasks starting with `setup`, `status`, `evolve`, or `recursive` to run as ordinary tasks. |
 
 ### `/persistent-evolve` (`evolve` / `recursive`) flags
@@ -219,7 +219,7 @@ Run a single stage on its own when you do not need the full 7-stage loop:
 ## Rules That Bite
 
 1. **`improve=N` and `recursive` do different jobs.** `improve=N` runs extra polish circles on one task inside a single `/persistent-mode` loop. `recursive` audits the whole repository into an `EVO-n` backlog and runs separate inner `/persistent-mode` loops for each `EVO-n` you approve.
-2. **Leave headroom in `max-rounds` when using `improve=N`.** Every zero-edit confirmation pass counts as one round, and every `improve` pass needs a re-confirmation pass. Use `max-rounds >= 2 * (1 + improve) + 2` (for example, `improve=1 max-rounds=6` or `improve=2 max-rounds=8`) so the loop does not hit the cap gate mid-polish.
+2. **Leave headroom in `max-rounds` when using `improve=N`.** Intermediate `improve` circles run directly (`Plan -> Retro`) and increment `unconfirmed_circles` without re-confirming each step, followed by one single final zero-edit confirmation pass that counts as a round. Minimum clean rounds is `improve + 2`; use recommended `max-rounds` of `5` when `improve == 0` and `improve + 4` when `improve > 0` (for example, `improve=1 max-rounds=5` or `improve=2 max-rounds=6`). Stopping early while unconfirmed (`unconfirmed_circles > 0` or `needs_confirmation_pass == true`) stays `BLOCKED` (`red`) rather than marking `DONE` (`green`) unless resumed and confirmed or closed via explicit `Accept known issues` (`yellow`), and every stop (`DONE`, `BLOCKED`, or abort) still prints the unconditional Operator Journey Debrief.
 3. **Put `setup`, `status`, `evolve`, or `recursive` first, with no extra task words.** `/persistent-mode setup` routes to `persistent-setup` only when `setup` is the sole argument and `force` is absent, and `/persistent-mode evolve` and `/persistent-mode recursive` only route to `persistent-evolve` when that word is the first token, `force` is absent, and every remaining token is a recognized `persistent-evolve` flag. Putting `subagent` or `max-rounds=5` before `recursive` treats the whole line as a normal task. Conversely, if your real task starts with the word `setup`, `status`, `evolve`, or `recursive` (for example, `recursive descent parser` or `setup OAuth middleware`), either pass `force` or write a clearer verb first (`Implement recursive descent parser`).
 4. **Know the exact answers for human gates.**
    - Cap or stall gate (round cap hit, same blocking finding repeated twice, or three rounds with no improvement): pick `Continue +3 rounds`, `Accept known issues`, or `Abort loop`.

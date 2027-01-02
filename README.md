@@ -4,7 +4,7 @@
 # jgs-persistent-mode
 
 [![License: MPL-2.0](https://img.shields.io/badge/license-MPL--2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.10.0-informational.svg)](RELEASE-INFO.txt)
+[![Version](https://img.shields.io/badge/version-0.11.0-informational.svg)](RELEASE-INFO.txt)
 [![Skills](https://img.shields.io/badge/skills-11-brightgreen.svg)](SKILLS.md)
 [![Claude Code](https://img.shields.io/badge/tested-Claude%20Code-black.svg)](.claude-plugin/plugin.json)
 [![Rationale Paper](https://img.shields.io/badge/paper-PDF-blue.svg)](docs/paper/v-lifecycle-rationale.pdf)
@@ -56,7 +56,7 @@ See [docs/other-agents.md](docs/other-agents.md) for per-agent paths, `--with-ag
 Copy this prompt into your coding agent (Claude Code, ZCode, Codex CLI, Cursor, etc.):
 
 ```text
-Install jgs-persistent-mode v0.10.0 from https://github.com/jgsystemsconsulting/jgs-persistent-mode.
+Install jgs-persistent-mode v0.11.0 from https://github.com/jgsystemsconsulting/jgs-persistent-mode.
 1. Read README.md and docs/other-agents.md first.
 2. Check that Python 3.9+ is available on PATH.
 3. Run the documented install command: python install.py --dry-run && python install.py (or --agent zcode --with-agents for ZCode).
@@ -113,7 +113,7 @@ Lifecycle documents under `docs/lifecycle/` are enabled by default per repositor
 
 ![Lifecycle document folders, their permanent IDs, and the stage that reads, writes, or publishes each](docs/images/lifecycle-documents-diagram.png)
 
-The pack prints live `[Round R/M | Stage S/7 | ...]` progress banners, flushes `.persistent-mode/<slug>/` checkpoints for context-compaction survival, re-enters failing rounds through `Plan` by default (`plan-circle`, routing upstream only on `elicit_gap` or `research_gap`), reuses active Stage 1-3, 5, 7 (and single-worker Stage 4) subagents with rewritten-artifact continuation updates while keeping Stage 6 reviewers fresh, and runs a zero-edit confirmation pass plus Stage 7 `Retro` improvement gate before `DONE`. See [docs/skill-usage.md](docs/skill-usage.md) for full workflow, stage contracts, and stall handling, and [SKILLS.md](SKILLS.md) for the skill and agent index.
+The pack prints live `[Round R/M | Stage S/7 | ...]` progress banners, flushes `.persistent-mode/<slug>/` checkpoints for context-compaction survival, re-enters failing rounds through `Plan` by default (`plan-circle`, routing upstream only on `elicit_gap` or `research_gap`), reuses active Stage 1-3, 5, 7 (and single-worker Stage 4) subagents with rewritten-artifact continuation updates while keeping Stage 6 reviewers fresh, runs a single final zero-edit confirmation pass after initial convergence or `improve=N` polish circles before `DONE`, and emits an unconditional **Operator Journey Debrief** (`Before -> After -> Why`, autonomous tradeoffs, and strictly read-only "Try these 3 things" probes) in the Completion Report whenever a run stops. See [docs/skill-usage.md](docs/skill-usage.md) for full workflow, stage contracts, and stall handling, and [SKILLS.md](SKILLS.md) for the skill and agent index.
 
 In `subagent` mode on hosts with subagent dispatch, Stage 4 uses **Path (a)** parent-orchestrated wave execution whenever `plan.md` has two or more tasks: independent tasks with disjoint `Files:` allowlists run in parallel waves (up to `[max-parallel=N]`, `1..6`, default `3`; pass `max-parallel=1` to force strictly sequential per-task subagents), dependent or file-overlapping tasks run in sequential waves, a post-wave content-digest guard blocks stray edits and collisions, and an enabled lifecycle run appends one final sequential `Wave L` Lifecycle wave after all code waves pass. Single-task plans, lifecycle-only plans, `inline` mode, and Tier 2 (non-dispatch) hosts automatically fall back to **Path (b)** single-worker sequential execution with zero wave overhead.
 
@@ -139,4 +139,4 @@ Bugs and skill gaps: use `/persistent-feedback` or open an issue via the reposit
 
 ## Version
 
-v0.10.0. See [CHANGELOG.md](CHANGELOG.md) and [RELEASE-INFO.txt](RELEASE-INFO.txt).
+v0.11.0. See [CHANGELOG.md](CHANGELOG.md) and [RELEASE-INFO.txt](RELEASE-INFO.txt).

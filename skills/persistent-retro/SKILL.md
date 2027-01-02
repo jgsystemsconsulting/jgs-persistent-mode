@@ -28,9 +28,15 @@ Use as Stage 7 of `persistent-mode`, or standalone after `persistent-review` to 
 1. **Synthesize round outcomes (read-only):**
    - What fixes or checks held (`FIXED` / `PASS`).
    - What assumptions broke or recurred (especially if `blocking_signature` repeated or shifted upstream).
-2. **Record `lesson_carry_forward` and improvement status in `retro.md`:**
+2. **Record `lesson_carry_forward`, Operator Journey Debrief, and improvement status in `retro.md`:**
 - `## Round <N> Retro`: verified lessons, invalidated assumptions, and explicit constraints to inject into Stage 1 (`persistent-elicit`) and Stage 2 (`persistent-research`) on re-entry.
-- Keep entries concise (`<= 25` lines per round) so parent and subagent contexts remain lean.
+- Keep each round's entire `## Round <N> Retro` entry concise (`<= 25` lines total per round) so parent and subagent contexts remain lean.
+- Include a fixed-budget per-circle **Operator Journey Debrief** subsection inside `## Round <N> Retro`:
+  - `(a)` `Before -> After -> Why` delta for Initial Convergence or `improve` circle `k`.
+  - `(b)` Autonomous judgment calls, tradeoffs, and deferred out-of-scope items made without prompting the operator.
+  - `(c)` Balanced "Try these 3 things" verification probes: exactly three strictly read-only commands or inspections the operator can run immediately. Explicitly prohibit mutating shell, git, install, or write commands (for example `rm`, `git reset`, `pip install`, `sed -i`, shell redirects `>`, or `--force` writes) so the final zero-edit confirmation pass can re-validate all three probes with zero workspace mutations.
+- **Streamlined single-entry path:** for `improve=0` or doc-only runs, collapse the debrief into one compact single-entry block (1 `Before -> After -> Why` line, 1 decisions/deferred line, and 3 one-line strictly read-only probes) within the `<= 25`-line round budget.
+- **Stage-7-bypassed fallback:** if a run stops early before Stage 7 executes for the current round, `persistent-mode` emits a `[STAGE 7 BYPASSED - PROVISIONAL]` debrief in its Completion Report synthesized from the latest Stage 1-6 artifact plus current working-tree diff.
 - Write one bare-token line `- improvement_status: active` or `- improvement_status: saturated` plus, when `active`, numbered candidate improvements with concrete benefit, in-scope size, and checkability. Clean closeout writes `saturated` only when no candidate clears the bar (concrete benefit + in scope + checkable).
 3. **Pack-defect check (no silent edits):**
    - If a `persistent-*` skill itself blocked an outcome across any repository, record `pack_defect_detected: true` in `retro.md` and offer `/persistent-feedback` (consent-gated) to file a sanitized upstream issue on `jgsystemsconsulting/jgs-persistent-mode`. Never modify global installed skills without explicit operator consent.
@@ -56,4 +62,4 @@ Stage 7 slot:
 
 ## Exit Gate
 
-`retro.md` contains the current `## Round <N> Retro` section with `lesson_carry_forward` (or clean closeout summary when `open_critical == 0` and `open_major == 0`) , `- improvement_status: active` or `- improvement_status: saturated` bare-token line (plus numbered candidates when `active`), and `pack_defect_detected` status.
+`retro.md` contains the current `## Round <N> Retro` section (`<= 25` lines) with `lesson_carry_forward` (or clean closeout summary when `open_critical == 0` and `open_major == 0`), a fixed-budget per-circle Operator Journey Debrief (or streamlined single-entry path for `improve=0` or doc-only runs) whose "Try these 3 things" probes are strictly read-only, `- improvement_status: active` or `- improvement_status: saturated` bare-token line (plus numbered candidates when `active`), and `pack_defect_detected` status.

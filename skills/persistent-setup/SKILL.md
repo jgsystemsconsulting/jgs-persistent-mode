@@ -48,7 +48,7 @@ Present one compact batched multi-choice prompt (using the host multi-choice pro
    - **`evolve` or `recursive`:** ask which optional flags to include (`--focus <area>`, `--with-market` strictly off by default, `--out <repo-relative-path>`, plus lifecycle or `no-bmad` overrides only if relevant), collect exact `<area>` or `<path>` text when chosen, validate `--out` using the Step 2 protected-boundary rules, then jump to Step 4. For `recursive`, remind the operator in one line that the approval gate requires exact `EVO-n` IDs (never "run all").
    - **Build/fix or Build + polish:** offer one profile choice:
      - `Standard defaults (Recommended)`: `subagent`, `plan-circle`, `max-parallel=3`, `max-rounds=5`, repo lifecycle/BMAD defaults
-     - `Iterative polish`: `subagent improve=2 max-rounds=8`
+     - `Iterative polish`: `subagent improve=2 max-rounds=6`
      - `High-rigor refactor or migration`: `subagent strict-full max-parallel=1 max-rounds=7`
      - `Fast parallel multi-module`: `subagent max-parallel=4 max-rounds=6`
      - `Quick / no lifecycle docs`: `subagent no-lifecycle max-rounds=4`
@@ -62,7 +62,7 @@ Run Step 2 only when the operator chose `Custom flags` (or `Edit settings` at St
 - `re_entry_mode`: `plan-circle` (Recommended) or `strict-full`.
 - `max-parallel`: integer `1..6` (default `3`; `1` forces sequential per-task subagents).
 - `improve`: integer `>= 0` (default `0`).
-- `max-rounds`: integer `>= 1` (default `5`). **Automatic headroom rule:** whenever `improve > 0`, compute `recommended_max = 2 * (1 + improve) + 2` and present it first as `(Recommended)`. If the operator enters a value `< 2 * (1 + improve)`, warn that zero-edit confirmation passes count toward `max-rounds` and confirm before keeping the tighter cap.
+- `max-rounds`: integer `>= 1` (default `5`). **Automatic headroom rule:** minimum clean rounds is `improve + 2` (1 initial edit round + `improve` polish circles + 1 single final zero-edit confirmation pass). Compute `recommended_max = 5` when `improve == 0` and `recommended_max = improve + 4` (`(improve + 2) + 2`) when `improve > 0`, and present it first as `(Recommended)`. If the operator enters a value `< improve + 2`, warn that the single final zero-edit confirmation pass counts toward `max-rounds` and stopping unconfirmed stays `BLOCKED` (`red`) unless resumed or explicitly accepted via `Accept known issues` (`yellow`), and confirm before keeping the tighter cap.
 - `lifecycle`: repo default (`enabled`, `.disabled`, or `bmad-managed`) vs `no-lifecycle` / `with-lifecycle`.
 - `bmad`: shown only when `bmad_detected` is true (`Keep BMAD boundaries (Recommended)` vs `no-bmad`).
 - `force`: shown only when `gsd_open` is true or the task text begins with a reserved first token (`status`, `evolve`, `recursive`, `setup`).

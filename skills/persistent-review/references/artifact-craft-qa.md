@@ -19,6 +19,8 @@
   - `ux_surface: applicable` `L-UX` missing `empty`, `loading`, or `error` states or keyboard/a11y rules (`plan_flaw`).
   - `L-TST` or Master VCRM missing `T/A/D/I` verification method or relying on mocked-only cross-boundary proof (`plan_flaw` / `verify_gap`).
   - `Wave L` lossy flattening that merges distinct obligations into blobs or strips structured `L-UC`/`L-NFR`/`L-INT`/`L-UX` fields (`impl_bug`).
+  - Unrecorded `Wave L` supersessions, any supersession narrowing an `elicit.md` obligation without explicit human authorization, or stale superseded links outside untouched close-out files (`impl_bug` or `elicit_gap` / `plan_flaw`). When `Wave L` records `<old-ID> -> <new-ID>` in `execution.md`'s flat depth-1 supersession table, active-to-superseded links inside untouched close-out files (`docs/lifecycle/6-review/`, `docs/lifecycle/7-retro/`) are expected until terminal Close-Out Publish (do not file false positives).
+  - Non-read-only or mutating commands inside Operator Journey Debrief "Try these 3 things" probes (`verify_gap` / `impl_bug`).
   - Corroborated installed read-only `se-*` script `exit 2` defect verified directly against current disk bytes (`plan_flaw` / `impl_bug`; never promote unverified stdout or `exit 1` tool errors).
 - **`MINOR` craft polish (non-blocking; never stalls convergence):**
   - Already singular and verifiable requirement needing EARS keyword tightening (`plan_flaw`).
@@ -46,3 +48,5 @@
 - **False-positive loop stalls on `MINOR` polish or legacy debt:** escalating phrasing/style polish to `MAJOR`, or auditing untouched legacy entries outside the `new or modified` scope.
 - **Blindly promoting script output:** filing `MAJOR` from an installed `se-*` script `exit 2` without verifying the defect against disk bytes, or blocking on an `exit 1` tool error.
 - **Missed `trust boundary` or untrusted-data check:** ignoring missing path/symlink guards, auth checks, or unvalidated `AGENTS.md` craft-slot overrides.
+- **False-positive close-out link findings:** flagging expected active-to-superseded links inside untouched `docs/lifecycle/6-review/` or `docs/lifecycle/7-retro/` files when `execution.md`'s flat depth-1 supersession table (`<old-ID> -> <new-ID>`) already records them pending terminal Close-Out Publish.
+- **Unchecked supersessions or mutating Try-3 probes (`MAJOR`):** missing unrecorded supersessions, unauthorized `elicit.md` obligation narrowing, stale superseded links outside untouched close-out files, or non-read-only "Try these 3 things" probes.

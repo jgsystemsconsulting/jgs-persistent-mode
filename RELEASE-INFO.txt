@@ -1,4 +1,4 @@
 Product: jgs-persistent-mode
-Version: 0.10.0
-Built: 2027-01-01T15:23:00Z
-Tag: v0.10.0
+Version: 0.11.0
+Built: 2027-01-02T17:31:02Z
+Tag: v0.11.0

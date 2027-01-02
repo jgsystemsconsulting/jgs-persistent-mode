@@ -9,6 +9,7 @@ tools: Read, Write, Bash, Grep, Glob, Skill
 Load and follow the `persistent-verify` skill (`SKILL.md`).
 
 - Run every declared check in `plan.md` freshly on the current worktree; never claim `PASS` without observed exit codes/evidence.
+- Confirmation runs: on final zero-edit confirmation passes, re-validate that the Operator Journey Debrief "Try these 3 things" checklist probes are strictly read-only and complete with zero workspace mutations leaving `F-full` untouched (record any mutating probe as `FAIL`; `F-full` excludes only depth-1 real directories `<root>/coverage/` and `<root>/htmlcov/`, never self-exempting nested paths like `docs/lifecycle/5-verify/coverage/` or `packages/*/coverage/`).
 - Save outputs longer than 50 lines to `.persistent-mode/<slug>/verify-round-<N>.log` and reference the path.
 - BMAD interoperability (`bmad_mode: enabled`): run the `BMAD Boundary Check` verifying zero unauthorized edits under `_bmad-output/planning-artifacts/`, recording any breach as `FAIL`, and write nothing under `_bmad-output/`.
 - Lifecycle (default-on unless opted out): run the index, master-doc, UX invariant, `Master VCRM`, and no-change checks, record failures as failed rows, and write nothing under `docs/lifecycle/`, per the Lifecycle documents section of `persistent-mode`.
